@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "applies_to": "each level, both grades (grade banks and hints are never mixed)",
+  "structure": {"tiers": ["beginner","intermediate","advanced"], "levels_per_tier": 10, "difficulties": ["easy","medium","hard"], "questions_per_difficulty": 4, "bar_segments": 12, "pass_segments": 9, "pass_percent": 75, "cell_pool_size": 6},
+  "bar": {"start": 0, "min": 0, "max": 12, "on_correct": "+1 segment (+8.33%)", "on_wrong": "-1 segment (-8.33%), never below 0", "pass_line_marker_at": 9},
+  "difficulty_of_next_question": {"bar_0_to_3": "easy", "bar_4_to_7": "medium", "bar_8_to_11": "hard"},
+  "examples": [
+    "Bar at 4 (first medium question), wrong -> bar 3 -> next question is EASY.",
+    "Bar at 5 (second medium question), wrong -> bar 4 -> back to the FIRST medium question.",
+    "To climb a band the player must answer correctly in a row; each wrong answer undoes one step."
+  ],
+  "level_complete": "bar reaches 9 of 12 (75%). Segments 10-12 are optional bonus for 3 stars.",
+  "question_selection": "Draw from the cell (grade, tier, level, difficulty) without repeating until its 6 items are used, then reshuffle.",
+  "separation_rules": ["Grade 2 and Grade 3 banks are separate files.", "Hints come only from the chosen grade's hint file.", "Hint costs: 3 / 5 / 7 points (weak / medium / strong)."]
+}

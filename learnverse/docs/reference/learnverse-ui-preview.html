@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LearnVerse UI preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2A2350;--blue:#5060BB;--yel:#F8EC55;--org:#F28C28;--mint:#8FE3CF;--pink:#FFB8D9;--lilac:#B9A6FF;--lock:#8A7FB0;--page:#E9E6F7;--tx:#2A2350;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#17142E;--tx:#F8EC55}}
+:root[data-theme="dark"]{--page:#17142E;--tx:#F8EC55}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--page);color:var(--tx);font-family:Fredoka,"Trebuchet MS",Arial,sans-serif;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.btn{font:700 15px Fredoka,Arial,sans-serif;color:var(--ink);background:var(--mint);border:4px solid var(--ink);border-radius:20px;padding:8px 16px;min-height:48px;box-shadow:0 7px 0 var(--ink);cursor:pointer;transition:transform .08s,box-shadow .08s;margin-bottom:7px}
+.btn:active{transform:translateY(7px);box-shadow:0 0 0 var(--ink)}
+.btn.sel{background:var(--org)}
+.phone{position:relative;width:min(390px,100%);height:min(800px,calc(100dvh - 120px));min-height:560px;border:5px solid var(--ink);border-radius:36px;overflow:hidden;background:var(--blue)}
+.stars{position:absolute;inset:0;background-size:360px 360px;animation:drift 45s linear infinite}
+@keyframes drift{to{background-position:360px -360px}}
+@media (prefers-reduced-motion:reduce){.stars{animation:none}*{transition:none!important}}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center}
+.screen.on{display:flex}
+.t{color:var(--yel);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;font-weight:700}
+/* launch */
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;position:relative;width:100%}
+.rocket{transition:transform .95s cubic-bezier(.55,0,1,.6);animation:shake .14s infinite alternate}
+.rocket.go{animation:none;transform:translate(300px,-640px) rotate(45deg)}
+@keyframes shake{from{translate:-3px 0}to{translate:3px 0}}
+.fuel{width:240px;height:28px;border:4px solid var(--ink);border-radius:16px;background:#2E1560;overflow:hidden}
+.fuel i{display:block;height:100%;width:0;background:var(--org);border-radius:10px;transition:width 2.4s ease-out}
+.fuel.hot i{background:#FF5A5F}
+.word{display:flex;flex-direction:column;align-items:center;gap:10px}
+.row{display:flex;gap:6px}
+.tile{width:clamp(44px,14vw,58px);height:clamp(44px,14vw,58px);border:4px solid var(--ink);border-bottom-width:10px;border-radius:15px;background:var(--c);color:var(--ink);font:700 clamp(28px,9vw,36px)/1 Fredoka,Arial,sans-serif;display:flex;align-items:center;justify-content:center;animation:pop .5s both cubic-bezier(.3,1.6,.5,1);animation-delay:var(--d)}
+@keyframes pop{from{transform:translateY(36px) scale(.6);opacity:0}}
+.replay{position:absolute;bottom:18px}
+/* maps */
+.head{width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 14px 4px;gap:8px}
+.round{width:48px;height:48px;border-radius:50%;padding:0;font-size:20px}
+.pill{background:var(--mint);border:3px solid var(--ink);border-radius:20px;padding:4px 12px;font-weight:700;color:var(--ink)}
+.scroll{flex:1;width:100%;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.cta{width:100%;padding:8px 18px 14px}
+.cta .btn{width:100%;background:var(--org);font-size:19px;min-height:60px;border-radius:30px}
+/* game */
+.hud{width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 14px 4px}
+.hearts{display:flex;gap:4px;font-size:22px}
+.timer{width:calc(100% - 28px);height:22px;border:4px solid var(--ink);border-radius:14px;background:#2E1560;overflow:hidden;margin-top:6px}
+.timer i{display:block;height:100%;width:100%;background:var(--org);border-radius:9px;transition:width 1s linear}
+.timer.hot i{background:#FF5A5F}
+.streak{display:flex;gap:4px;margin:8px 0;font-size:26px}
+.streak span{color:var(--lock);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
+.streak span.on{color:var(--yel)}
+.q{font-size:26px;margin:6px 0 10px;text-align:center}
+.big{width:140px;height:140px;border:5px solid var(--ink);border-bottom-width:12px;border-radius:30px;background:var(--lilac);font:700 92px/1 Fredoka,Arial,sans-serif;color:var(--ink);display:flex;align-items:center;justify-content:center}
+.ans{display:flex;gap:12px;margin-top:22px}
+.ans .btn{width:92px;height:92px;font-size:50px;border-radius:26px;padding:0}
+.ans .btn.ok{background:var(--mint)}.ans .btn.no{background:#FF9F7A}
+.hint{margin-top:10px;font-size:16px}
+.say{margin-top:12px;background:var(--pink);border:3px solid var(--ink);border-radius:18px;padding:6px 14px;color:var(--ink);font-weight:700;min-height:36px}
+.note{font-size:14px;max-width:390px;text-align:center}
+</style>
+</head>
+<body>
+<nav class="tabs" aria-label="Preview screens">
+<button class="btn sel" data-s="0">Loading</button><button class="btn" data-s="1">Game map</button><button class="btn" data-s="2">Level map</button><button class="btn" data-s="3">In game</button>
+</nav>
+<div class="phone" id="phone">
+<div class="stars" id="stars"></div>
+
+<section class="screen on" id="s0"><div class="center">
+<div id="stage1" class="center" style="flex:0;gap:20px">
+<div class="rocket" id="rocket"><svg width="84" height="156" viewBox="0 0 70 130" aria-hidden="true"><path d="M35 4C52 24 52 70 48 96H22C18 70 18 24 35 4Z" fill="#FFB8D9" stroke="#2A2350" stroke-width="4" stroke-linejoin="round"/><circle cx="35" cy="48" r="9" fill="#F8EC55" stroke="#2A2350" stroke-width="4"/><path d="M22 74L6 100L22 96ZM48 74L64 100L48 96Z" fill="#F28C28" stroke="#2A2350" stroke-width="4" stroke-linejoin="round"/><path d="M27 100L35 126L43 100Z" fill="#F8EC55" stroke="#2A2350" stroke-width="4" stroke-linejoin="round"/></svg></div>
+<div class="fuel" id="fuel"><i></i></div><div class="t" id="cap" style="font-size:22px">Fueling up…</div></div>
+<div id="stage2" class="word" style="display:none"></div>
+</div><button class="btn replay" id="replay">Replay launch</button></section>
+
+<section class="screen" id="s1"><div class="head"><button class="btn round" aria-label="Back">‹</button><span class="t" style="font-size:22px">Choose a Game</span><span class="pill">★ 240</span></div><div class="scroll" id="sc1"><svg id="m1" width="100%" role="img" aria-label="Map of 12 games"></svg></div></section>
+
+<section class="screen" id="s2"><div class="head"><button class="btn round" aria-label="Back">‹</button><span class="t" style="font-size:20px">Alphabet Matching</span><span class="t" style="font-size:14px">Grade 2</span></div><div class="scroll" id="sc2"><svg id="m2" width="100%" role="img" aria-label="Level map"></svg></div><div class="cta"><button class="btn">Play Beginner level 4</button></div></section>
+
+<section class="screen" id="s3"><div class="hud"><button class="btn round" aria-label="Pause">Ⅱ</button><div class="hearts" id="hearts" aria-label="Hearts">❤️❤️❤️</div><span class="pill">★ <b id="pts">28</b></span></div>
+<div class="t" style="font-size:14px">Beginner · Level 4 · Easy</div>
+<div class="timer" id="timer" aria-label="Time left"><i></i></div>
+<div class="streak" id="streak"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+<div class="t q">Find the little letter.</div><div class="big">A</div>
+<div class="ans" id="ans"><button class="btn" data-a="a">a</button><button class="btn" data-a="b">b</button><button class="btn" data-a="d">d</button></div>
+<div class="say" id="say">Tap an answer.</div><div class="t hint">💡 Use a hint · 1 owned</div></section>
+</div>
+<p class="note">Tap the buttons to feel the press. Stars drift only up and to the right.</p>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// star tile
+(function(){const S=[[50,50,30],[250,40,22],[150,130,16],[320,170,34],[60,230,20],[210,260,28],[110,330,24],[340,320,14],[20,150,12]],D=[[110,30],[300,110],[30,330],[200,200],[260,330],[100,180]];
+const pt=(x,y,r)=>Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.5:r;return (x+q*Math.cos(a)).toFixed(1)+','+(y+q*Math.sin(a)).toFixed(1)}).join(' ');
+const g=(dx,dy,c)=>S.map(([x,y,r])=>`<polygon points='${pt(x+dx,y+dy,r)}' fill='${c}' stroke='${c}' stroke-width='${Math.max(3,r/4)}' stroke-linejoin='round'/>`).join('')+D.map(([x,y])=>`<circle cx='${x+dx}' cy='${y+dy}' r='7' fill='${c}'/>`).join('');
+const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='360' height='360'>${g(3,4,'#F4A25C')}${g(0,0,'#F8EC55')}</svg>`;
+$('#stars').style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(svg)}")`;})();
+// tabs
+function show(n){$$('.screen').forEach((s,i)=>s.classList.toggle('on',i==n));$$('.tabs .btn').forEach((b,i)=>b.classList.toggle('sel',i==n));
+ if(n==0)launch();if(n==1)$('#sc1').scrollTop=1e5;if(n==2)$('#sc2').scrollTop=1e5-0;if(n==2)focus2();if(n==3)startGame();}
+$$('.tabs .btn').forEach(b=>b.onclick=()=>show(+b.dataset.s));
+// launch
+let T=[];function later(f,ms){T.push(setTimeout(f,ms))}
+function launch(){T.forEach(clearTimeout);T=[];const r=$('#rocket'),f=$('#fuel'),w=$('#stage2');
+ r.classList.remove('go');f.classList.remove('hot');f.firstElementChild.style.transition='none';f.firstElementChild.style.width='0';
+ $('#stage1').style.display='flex';w.style.display='none';w.innerHTML='';$('#cap').textContent='Fueling up…';
+ const title=()=>{$('#stage1').style.display='none';w.style.display='flex';const C=['#F28C28','#F8EC55','#8FE3CF','#FFB8D9','#B9A6FF'];
+  w.innerHTML=['Learn','Verse'].map((l,k)=>`<div class="row" style="margin-left:${k?30:0}px">${[...l].map((c,i)=>`<span class="tile" style="--c:${C[(i+k)%5]};--d:${(i+5*k)*90}ms">${c}</span>`).join('')}</div>`).join('')+'<div class="t" style="font-size:16px;margin-top:10px">English adventures for Grades 1–3</div>'};
+ if(reduce){title();return}
+ later(()=>{f.firstElementChild.style.transition='width 2.4s ease-out';f.firstElementChild.style.width='85%'},50);
+ later(()=>{f.firstElementChild.style.transition='width .35s';f.firstElementChild.style.width='100%';$('#cap').textContent='Blast off!'},2700);
+ later(()=>r.classList.add('go'),3200);later(title,4250);}
+$('#replay').onclick=launch;
+// maps
+const NS='http://www.w3.org/2000/svg',FR=[.5,.26,.72,.32,.74,.28],W=390,STEP=112;
+function map(svg,nodes){const n=nodes.length,H=40+90+(n-1)*STEP;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height='auto';
+ const P=nodes.map((_,i)=>({x:Math.min(W-48,Math.max(48,FR[i%6]*W)),y:H-90-i*STEP}));let d='';P.forEach((p,i)=>{if(!i){d=`M${p.x} ${p.y}`;return}const q=P[i-1],m=(q.y+p.y)/2;d+=` C${q.x} ${m} ${p.x} ${m} ${p.x} ${p.y}`});
+ let h=`<path d="${d}" fill="none" stroke="#F8EC55" stroke-width="7" stroke-dasharray="1 16" stroke-linecap="round"/>`;
+ nodes.forEach((nd,i)=>{const {x,y}=P[i],cur=nd.s=='cur',r=cur?40:32,col={done:'#F28C28',cur:'#FFB8D9',open:'#8FE3CF',lock:'#8A7FB0'}[nd.s];
+  if(nd.zone)h+=`<rect x="${W/2-62}" y="${y+40}" width="124" height="28" rx="14" fill="#B9A6FF" stroke="#2A2350" stroke-width="3"/><text x="${W/2}" y="${y+60}" text-anchor="middle" font-size="14" font-weight="700" fill="#2A2350">${nd.zone}</text>`;
+  h+=`<g class="nd" tabindex="0" role="button" aria-label="${nd.t||'Level '+nd.l}, ${nd.s}"><circle cx="${x}" cy="${y+9}" r="${r}" fill="#2A2350"/><circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="#2A2350" stroke-width="5">${cur?'<animate attributeName="r" values="40;43;40" dur="1.4s" repeatCount="indefinite"/>':''}</circle><text x="${x}" y="${y+8}" text-anchor="middle" font-size="${nd.s=='lock'?22:nd.l.length>2?19:26}" font-weight="700" fill="#2A2350">${nd.s=='lock'?'🔒':nd.l}</text>`;
+  if(cur)h+=`<rect x="${x-26}" y="${y-70}" width="52" height="24" rx="10" fill="#F8EC55" stroke="#2A2350" stroke-width="3"/><text x="${x}" y="${y-53}" text-anchor="middle" font-size="13" font-weight="700" fill="#2A2350">PLAY</text>`;
+  const tx=(s,dy,fs)=>`<text x="${x}" y="${y+r+dy}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#F8EC55" stroke="#2A2350" stroke-width="5" paint-order="stroke">${s}</text>`;
+  if(nd.t)h+=tx(nd.t,22,13);if(nd.sub)h+=tx(nd.sub,nd.t?38:22,12);h+='</g>'});
+ svg.innerHTML=h;}
+const G=[['Aa','Alphabet Matching','L4 · Beginner'],['cat','Spell the Word','L2 · Beginner'],['AE','Vowel or Consonant','Tap to start'],['W','Word Search','L3 · Beginner'],['I am','Sentence Builder','Tap to start'],['Pic','Picture to Word','L2 · Beginner'],['c_t','Missing Letter','L5 · Beginner'],['ABC','Alphabet Order','Tap to start'],['2×','Memory Cards','L3 · Beginner'],['act','Word Scramble','Tap to start'],['?','Guess the Picture','L2 · Beginner'],['Q','English Quiz','Tap to start']];
+map($('#m1'),G.map(g=>({l:g[0],t:g[1],sub:g[2],s:'open'})));
+map($('#m2'),Array.from({length:10},(_,i)=>({l:''+(i+1),s:i<3?'done':i==3?'cur':'lock',sub:i<3?['★★★★★','★★★★','★★★★★'][i]:'',zone:i==0?'BEGINNER':''})));
+function focus2(){const s=$('#sc2'),y=(130+9*STEP-90-3*STEP)/(130+9*STEP)*s.scrollHeight;s.scrollTop=y-s.clientHeight/2}
+// game
+let tm,left,streak,hearts;
+function startGame(){clearInterval(tm);left=30;streak=2;hearts=3;draw();const t=$('#timer'),b=t.firstElementChild;t.classList.remove('hot');b.style.transition='none';b.style.width='100%';
+ tm=setInterval(()=>{left=left>0?left-1:30;if(!left)streak=streak;b.style.transition=left==30?'none':'width 1s linear';b.style.width=left/30*100+'%';t.classList.toggle('hot',left<=10)},1000);
+ $$('#ans .btn').forEach(x=>x.className='btn');$('#say').textContent='Tap an answer.'}
+function draw(){$$('#streak span').forEach((s,i)=>s.classList.toggle('on',i<streak));$('#hearts').textContent='❤️'.repeat(hearts)+'🖤'.repeat(3-hearts)}
+$$('#ans .btn').forEach(b=>b.onclick=()=>{const ok=b.dataset.a=='a';b.classList.add(ok?'ok':'no');
+ if(ok){streak=Math.min(5,streak+1);$('#pts').textContent=+$('#pts').textContent+1+(streak==5?2:0);$('#say').textContent=streak==5?'5 in a row! +2 bonus':'That’s a match!'}
+ else{hearts=Math.max(0,hearts-1);streak=0;$('#say').textContent='Good try. Look at the little “a”.'}draw()});
+launch();
+</script>
+</body>
+</html>

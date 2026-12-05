@@ -1,0 +1,251 @@
+Project learnverse {
+  database_type: 'SQLite'
+  Note: 'Local single-learner database. Schema source: src/db/migrations.ts, SCHEMA_VERSION 9.'
+}
+
+Table schema_version {
+  id integer [pk, not null, check: `id = 1`]
+  version integer [not null]
+  updated_at integer [not null]
+}
+
+Table learners {
+  id integer [pk, not null, check: `id = 1`]
+  nickname text [not null]
+  grade integer [not null, check: `grade between 1 and 3`]
+  created_at integer [not null]
+}
+
+Table games {
+  id text [pk, not null]
+  title text [not null]
+  sort_order integer [not null]
+}
+
+Table levels {
+  id text [pk, not null]
+  game_id text [not null]
+  tier text [not null, check: `tier in ('Beginner', 'Intermediate', 'Advanced')`]
+  level integer [not null, check: `level between 1 and 10`]
+
+  indexes {
+    (game_id, tier, level) [unique]
+  }
+}
+
+Table content_sources {
+  id text [pk, not null]
+  title text [not null]
+  author_or_person text
+  publisher_or_org text
+  year integer
+  type text [not null, default: 'other']
+  notes text
+  created_at integer [not null]
+
+  indexes {
+    title [name: 'idx_content_sources_title']
+  }
+}
+
+Table questions {
+  id text [pk, not null]
+  game text [not null]
+  grade integer [not null, check: `grade between 1 and 3`]
+  tier text [not null, check: `tier in ('Beginner', 'Intermediate', 'Advanced')`]
+  level integer [not null]
+  stage text [not null, check: `stage in ('Easy', 'Normal', 'Hard')`]
+  lesson text
+  payload text [not null]
+  competency_id text
+  source text
+  source_id text
+  teacher_reviewed integer [not null, default: 0, check: `teacher_reviewed in (0, 1)`]
+
+  indexes {
+    (grade, game, tier, level, stage) [name: 'idx_questions_lookup']
+    (game, grade) [name: 'idx_questions_game']
+    source_id [name: 'idx_questions_source']
+    (grade, game, tier, level, stage) [name: 'idx_questions_difficulty']
+  }
+}
+
+Table attempts {
+  id integer [pk, increment]
+  learner_id integer [not null]
+  game_id text [not null]
+  tier text [not null, check: `tier in ('Beginner', 'Intermediate', 'Advanced')`]
+  level integer [not null]
+  difficulty text [not null, check: `difficulty in ('Easy', 'Normal', 'Hard')`]
+  question_id text [not null]
+  is_correct integer [not null, check: `is_correct in (0, 1)`]
+  created_at integer [not null]
+
+  indexes {
+    (learner_id, created_at) [name: 'idx_attempts_learner_created']
+    (learner_id, game_id, tier, level, id) [name: 'idx_attempts_window']
+    (learner_id, game_id, tier, level, difficulty) [name: 'idx_attempts_difficulty']
+    (learner_id, created_at) [name: 'idx_attempts_difficulty_learner_time']
+  }
+}
+
+Table progress {
+  learner_id integer [not null]
+  game_id text [not null]
+  tier text [not null, check: `tier in ('Beginner', 'Intermediate', 'Advanced')`]
+  level integer [not null]
+  unlocked integer [not null, default: 0]
+  completed integer [not null, default: 0]
+  best_accuracy real [not null, default: 0]
+  completed_at integer
+
+  indexes {
+    (learner_id, game_id, tier, level) [pk]
+  }
+}
+
+Table dda_state {
+  learner_id integer [not null]
+  game_id text [not null]
+  current_tier text [not null, default: 'Beginner', check: `current_tier in ('Beginner', 'Intermediate', 'Advanced')`]
+  current_level integer [not null, default: 1]
+  stage text [not null, default: 'Easy', check: `stage in ('Easy', 'Normal', 'Hard')`]
+  consecutive_correct integer [not null, default: 0]
+  consecutive_wrong integer [not null, default: 0]
+  total_attempts integer [not null, default: 0]
+  total_correct integer [not null, default: 0]
+  best_score integer [not null, default: 0]
+  highest_tier_ever text [not null, default: 'Beginner', check: `highest_tier_ever in ('Beginner', 'Intermediate', 'Advanced')`]
+  updated_at integer [not null, default: 0]
+
+  indexes {
+    (learner_id, game_id) [pk]
+  }
+}
+
+Table points_ledger {
+  id integer [pk, increment]
+  learner_id integer [not null]
+  amount integer [not null]
+  reason text [not null]
+  created_at integer [not null]
+
+  indexes {
+    (learner_id, created_at, id) [name: 'idx_points_ledger_learner_time']
+  }
+}
+
+Table hint_inventory {
+  learner_id integer [not null]
+  hint_id text [not null]
+  count integer [not null, default: 0]
+
+  indexes {
+    (learner_id, hint_id) [pk]
+  }
+}
+
+Table shop_items {
+  id text [pk, not null]
+  hint_id text [not null]
+  label text [not null]
+  tier text [not null]
+  price integer [not null]
+  sort_order integer [not null]
+  active integer [not null, default: 1]
+
+  indexes {
+    sort_order [name: 'idx_shop_items_sort']
+  }
+}
+
+Table purchases {
+  id integer [pk, increment]
+  learner_id integer [not null]
+  product_id text [not null]
+  amount integer [not null]
+  created_at integer [not null]
+
+  indexes {
+    (learner_id, created_at, id) [name: 'idx_purchases_learner_time']
+  }
+}
+
+Table lexi_messages {
+  id text [pk, not null]
+  type text [not null, check: `type in ('greeting', 'quote', 'tip', 'praise')`]
+  grade_min integer [not null, default: 1]
+  grade_max integer [not null, default: 3]
+  text text [not null]
+  active integer [not null, default: 1]
+  sort_order integer [not null, default: 0]
+  created_at integer [not null]
+
+  indexes {
+    (type, active, sort_order) [name: 'idx_lexi_messages_type']
+  }
+}
+
+Table settings {
+  id integer [pk, not null, check: `id = 1`]
+  music_volume real [not null, default: 0.5]
+  sfx_volume real [not null, default: 0.8]
+  voice_enabled integer [not null, default: 1]
+  voice_volume real [not null, default: 1.0]
+  lexi_voice_enabled integer [not null, default: 1]
+  reduce_motion integer [not null, default: 0]
+  content_grade integer
+  content_version text
+  content_seeded_at integer
+  last_backup_path text
+}
+
+Table active_game_session {
+  id integer [pk, not null, check: `id = 1`]
+  game_id text [not null]
+  started_at integer [not null]
+}
+
+Table daily_activity {
+  learner_id integer [not null]
+  local_date text [not null]
+  games_started integer [not null, default: 0]
+
+  indexes {
+    (learner_id, local_date) [pk]
+  }
+}
+
+Table scoreboard_entries {
+  id integer [pk, increment]
+  learner_id integer [not null]
+  nickname text [not null]
+  grade integer [not null, check: `grade between 1 and 3`]
+  total_points integer [not null, default: 0]
+  levels_completed integer [not null, default: 0]
+  games_played integer [not null, default: 0]
+  best_accuracy real [not null, default: 0]
+  last_played_at integer [not null]
+  created_at integer [not null]
+
+  indexes {
+    (grade, total_points) [name: 'idx_scoreboard_grade_points']
+    learner_id [unique, name: 'idx_scoreboard_learner']
+  }
+}
+
+Ref: levels.game_id > games.id
+Ref: questions.game > games.id
+Ref: questions.source_id > content_sources.id
+Ref: attempts.learner_id > learners.id
+Ref: attempts.game_id > games.id
+Ref: progress.learner_id > learners.id
+Ref: progress.(game_id, tier, level) > levels.(game_id, tier, level)
+Ref: dda_state.learner_id > learners.id
+Ref: dda_state.game_id > games.id
+Ref: points_ledger.learner_id > learners.id
+Ref: hint_inventory.learner_id > learners.id
+Ref: purchases.learner_id > learners.id
+Ref: purchases.product_id > shop_items.id
+Ref: daily_activity.learner_id > learners.id
+Ref: scoreboard_entries.learner_id > learners.id

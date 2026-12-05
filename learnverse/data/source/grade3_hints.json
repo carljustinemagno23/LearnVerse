@@ -1,0 +1,38 @@
+{
+  "grade": 3,
+  "hints": [
+    {
+      "key": "skill_reminder",
+      "name": "Skill Reminder",
+      "cost": 3,
+      "strength": "weak",
+      "source": "Shows the rule from the Sharpening Our Skills box for that level"
+    },
+    {
+      "key": "clue_riddle",
+      "name": "Clue Riddle",
+      "cost": 5,
+      "strength": "medium",
+      "source": "Riddle-style clue like the textbook's 'I start with the letter...' (first letter and length)"
+    },
+    {
+      "key": "word_bank",
+      "name": "Word Bank",
+      "cost": 7,
+      "strength": "strong",
+      "source": "Narrows the answer to a small word bank (2 candidates, or first two words / letters)"
+    }
+  ],
+  "level_notes": {
+    "1": "Sight words and high-frequency words are common words we learn to read quickly, such as always, because, before, after, and about.",
+    "2": "Words have a beginning, middle, and ending sound. Word patterns use C for consonant and V for vowel, such as CVC (cat), CCVC (frog), VCV (ago), VCCV (into), and CVCe (cake).",
+    "3": "Each subject has its own special words. Culture words like fiesta and bayanihan describe Filipino life. Math words like plus and minus help us solve problems. Science words like plant and air describe nature.",
+    "4": "Action verbs show what someone does (run, jump). Condition verbs tell how something feels, looks, or tastes (feel, look, smell). Being verbs tell who or what someone is (am, is, are, was, were).",
+    "5": "Adjectives describe nouns (size, color, shape, feel, number). This/that point to ONE thing (near/far). These/those point to MORE THAN ONE (near/far). Possessive pronouns show who owns something (my, your, mine).",
+    "6": "Synonyms are word twins: they mean the same or almost the same (happy, joyful). Antonyms are word opposites (hot, cold).",
+    "7": "A root word is the main word. A prefix is added at the beginning (un-, re-, im-). A suffix is added at the end (-ing, -er, -ness, -ful).",
+    "8": "A sentence has a subject (who or what) and a predicate (what is said about it) and tells a complete thought. Declarative tells (.), interrogative asks (?), imperative commands or requests, exclamatory shows strong feeling (!). A question goes up at the end; a statement goes down.",
+    "9": "Every sentence starts with a capital letter. Names, places, days and months are capitalized. Joining words (and, but, or, so) make compound sentences. Words like first, next, then show order; because shows a reason.",
+    "10": "Stories have characters, a setting, and major events (the problem and the solution). Use first, next, then, after that, finally to keep events in order. A fable teaches a lesson; a myth explains nature; a legend is about heroes. A procedural text gives steps."
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "grade": 2,
+  "hints": [
+    {
+      "key": "hear_it",
+      "name": "Hear It",
+      "cost": 3,
+      "strength": "weak",
+      "source": "Teacher voice (TTS) reads the question again slowly, like the Listen-as-your-teacher-reads parts of the textbook"
+    },
+    {
+      "key": "reading_note",
+      "name": "Reading Note",
+      "cost": 5,
+      "strength": "medium",
+      "source": "Shows the level's rule in kid words, based on the Reading Notes / Zoom In boxes"
+    },
+    {
+      "key": "star_clue",
+      "name": "Star Clue",
+      "cost": 7,
+      "strength": "strong",
+      "source": "Crosses out wrong answers (or reveals the first word / first letter)"
+    }
+  ],
+  "level_notes": {
+    "1": "Words are made of sounds. Words that rhyme end with the same sound, like cat and hat.",
+    "2": "Number words name numbers. Names of people and places start with a capital letter. Every sentence has a naming part and a telling part.",
+    "3": "A telling sentence ends with a period (.). An asking sentence ends with a question mark (?). A strong feeling ends with an exclamation mark (!).",
+    "4": "A noun names a person, place, animal, or thing. A pronoun takes the place of a noun. A verb is an action word.",
+    "5": "An adverb tells how, when, or where. An adjective describes a noun. A cause is why something happens; the effect is what happens.",
+    "6": "A problem is what goes wrong; a solution fixes it. And, but, or join words. Words like first, next, then, finally show the order.",
+    "7": "A cluster is two consonants together, like bl or st. A diphthong is two vowels that glide together, like oi or ou. Sentences can tell, ask, show feeling, or give a command.",
+    "8": "Math words: plus (+) adds, minus (-) takes away, equals (=) means the same. Stories have characters, a setting, a problem, and a solution. Informational texts give facts.",
+    "9": "Character traits tell what a character is like. Synonyms mean the same; antonyms mean the opposite. A voice goes UP for yes/no questions and DOWN for statements.",
+    "10": "Sequence words (first, next, then, finally) show order. A prediction is a smart guess about what happens next. A summary tells the main idea in few words. Context clues help you guess a new word."
+  }
+}

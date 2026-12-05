@@ -1,0 +1,12 @@
+{
+  "galaxies": {
+    "beginner": {"name": "Spark Galaxy"},
+    "intermediate": {"name": "Comet Galaxy"},
+    "advanced": {"name": "Nova Galaxy"}
+  },
+  "planets": {
+    "2": ["Rhyme Reef","Capital City","Punctuation Port","Noun Nest","Describe Dunes","Order Orbit","Cluster Cove","Story Station","Hero Harbor","Predict Peak"],
+    "3": ["Sight Star","Pattern Planet","Fiesta Fields","Verb Volcano","Adjective Alley","Twin Tower","Root Ridge","Sentence Station","Compound Cove","Story Moon"]
+  },
+  "note": "Planet order = level 1..10 of each grade. Names are suggestions; skill text lives in the item bank (skill, textbook_ref)."
+}
