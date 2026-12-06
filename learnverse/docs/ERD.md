@@ -77,6 +77,7 @@ erDiagram
     text current_tier "Beginner | Intermediate | Advanced"
     integer current_level
     text stage "Easy | Normal | Hard"
+    integer bar_segments "0..12"
     integer consecutive_correct
     integer consecutive_wrong
     integer total_attempts

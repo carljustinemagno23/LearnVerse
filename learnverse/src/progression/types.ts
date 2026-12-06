@@ -28,6 +28,7 @@ export interface ProgressState {
   tier: Tier;
   level: number;
   stage: Stage;
+  barSegments: number;
   consecutiveCorrect: number;
   consecutiveIncorrect: number;
 }

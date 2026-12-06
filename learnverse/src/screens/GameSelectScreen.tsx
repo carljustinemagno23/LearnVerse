@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BackHandler, ScrollView, StyleSheet, View } from 'react-native';
+import { BackHandler, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { IconTile } from '../components/IconTile';
@@ -67,11 +67,11 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({ navigation }
         </View>
         <View style={styles.gameGrid}>
           {GRADE3_GAME_REGISTRY.map((game, index) => (
-            <View key={game.id} style={styles.gameCard}>
+            <Pressable key={game.id} onPress={() => navigation.navigate('LearningPath', { gameId: game.id })} style={styles.gameCard}>
               <CartoonText size={14} color={theme.colors.ink} mode="outline" style={styles.gameNumber}>{index + 1}</CartoonText>
               <CartoonText size={18} color={theme.colors.ink} mode="simple" style={styles.gameTitle}>{game.title}</CartoonText>
-              <CartoonText size={12} color={theme.colors.ink} mode="simple">Coming soon</CartoonText>
-            </View>
+              <CartoonText size={12} color={theme.colors.ink} mode="simple">Ready</CartoonText>
+            </Pressable>
           ))}
         </View>
       </ScrollView>

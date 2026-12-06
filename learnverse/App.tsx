@@ -30,6 +30,7 @@ import { MistakeReviewScreen } from './src/screens/MistakeReviewScreen';
 import { ProgressScreen } from './src/screens/ProgressScreen';
 import { LearningPathScreen } from './src/screens/LearningPathScreen';
 import { CelebrationScreen } from './src/screens/CelebrationScreen';
+import { GameScreen } from './src/screens/GameScreen';
 import { GRADE3_GAME_REGISTRY } from './src/games/registry';
 import { seedGradeContent } from './src/data/seed';
 
@@ -47,6 +48,7 @@ type RootStackParamList = {
   Progress: undefined;
   LearningPath: { gameId: string } | undefined;
   Celebration: { gameTitle?: string; level?: number; pointsAwarded?: number; message?: string } | undefined;
+  Game: { gameId: string } | undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -154,6 +156,7 @@ export default function App() {
                   <Stack.Screen name="Home" component={HomeScreen} />
                   <Stack.Screen name="GameSelect" component={GameSelectScreen} />
                   <Stack.Screen name="Instruction" component={InstructionScreen} />
+                  <Stack.Screen name="Game" component={GameScreen} />
                   <Stack.Screen name="LearningPath" component={LearningPathScreen} />
                   <Stack.Screen name="HintShop" component={HintShopScreen} />
                   <Stack.Screen name="Settings" component={SettingsScreen} />

@@ -55,6 +55,14 @@ export const InstructionScreen: React.FC<InstructionScreenProps> = ({ navigation
           width="80%"
         />
         <GameButton
+          label="Start game"
+          variant="green"
+          height={54}
+          textSize={18}
+          onPress={() => navigation.navigate('Game', { gameId: game.id })}
+          width="80%"
+        />
+        <GameButton
           label="Back to games"
           variant="yellow"
           height={52}

@@ -11,10 +11,12 @@ import {
 } from './types';
 import { PROGRESSION_CONFIG } from './config';
 
-/** Correct answers in a row needed to raise the difficulty stage. */
-export const CORRECT_STREAK_TO_RAISE = PROGRESSION_CONFIG.dda.correctToRaise;
-/** Wrong answers in a row needed to lower the difficulty stage. */
-export const WRONG_STREAK_TO_LOWER = PROGRESSION_CONFIG.dda.incorrectToLower;
+export const BAR_START = PROGRESSION_CONFIG.dda.barStart;
+export const BAR_MIN = PROGRESSION_CONFIG.dda.barMin;
+export const BAR_MAX = PROGRESSION_CONFIG.dda.barMax;
+export const PASS_SEGMENTS = PROGRESSION_CONFIG.dda.passSegments;
+export const CORRECT_STREAK_TO_RAISE = 0;
+export const WRONG_STREAK_TO_LOWER = 0;
 /** Sliding window used for the accuracy check. */
 export const MASTERY_WINDOW = PROGRESSION_CONFIG.mastery.accuracyWindow;
 /** Required accuracy across the sliding window. */
@@ -25,6 +27,7 @@ export function startLevelState(state: ProgressState): ProgressState {
   return {
     ...state,
     stage: 'Easy',
+    barSegments: BAR_START,
     consecutiveCorrect: 0,
     consecutiveIncorrect: 0,
   };
@@ -71,11 +74,8 @@ export function stageDown(stage: Stage): Stage {
 
 export interface AnswerOutcome {
   state: ProgressState;
-  /** 'up' or 'down' when the streak threshold was reached and moved the stage. */
   stageChange: 'up' | 'down' | null;
-  /** True when the DDA correct-answer threshold is reached. */
   stageThresholdReached: boolean;
-  /** True when the wrong-answer streak threshold was reached. */
   reshuffle: boolean;
 }
 
@@ -90,58 +90,34 @@ export interface AnswerOutcome {
  * still reset so it keeps monitoring from zero.
  */
 export function applyAnswer(state: ProgressState, isCorrect: boolean): AnswerOutcome {
-  if (isCorrect) {
-    const nextCorrect = state.consecutiveCorrect + 1;
-    const reached = nextCorrect >= CORRECT_STREAK_TO_RAISE;
-    const stageThresholdReached = nextCorrect === CORRECT_STREAK_TO_RAISE;
-    let stage = state.stage;
-    let stageChange: 'up' | 'down' | null = null;
-
-    if (reached) {
-      const raised = stageUp(stage);
-      if (raised !== stage) {
-        stage = raised;
-        stageChange = 'up';
-      }
-    }
-
-    return {
-      state: {
-        ...state,
-        stage,
-        consecutiveCorrect: reached ? 0 : nextCorrect,
-        consecutiveIncorrect: 0,
-      },
-      stageChange,
-      stageThresholdReached,
-      reshuffle: false,
-    };
-  }
-
-  const nextWrong = state.consecutiveIncorrect + 1;
-  const reached = nextWrong >= WRONG_STREAK_TO_LOWER;
-  let stage = state.stage;
-  let stageChange: 'up' | 'down' | null = null;
-
-  if (reached) {
-    const lowered = stageDown(stage);
-    if (lowered !== stage) {
-      stage = lowered;
-      stageChange = 'down';
-    }
-  }
-
+  const previousBar = state.barSegments ?? 0;
+  const barSegments = Math.max(BAR_MIN, Math.min(BAR_MAX,
+    previousBar + (isCorrect ? PROGRESSION_CONFIG.dda.onCorrect : PROGRESSION_CONFIG.dda.onWrong)));
+  const stage = difficultyForBar(barSegments);
+  const previousStage = difficultyForBar(previousBar);
   return {
     state: {
       ...state,
       stage,
-      consecutiveCorrect: 0,
-      consecutiveIncorrect: reached ? 0 : nextWrong,
+      barSegments,
+      consecutiveCorrect: isCorrect ? state.consecutiveCorrect + 1 : 0,
+      consecutiveIncorrect: isCorrect ? 0 : state.consecutiveIncorrect + 1,
     },
-    stageChange,
-    stageThresholdReached: false,
-    reshuffle: reached,
+    stageChange: stage === previousStage ? null : STAGE_INDEX[stage] > STAGE_INDEX[previousStage] ? 'up' : 'down',
+    stageThresholdReached: isCorrect && barSegments === PASS_SEGMENTS,
+    reshuffle: !isCorrect,
   };
+}
+
+export function difficultyForBar(barSegments: number): Stage {
+  const bar = Math.max(BAR_MIN, Math.min(BAR_MAX, Math.floor(barSegments)));
+  if (bar <= PROGRESSION_CONFIG.dda.easyMax) return 'Easy';
+  if (bar <= PROGRESSION_CONFIG.dda.mediumMax) return 'Normal';
+  return 'Hard';
+}
+
+export function isLevelPassed(barSegments: number): boolean {
+  return barSegments >= PASS_SEGMENTS;
 }
 
 /**

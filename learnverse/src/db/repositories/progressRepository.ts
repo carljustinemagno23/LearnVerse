@@ -177,9 +177,9 @@ export async function ensureProgress(game: string, transaction?: SqliteDatabase)
   await db.runAsync(
     `INSERT OR IGNORE INTO dda_state
        (learner_id, game_id, current_tier, current_level, stage,
-        consecutive_correct, consecutive_wrong, total_attempts, total_correct,
+        bar_segments, consecutive_correct, consecutive_wrong, total_attempts, total_correct,
         best_score, highest_tier_ever, updated_at)
-     VALUES (?, ?, 'Beginner', 1, 'Easy', 0, 0, 0, 0, 0, 'Beginner', ?);`,
+     VALUES (?, ?, 'Beginner', 1, 'Easy', 0, 0, 0, 0, 0, 0, 'Beginner', ?);`,
     [PLAYER_ID, game, Date.now()]
   );
   await ensureGameProgressRows(db, game);
@@ -196,9 +196,9 @@ export async function startLevelAttempt(game: string): Promise<ProgressRow> {
     const state = startLevelState(current);
     await transaction.runAsync(
       `UPDATE dda_state
-       SET stage = ?, consecutive_correct = ?, consecutive_wrong = ?, updated_at = ?
+       SET stage = ?, bar_segments = ?, consecutive_correct = ?, consecutive_wrong = ?, updated_at = ?
        WHERE learner_id = ? AND game_id = ?;`,
-      [state.stage, state.consecutiveCorrect, state.consecutiveIncorrect, Date.now(), PLAYER_ID, game]
+      [state.stage, state.barSegments, state.consecutiveCorrect, state.consecutiveIncorrect, Date.now(), PLAYER_ID, game]
     );
     started = await loadProgress(game, transaction);
   });
@@ -225,6 +225,7 @@ export async function loadProgress(game: string, transaction?: SqliteDatabase): 
     current_tier: Tier;
     current_level: number;
     stage: Stage;
+    bar_segments: number;
     consecutive_correct: number;
     consecutive_incorrect: number;
     total_attempts: number;
@@ -233,7 +234,7 @@ export async function loadProgress(game: string, transaction?: SqliteDatabase): 
     highest_tier_ever: Tier;
     updated_at: number;
   }>(
-    `SELECT current_tier, current_level, stage,
+    `SELECT current_tier, current_level, stage, bar_segments,
             consecutive_correct, consecutive_wrong AS consecutive_incorrect,
             total_attempts, total_correct, best_score, highest_tier_ever, updated_at
      FROM dda_state WHERE learner_id = ? AND game_id = ?;`,
@@ -246,6 +247,7 @@ export async function loadProgress(game: string, transaction?: SqliteDatabase): 
     tier: row.current_tier,
     level: row.current_level,
     stage: row.stage,
+    barSegments: row.bar_segments,
     consecutiveCorrect: row.consecutive_correct,
     consecutiveIncorrect: row.consecutive_incorrect,
     totalAttempts: row.total_attempts,
@@ -262,12 +264,13 @@ export async function saveProgress(game: string, state: ProgressState, transacti
   await db.runAsync(
     `UPDATE dda_state
      SET current_tier = ?, current_level = ?, stage = ?,
-         consecutive_correct = ?, consecutive_wrong = ?, updated_at = ?
+         bar_segments = ?, consecutive_correct = ?, consecutive_wrong = ?, updated_at = ?
      WHERE learner_id = ? AND game_id = ?;`,
     [
       state.tier,
       state.level,
       state.stage,
+      state.barSegments,
       state.consecutiveCorrect,
       state.consecutiveIncorrect,
       Date.now(),

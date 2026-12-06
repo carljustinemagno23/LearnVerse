@@ -110,6 +110,7 @@ Table dda_state {
   current_tier text [not null, default: 'Beginner', check: `current_tier in ('Beginner', 'Intermediate', 'Advanced')`]
   current_level integer [not null, default: 1]
   stage text [not null, default: 'Easy', check: `stage in ('Easy', 'Normal', 'Hard')`]
+  bar_segments integer [not null, default: 0, check: `bar_segments between 0 and 12`]
   consecutive_correct integer [not null, default: 0]
   consecutive_wrong integer [not null, default: 0]
   total_attempts integer [not null, default: 0]

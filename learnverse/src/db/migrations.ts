@@ -3,7 +3,7 @@ import { LEXI_MESSAGES } from '../data/lexiMessages';
 import { MINI_GAME_REGISTRY } from '../games/registry';
 import type { SqliteDatabase } from './databaseTypes';
 
-export const SCHEMA_VERSION = 10;
+export const SCHEMA_VERSION = 11;
 export const NORMALIZED_SCHEMA_VERSION = 4;
 
 const TIERS = ['Beginner', 'Intermediate', 'Advanced'] as const;
@@ -158,6 +158,7 @@ CREATE TABLE IF NOT EXISTS dda_state (
   current_tier TEXT NOT NULL DEFAULT 'Beginner' CHECK (current_tier IN ('Beginner', 'Intermediate', 'Advanced')),
   current_level INTEGER NOT NULL DEFAULT 1 CHECK (current_level BETWEEN 1 AND 10),
   stage TEXT NOT NULL DEFAULT 'Easy' CHECK (stage IN ('Easy', 'Normal', 'Hard')),
+  bar_segments INTEGER NOT NULL DEFAULT 0 CHECK (bar_segments BETWEEN 0 AND 12),
   consecutive_correct INTEGER NOT NULL DEFAULT 0,
   consecutive_wrong INTEGER NOT NULL DEFAULT 0,
   total_attempts INTEGER NOT NULL DEFAULT 0,
@@ -957,6 +958,15 @@ async function migrateToV10(db: SqliteDatabase): Promise<void> {
   `);
 }
 
+async function migrateToV11(db: SqliteDatabase): Promise<void> {
+  const columns = await db.getAllAsync<{ name: string }>(`PRAGMA table_info(dda_state);`);
+  if (!columns.some((column) => column.name === 'bar_segments')) {
+    await db.execAsync(
+      `ALTER TABLE dda_state ADD COLUMN bar_segments INTEGER NOT NULL DEFAULT 0 CHECK (bar_segments BETWEEN 0 AND 12);`
+    );
+  }
+}
+
 export interface InitSchemaOptions {
   /** Set to false only in tests; production upgrades always back up first. */
   backup?: boolean;
@@ -993,6 +1003,7 @@ export async function initSchema(
       await seedReferenceData(db);
       await seedDefaults(db);
       await migrateToV10(db);
+      await migrateToV11(db);
       await setSchemaVersion(db);
     });
   } else if (startingVersion < SCHEMA_VERSION) {
@@ -1006,6 +1017,7 @@ export async function initSchema(
         await migrateToV9(db);
         await seedDefaults(db);
         await migrateToV10(db);
+        await migrateToV11(db);
         await setSchemaVersion(db);
         if (backupPath) {
           await db.runAsync(`UPDATE settings SET last_backup_path = ? WHERE id = 1;`, [backupPath]);
