@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { GameButton } from '../components/GameButton';
 import { Panel } from '../components/Panel';
@@ -41,18 +41,6 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ navigation }) =>
       .reduce<GameAccuracySummary | null>((best, game) => !best || game.accuracy > best.accuracy ? game : best, null)
     : null;
 
-  const printSummary = async () => {
-    if (!scores) return;
-    const lines = [
-      `LearnVerse progress for ${scores.nickname} (Grade ${scores.grade})`,
-      `Points available: ${scores.points}. Total points earned: ${scores.totalEarned}.`,
-      ...scores.games.map((game) => `${game.title}: ${Math.round(game.accuracy * 100)}% accuracy, ${game.correct}/${game.attempts} correct, difficulty reached: ${game.difficultyReached ?? 'not played'}.`),
-      'Content source: prototype sample questions; approved curriculum citations are pending.',
-      'Checked by: qualified teacher review is pending.',
-    ];
-    await Share.share({ title: 'LearnVerse progress summary', message: lines.join('\n') });
-  };
-
   return (
     <ScreenContainer>
       <View style={styles.header}>
@@ -79,7 +67,6 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ navigation }) =>
             <CartoonText size={12} color={theme.colors.ink} mode="simple">{`${scores.totalEarned} points earned on this device`}</CartoonText>
             <CartoonText size={11} color={theme.colors.ink} mode="simple">This device has one learner profile, so scores are shown as personal progress.</CartoonText>
           </Panel>
-          <GameButton label="Print summary" variant="orange" height={52} textSize={17} onPress={() => void printSummary()} accessibilityLabel="Share or print progress summary" />
           {bestGame ? (
             <Panel title="Personal Best" style={styles.bestCard}>
               <CartoonText size={15} color={theme.colors.ink} mode="simple">{`${bestGame.title}`}</CartoonText>

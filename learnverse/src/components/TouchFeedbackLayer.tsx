@@ -55,7 +55,7 @@ const TouchMarkView: React.FC<{ mark: TouchMark; reduceMotion: boolean }> = ({ m
 export const TouchFeedbackLayer: React.FC<{ children: ReactNode; reduceMotion: boolean }> = ({ children, reduceMotion }) => {
   const [marks, setMarks] = useState<TouchMark[]>([]);
   const nextId = useRef(1);
-  const lastPoint = useRef({ x: 0, y: 0 });
+  const lastPoint = useRef<{ x: number; y: number } | null>(null);
 
   const addMark = useCallback((x: number, y: number, kind: GloveKind) => {
     const id = nextId.current++;
@@ -64,7 +64,8 @@ export const TouchFeedbackLayer: React.FC<{ children: ReactNode; reduceMotion: b
   }, [reduceMotion]);
 
   const celebrate = useCallback((x?: number, y?: number) => {
-    addMark(x ?? lastPoint.current.x, y ?? lastPoint.current.y, 'thumbs');
+    const point = x !== undefined && y !== undefined ? { x, y } : lastPoint.current;
+    if (point) addMark(point.x, point.y, 'thumbs');
   }, [addMark]);
 
   const api = useMemo(() => ({ celebrate }), [celebrate]);
