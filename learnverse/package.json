@@ -12,7 +12,8 @@
     "test:deck": "tsx scripts/test-deck-picker.ts",
     "test:progression": "tsx scripts/test-progression.ts",
     "test:migration": "tsx scripts/test-migration.ts",
-    "test": "npm run test:deck && npm run test:progression && npm run test:migration",
+    "test:dataset": "tsx scripts/test-dataset.ts",
+    "test": "npm run test:deck && npm run test:progression && npm run test:migration && npm run test:dataset",
     "check": "npm run typecheck && npm run check:erd && npm run test"
   },
   "dependencies": {

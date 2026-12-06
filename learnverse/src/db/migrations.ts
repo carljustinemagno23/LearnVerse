@@ -1,25 +1,10 @@
 import { HINT_META, TIER_PRICE } from '../hints/hintConfig';
 import { LEXI_MESSAGES } from '../data/lexiMessages';
-import { GRADE3_GAME_REGISTRY } from '../games/registry';
+import { MINI_GAME_REGISTRY } from '../games/registry';
 import type { SqliteDatabase } from './databaseTypes';
 
 export const SCHEMA_VERSION = 10;
 export const NORMALIZED_SCHEMA_VERSION = 4;
-
-const GAME_SEEDS: Array<[string, string]> = [
-  ['alphabet_matching', 'Alphabet Matching'],
-  ['spell_word', 'Spell the Word'],
-  ['vowel_consonant', 'Vowel or Consonant'],
-  ['word_search', 'Word Search'],
-  ['sentence_builder', 'Sentence Builder'],
-  ['picture_word_match', 'Picture to Word'],
-  ['missing_letter', 'Missing Letter'],
-  ['alphabet_order', 'Alphabet Order'],
-  ['memory_card', 'Memory Card Matching'],
-  ['word_scramble', 'Word Scramble'],
-  ['guess_picture', 'Guess the Picture'],
-  ['english_quiz', 'English Quiz'],
-];
 
 const TIERS = ['Beginner', 'Intermediate', 'Advanced'] as const;
 
@@ -329,8 +314,7 @@ async function ensureUniqueScoreboardLearner(db: SqliteDatabase): Promise<void> 
 
 async function seedReferenceData(db: SqliteDatabase): Promise<void> {
   const gameSeeds = [
-    ...GAME_SEEDS,
-    ...GRADE3_GAME_REGISTRY.map(({ id, title }) => [id, title] as [string, string]),
+    ...MINI_GAME_REGISTRY.map(({ id, title }) => [id, title] as [string, string]),
   ];
   for (const [index, [gameId, title]] of gameSeeds.entries()) {
     await db.runAsync(

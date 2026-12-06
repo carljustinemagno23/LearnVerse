@@ -107,8 +107,8 @@ export async function getStageParams(_game: string, stage: Stage): Promise<Stage
 }
 
 export function getHintCatalog(game: string): HintCatalogEntry[] {
-  const games = HINTS_CONFIG.games as Record<string, HintCatalogEntry[]>;
-  return games[game] ?? [];
+  void game;
+  return [];
 }
 
 export async function isGradeSeeded(grade: number): Promise<boolean> {

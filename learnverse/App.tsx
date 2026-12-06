@@ -31,6 +31,7 @@ import { ProgressScreen } from './src/screens/ProgressScreen';
 import { LearningPathScreen } from './src/screens/LearningPathScreen';
 import { CelebrationScreen } from './src/screens/CelebrationScreen';
 import { GRADE3_GAME_REGISTRY } from './src/games/registry';
+import { seedGradeContent } from './src/data/seed';
 
 type RootStackParamList = {
   Welcome: { next?: 'Home' | 'Onboarding' } | undefined;
@@ -76,6 +77,7 @@ export default function App() {
         await getDatabase();
         const player = await getPlayer();
         if (player) {
+          await seedGradeContent(player.grade_level);
           setHasPlayer(true);
         }
         setDbReady(true);

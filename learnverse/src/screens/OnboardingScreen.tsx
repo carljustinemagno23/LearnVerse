@@ -15,6 +15,7 @@ import { GameButton } from '../components/GameButton';
 import { CartoonText } from '../components/CartoonText';
 import { LexiBubble } from '../components/Lexi';
 import { savePlayer } from '../db/repositories';
+import { seedGradeContent } from '../data/seed';
 import { speakTeacher, stopNarrator } from '../services/speech';
 import { theme } from '../theme';
 
@@ -57,6 +58,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ navigation }
     try {
       setStatus('Saving your profile...');
       await savePlayer(trimmed, grade);
+      await seedGradeContent(grade);
       setStatus('Ready!');
       navigation.reset({ index: 0, routes: [{ name: 'Home' }] });
     } catch (err) {
@@ -119,10 +121,30 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ navigation }
           </View>
 
           <View style={styles.card}>
-            <CartoonText size={17} color={theme.colors.ink} mode="simple" style={styles.label}>Grade 3</CartoonText>
-            <CartoonText size={12} color={theme.colors.ink} mode="simple" style={styles.note}>
-              LearnVerse is a Grade 3 English learning app.
-            </CartoonText>
+            <CartoonText size={17} color={theme.colors.ink} mode="simple" style={styles.label}>Choose your grade</CartoonText>
+            <View style={styles.gradeList}>
+              {[2, 3].map((gradeOption) => (
+                <Pressable
+                  key={gradeOption}
+                  onPress={() => setGrade(gradeOption)}
+                  style={({ pressed }) => [
+                    styles.gradeCard,
+                    grade === gradeOption && styles.gradeCardSelected,
+                    pressed && styles.pressed,
+                  ]}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: grade === gradeOption }}
+                  accessibilityLabel={`Grade ${gradeOption}`}
+                >
+                  <View style={styles.gradeHeading}>
+                    <CartoonText size={17} color={theme.colors.ink} mode="simple">{`Grade ${gradeOption}`}</CartoonText>
+                  </View>
+                  <CartoonText size={12} color={theme.colors.ink} mode="simple" style={styles.gradeCaption}>
+                    {gradeOption === 2 ? 'Foundations and early reading skills' : 'Sight words, sentences, and stories'}
+                  </CartoonText>
+                </Pressable>
+              ))}
+            </View>
           </View>
 
           {showAvatarPicker && (

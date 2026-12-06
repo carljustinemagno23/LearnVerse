@@ -2,6 +2,7 @@ import { getDatabase } from '../db/sqlite';
 import type { SqliteDatabase } from '../db/databaseTypes';
 import { backfillContentSources } from '../db/migrations';
 import { DATASET_VERSION } from './version';
+import { buildQuestionRows } from './buildQuestionRows';
 
 export interface SeedResult {
   seeded: boolean;
@@ -34,6 +35,7 @@ interface SeedQuestion {
   tier: string;
   level: number;
   difficulty: string;
+  lesson: string | null;
   prompt: string;
   choices: string[];
   correctAnswer: string;
@@ -43,6 +45,26 @@ interface SeedQuestion {
   reviewedBy: string | null;
   reviewedAt: string | null;
   payload: Record<string, unknown>;
+}
+
+export async function seedQuestionRows(
+  db: SqliteDatabase,
+  grade: number
+): Promise<number> {
+  if (grade !== 2 && grade !== 3) {
+    throw new Error(`LearnVerse supports Grade 2 and Grade 3 only; received Grade ${grade}`);
+  }
+
+  const questionRows: Cell[][] = buildQuestionRows(grade as 2 | 3).map((row) => [...row]);
+
+  await insertRows(
+    db,
+    'questions',
+    ['id', 'game', 'grade', 'tier', 'level', 'stage', 'lesson', 'payload', 'competency_id', 'source', 'teacher_reviewed'],
+    questionRows
+  );
+  await backfillContentSources(db);
+  return questionRows.length;
 }
 
 async function insertRows(
@@ -76,7 +98,9 @@ async function insertRows(
  * re-seeding on every launch.
  */
 export async function seedGradeContent(grade: number, force = false): Promise<SeedResult> {
-  if (grade !== 3) throw new Error(`LearnVerse Grade 3 supports grade 3 only`);
+  if (grade !== 2 && grade !== 3) {
+    throw new Error(`LearnVerse supports Grade 2 and Grade 3 only; received Grade ${grade}`);
+  }
 
   const db = await getDatabase();
   const meta = await db.getFirstAsync<{
@@ -91,19 +115,9 @@ export async function seedGradeContent(grade: number, force = false): Promise<Se
     return { seeded: false, questions: 0 };
   }
 
-  // CSV seeding is added by the Grade 3 pipeline phase.
-  const questionRows: Cell[][] = [];
-
+  let questionCount = 0;
   await db.withTransactionAsync(async () => {
-    await insertRows(
-      db,
-      'questions',
-      ['id', 'game', 'grade', 'tier', 'level', 'stage', 'lesson', 'payload', 'competency_id', 'source', 'teacher_reviewed'],
-      questionRows
-    );
-    // Link each question to a `content_sources` row (Phase 2 fills in the
-    // bibliographic details; the ids stay stable for re-seeds).
-    await backfillContentSources(db);
+    questionCount = await seedQuestionRows(db, grade);
     await db.runAsync(
       `UPDATE settings
        SET content_grade = ?, content_version = ?, content_seeded_at = ?
@@ -112,7 +126,7 @@ export async function seedGradeContent(grade: number, force = false): Promise<Se
     );
   });
 
-  console.log(`[seed] Grade ${grade} seeded: ${questionRows.length} questions.`);
+  console.log(`[seed] Grade ${grade} seeded: ${questionCount} questions.`);
 
-  return { seeded: true, questions: questionRows.length };
+  return { seeded: true, questions: questionCount };
 }

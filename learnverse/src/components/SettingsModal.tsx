@@ -9,7 +9,8 @@ import {
 } from 'react-native';
 import { BrandText as Text } from './BrandText';
 import { Lexi } from './Lexi';
-import { AppSettings, getSettings, resetAllData, saveSettings } from '../db/repositories';
+import { AppSettings, getPlayer, getSettings, resetAllData, savePlayer, saveSettings } from '../db/repositories';
+import { seedGradeContent } from '../data/seed';
 import { brandAssets } from '../assets/brandAssets';
 import { theme } from '../theme';
 import { startBackgroundMusic } from '../services/audio';
@@ -44,6 +45,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
+  const [selectedGrade, setSelectedGrade] = useState<2 | 3>(3);
   const [trackWidths, setTrackWidths] = useState({ music_volume: 1, sfx_volume: 1, voice_volume: 1 });
   const settingsRef = useRef(DEFAULT_SETTINGS);
   const saveQueue = useRef<Promise<void>>(Promise.resolve());
@@ -62,10 +64,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     const load = async () => {
       try {
         const saved = await getSettings();
+        const player = await getPlayer();
         if (active) {
           const loaded = { ...DEFAULT_SETTINGS, ...saved };
           settingsRef.current = loaded;
           setSettings(loaded);
+          setSelectedGrade(player?.grade_level === 2 ? 2 : 3);
         }
       } catch (error) {
         console.error('Unable to load settings:', error);
@@ -129,6 +133,32 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     );
   };
 
+  const changeGrade = (grade: 2 | 3) => {
+    if (grade === selectedGrade) return;
+    setSelectedGrade(grade);
+    setLoading(true);
+    setMessage('');
+    void (async () => {
+      try {
+        await savePlayer('', grade);
+      } catch {
+        const player = await getPlayer();
+        if (player) {
+          await savePlayer(player.nickname, grade);
+        } else {
+          throw new Error('A learner profile is required.');
+        }
+      }
+      await seedGradeContent(grade);
+      if (mounted.current) setMessage(`Grade ${grade} content is ready.`);
+    })().catch((error) => {
+      console.error('Unable to change grade:', error);
+      if (mounted.current) setMessage('Grade could not be changed.');
+    }).finally(() => {
+      if (mounted.current) setLoading(false);
+    });
+  };
+
   return (
     <Modal
       visible={visible}
@@ -155,6 +185,28 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </View>
           {loading ? <Text style={styles.message}>Loading settings...</Text> : (
             <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+              <View style={styles.card}>
+                <Text style={styles.label}>Learning grade</Text>
+                <View style={styles.volumeHeading}>
+                  {([2, 3] as const).map((grade) => (
+                    <Pressable
+                      key={grade}
+                      onPress={() => changeGrade(grade)}
+                      disabled={loading}
+                      style={({ pressed }) => [
+                        styles.closeButton,
+                        selectedGrade === grade && styles.gradeSelected,
+                        pressed && styles.pressed,
+                      ]}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: selectedGrade === grade }}
+                      accessibilityLabel={`Grade ${grade}`}
+                    >
+                      <Text style={styles.closeText}>Grade {grade}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
               <View style={styles.card}>
                 <View style={styles.volumeHeading}>
                   <Text style={styles.label}>Music volume</Text>
@@ -287,6 +339,7 @@ const styles = StyleSheet.create({
   headerTitle: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   title: { color: theme.ink, fontSize: 24, fontWeight: '700' },
   closeButton: { minWidth: 68, minHeight: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.coral, borderWidth: 3, borderColor: theme.ink },
+  gradeSelected: { backgroundColor: theme.yellow, borderColor: theme.yellowBorder },
   closeText: { color: theme.ink, fontSize: 15, fontWeight: '700' },
   pressed: { opacity: 0.78, transform: [{ scale: 0.97 }] },
   content: { paddingBottom: 6, gap: 12 },

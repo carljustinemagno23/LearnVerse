@@ -25,7 +25,7 @@ export async function getPlayerGrade(): Promise<number> {
 export async function savePlayer(nickname: string, gradeLevel: number): Promise<PlayerProfile> {
   const trimmed = nickname.trim().slice(0, 12);
   if (!trimmed) throw new Error('A nickname is required.');
-  if (gradeLevel !== 3) throw new Error('LearnVerse supports Grade 3 only.');
+  if (gradeLevel !== 2 && gradeLevel !== 3) throw new Error('LearnVerse supports Grade 2 and Grade 3 only.');
 
   const db = await getDatabase();
   const createdAt = Date.now();

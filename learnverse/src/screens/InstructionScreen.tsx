@@ -15,7 +15,7 @@ interface InstructionScreenProps {
 export const InstructionScreen: React.FC<InstructionScreenProps> = ({ navigation, route }) => {
   const gameId = route.params?.gameId;
   const game = GRADE3_GAME_REGISTRY.find((item) => item.id === gameId) ?? GRADE3_GAME_REGISTRY[0];
-  const instructions = game.teacherInstructions ?? `${game.title} is coming soon.`;
+  const instructions = game.teacherInstructions ?? `${game.title} is ready to play.`;
   const hasSpoken = useRef(false);
 
   useEffect(() => {

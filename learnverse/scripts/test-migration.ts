@@ -52,12 +52,12 @@ async function main() {
   await initSchema(db, { backup: false });
   await db.runAsync(`INSERT INTO learners (id, nickname, grade, created_at) VALUES (1, 'Mina', 3, 100);`);
   await db.runAsync(`INSERT INTO progress (learner_id, game_id, tier, level, unlocked, completed, best_accuracy, completed_at)
-    VALUES (1, 'alphabet_matching', 'Beginner', 1, 1, 1, 0.86, 200);`);
+    VALUES (1, 'pick_it', 'Beginner', 1, 1, 1, 0.86, 200);`);
   await db.runAsync(`INSERT INTO attempts (learner_id, game_id, tier, level, difficulty, question_id, is_correct, created_at)
-    VALUES (1, 'alphabet_matching', 'Beginner', 1, 'Hard', 'migration-question', 1, 150);`);
+    VALUES (1, 'pick_it', 'Beginner', 1, 'Hard', 'migration-question', 1, 150);`);
   await db.runAsync(`INSERT INTO points_ledger (learner_id, amount, reason, created_at) VALUES (1, 12, 'test_reward', 160);`);
   await db.runAsync(`INSERT INTO points_ledger (learner_id, amount, reason, created_at) VALUES (1, -5, 'test_purchase', 170);`);
-  await db.runAsync(`INSERT INTO hint_inventory (learner_id, hint_id, "count") VALUES (1, 'first_letter', 2);`);
+  await db.runAsync(`INSERT INTO hint_inventory (learner_id, hint_id, "count") VALUES (1, 'hear_it', 2);`);
   await db.runAsync(`INSERT INTO scoreboard_entries
     (learner_id, nickname, grade, total_points, levels_completed, games_played, best_accuracy, last_played_at, created_at)
     VALUES (1, 'Mina', 2, 12, 1, 1, 0.86, 180, 100);`);
@@ -66,11 +66,11 @@ async function main() {
   // used in the bundled seed JSON.
   await db.execAsync('PRAGMA foreign_keys = OFF;');
   await db.execAsync('PRAGMA ignore_check_constraints = ON;');
-  await db.runAsync(`UPDATE levels SET tier = 'beginner' WHERE game_id = 'alphabet_matching' AND tier = 'Beginner' AND level = 1;`);
+  await db.runAsync(`UPDATE levels SET tier = 'beginner' WHERE game_id = 'pick_it' AND tier = 'Beginner' AND level = 1;`);
   await db.runAsync(`UPDATE progress SET tier = 'beginner' WHERE learner_id = 1;`);
   await db.runAsync(`UPDATE attempts SET tier = 'beginner', difficulty = 'hard' WHERE learner_id = 1;`);
   await db.runAsync(`INSERT INTO questions (id, game, grade, tier, level, stage, payload)
-    VALUES ('legacy-seed-question', 'alphabet_matching', 2, 'beginner', 1, 'easy', '{}');`);
+    VALUES ('legacy-seed-question', 'pick_it', 2, 'beginner', 1, 'easy', '{}');`);
   await db.execAsync('PRAGMA ignore_check_constraints = OFF;');
   await db.execAsync('PRAGMA foreign_keys = ON;');
   await db.runAsync(`INSERT INTO schema_version (id, version, updated_at) VALUES (1, 8, 180)
@@ -83,13 +83,13 @@ async function main() {
     `SELECT nickname, grade FROM learners WHERE id = 1;`
   );
   const progress = await db.getFirstAsync<{ completed: number; best_accuracy: number }>(
-    `SELECT completed, best_accuracy FROM progress WHERE learner_id = 1 AND game_id = 'alphabet_matching' AND tier = 'Beginner' AND level = 1;`
+    `SELECT completed, best_accuracy FROM progress WHERE learner_id = 1 AND game_id = 'pick_it' AND tier = 'Beginner' AND level = 1;`
   );
   const points = await db.getFirstAsync<{ balance: number }>(
     `SELECT SUM(amount) AS balance FROM points_ledger WHERE learner_id = 1;`
   );
   const hint = await db.getFirstAsync<{ count: number }>(
-    `SELECT "count" FROM hint_inventory WHERE learner_id = 1 AND hint_id = 'first_letter';`
+    `SELECT "count" FROM hint_inventory WHERE learner_id = 1 AND hint_id = 'hear_it';`
   );
   const version = await db.getFirstAsync<{ version: number }>(`SELECT version FROM schema_version WHERE id = 1;`);
   const userVersion = await db.getFirstAsync<{ user_version: number }>(`PRAGMA user_version;`);

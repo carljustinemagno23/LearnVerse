@@ -1,35 +1,18 @@
-export type Grade3GameId =
-  | 'sight_word_catcher'
-  | 'word_twins'
-  | 'word_pattern_sort'
-  | 'sentence_builder'
-  | 'sentence_detective'
-  | 'punctuation_patrol'
-  | 'conjunction_connector'
-  | 'word_class_pick'
-  | 'story_order'
-  | 'read_and_rescue'
-  | 'polite_talk';
+export type MiniGameId = 'pick_it' | 'sentence_builder' | 'spell_it' | 'boss_battle';
 
-export interface Grade3GameRegistryEntry {
-  id: Grade3GameId;
+export interface MiniGameRegistryEntry {
+  id: MiniGameId;
   title: string;
   icon: string;
-  dataFiles: readonly string[];
-  status: 'coming-soon';
+  status: 'ready';
   teacherInstructions?: string;
 }
 
-export const GRADE3_GAME_REGISTRY: readonly Grade3GameRegistryEntry[] = [
-  { id: 'sight_word_catcher', title: 'Sight Word Catcher', icon: 'eye', dataFiles: ['sight_words.csv'], status: 'coming-soon' },
-  { id: 'word_twins', title: 'Word Twins & Opposites', icon: 'swap', dataFiles: ['word_relations.csv'], status: 'coming-soon' },
-  { id: 'word_pattern_sort', title: 'Word Pattern Sort', icon: 'grid', dataFiles: ['word_patterns.csv', 'root_words.csv'], status: 'coming-soon' },
-  { id: 'sentence_builder', title: 'Sentence Builder', icon: 'puzzle', dataFiles: ['sentences.csv'], status: 'coming-soon' },
-  { id: 'sentence_detective', title: 'Sentence Detective', icon: 'search', dataFiles: ['sentences.csv'], status: 'coming-soon' },
-  { id: 'punctuation_patrol', title: 'Punctuation Patrol', icon: 'punctuation', dataFiles: ['sentences.csv'], status: 'coming-soon' },
-  { id: 'conjunction_connector', title: 'Conjunction Connector', icon: 'link', dataFiles: ['conjunctions.csv'], status: 'coming-soon' },
-  { id: 'word_class_pick', title: 'Word Class Pick', icon: 'class', dataFiles: ['verbs.csv', 'adjectives.csv'], status: 'coming-soon' },
-  { id: 'story_order', title: 'Story Order', icon: 'story', dataFiles: ['story_order.csv'], status: 'coming-soon' },
-  { id: 'read_and_rescue', title: 'Read and Rescue', icon: 'book', dataFiles: ['reading_passages.csv'], status: 'coming-soon' },
-  { id: 'polite_talk', title: 'Polite Talk', icon: 'chat', dataFiles: ['polite_talk.csv'], status: 'coming-soon' },
+export const MINI_GAME_REGISTRY: readonly MiniGameRegistryEntry[] = [
+  { id: 'pick_it', title: 'Pick It', icon: 'check', status: 'ready' },
+  { id: 'sentence_builder', title: 'Sentence Builder', icon: 'puzzle', status: 'ready' },
+  { id: 'spell_it', title: 'Spell It', icon: 'letters', status: 'ready' },
+  { id: 'boss_battle', title: 'Boss Battle', icon: 'boss', status: 'ready' },
 ];
+
+export const GRADE3_GAME_REGISTRY = MINI_GAME_REGISTRY;

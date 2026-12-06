@@ -1,159 +1,78 @@
 {
- "note": "Hints are bought in the shop outside games. Prices by reliability.",
- "prices": {
-  "weak": 30,
-  "medium": 35,
-  "strong": 40
- },
- "games": {
-  "alphabet_matching": [
-   {
-    "id": "reveal_one_pair",
-    "label": "Reveal one pair",
-    "reliability": "medium",
-    "price": 35
-   }
-  ],
-  "spell_the_word": [
-   {
-    "id": "first_letter",
-    "label": "First letter",
-    "reliability": "weak",
-    "price": 30
-   },
-   {
-    "id": "extra_letter",
-    "label": "Extra letter",
-    "reliability": "medium",
-    "price": 35
-   },
-   {
-    "id": "reveal_half",
-    "label": "Reveal half",
-    "reliability": "strong",
-    "price": 40
-   }
-  ],
-  "vowel_or_consonant": [],
-  "word_search": [
-   {
-    "id": "highlight_first_letter",
-    "label": "Highlight first letters",
-    "reliability": "weak",
-    "price": 30
-   },
-   {
-    "id": "reveal_one_word",
-    "label": "Reveal one word",
-    "reliability": "strong",
-    "price": 40
-   }
-  ],
-  "sentence_builder": [
-   {
-    "id": "first_word",
-    "label": "First word",
-    "reliability": "weak",
-    "price": 30
-   },
-   {
-    "id": "next_word",
-    "label": "Next word",
-    "reliability": "medium",
-    "price": 35
-   }
-  ],
-  "picture_to_word": [
-   {
-    "id": "eliminate_wrong",
-    "label": "Remove wrong pictures",
-    "reliability": "medium",
-    "price": 35
-   }
-  ],
-  "missing_letter": [
-   {
-    "id": "eliminate_wrong",
-    "label": "Remove wrong letters",
-    "reliability": "weak",
-    "price": 30
-   },
-   {
-    "id": "reveal_one",
-    "label": "Reveal a letter",
-    "reliability": "strong",
-    "price": 40
-   }
-  ],
-  "alphabet_order": [
-   {
-    "id": "place_first",
-    "label": "Place the first item",
-    "reliability": "weak",
-    "price": 30
-   },
-   {
-    "id": "place_one",
-    "label": "Place one more item",
-    "reliability": "medium",
-    "price": 35
-   }
-  ],
-  "memory_cards": [
-   {
-    "id": "peek_all_seconds",
-    "label": "Peek at all cards",
-    "reliability": "medium",
-    "price": 35
-   },
-   {
-    "id": "reveal_pair",
-    "label": "Reveal a pair",
-    "reliability": "strong",
-    "price": 40
-   }
-  ],
-  "word_scramble": [
-   {
-    "id": "first_letter",
-    "label": "First letter",
-    "reliability": "weak",
-    "price": 30
-   },
-   {
-    "id": "category",
-    "label": "Show the topic",
-    "reliability": "weak",
-    "price": 30
-   },
-   {
-    "id": "show_picture",
-    "label": "Show the picture",
-    "reliability": "medium",
-    "price": 35
-   }
-  ],
-  "guess_the_picture": [
-   {
-    "id": "eliminate_wrong",
-    "label": "Remove wrong words",
-    "reliability": "weak",
-    "price": 30
-   },
-   {
-    "id": "first_letter",
-    "label": "First letter",
-    "reliability": "medium",
-    "price": 35
-   }
-  ],
-  "english_quiz": [
-   {
-    "id": "eliminate_wrong",
-    "label": "Remove two wrong answers",
-    "reliability": "medium",
-    "price": 35
-   }
-  ]
- }
+  "grade2": {
+    "grade": 2,
+    "hints": [
+      {
+        "key": "hear_it",
+        "name": "Hear It",
+        "cost": 3,
+        "strength": "weak",
+        "source": "Teacher voice (TTS) reads the question again slowly, like the Listen-as-your-teacher-reads parts of the textbook"
+      },
+      {
+        "key": "reading_note",
+        "name": "Reading Note",
+        "cost": 5,
+        "strength": "medium",
+        "source": "Shows the level's rule in kid words, based on the Reading Notes / Zoom In boxes"
+      },
+      {
+        "key": "star_clue",
+        "name": "Star Clue",
+        "cost": 7,
+        "strength": "strong",
+        "source": "Crosses out wrong answers (or reveals the first word / first letter)"
+      }
+    ],
+    "level_notes": {
+      "1": "Words are made of sounds. Words that rhyme end with the same sound, like cat and hat.",
+      "2": "Number words name numbers. Names of people and places start with a capital letter. Every sentence has a naming part and a telling part.",
+      "3": "A telling sentence ends with a period (.). An asking sentence ends with a question mark (?). A strong feeling ends with an exclamation mark (!).",
+      "4": "A noun names a person, place, animal, or thing. A pronoun takes the place of a noun. A verb is an action word.",
+      "5": "An adverb tells how, when, or where. An adjective describes a noun. A cause is why something happens; the effect is what happens.",
+      "6": "A problem is what goes wrong; a solution fixes it. And, but, or join words. Words like first, next, then, finally show the order.",
+      "7": "A cluster is two consonants together, like bl or st. A diphthong is two vowels that glide together, like oi or ou. Sentences can tell, ask, show feeling, or give a command.",
+      "8": "Math words: plus (+) adds, minus (-) takes away, equals (=) means the same. Stories have characters, a setting, a problem, and a solution. Informational texts give facts.",
+      "9": "Character traits tell what a character is like. Synonyms mean the same; antonyms mean the opposite. A voice goes UP for yes/no questions and DOWN for statements.",
+      "10": "Sequence words (first, next, then, finally) show order. A prediction is a smart guess about what happens next. A summary tells the main idea in few words. Context clues help you guess a new word."
+    }
+  },
+  "grade3": {
+    "grade": 3,
+    "hints": [
+      {
+        "key": "skill_reminder",
+        "name": "Skill Reminder",
+        "cost": 3,
+        "strength": "weak",
+        "source": "Shows the rule from the Sharpening Our Skills box for that level"
+      },
+      {
+        "key": "clue_riddle",
+        "name": "Clue Riddle",
+        "cost": 5,
+        "strength": "medium",
+        "source": "Riddle-style clue like the textbook's 'I start with the letter...' (first letter and length)"
+      },
+      {
+        "key": "word_bank",
+        "name": "Word Bank",
+        "cost": 7,
+        "strength": "strong",
+        "source": "Narrows the answer to a small word bank (2 candidates, or first two words / letters)"
+      }
+    ],
+    "level_notes": {
+      "1": "Sight words and high-frequency words are common words we learn to read quickly, such as always, because, before, after, and about.",
+      "2": "Words have a beginning, middle, and ending sound. Word patterns use C for consonant and V for vowel, such as CVC (cat), CCVC (frog), VCV (ago), VCCV (into), and CVCe (cake).",
+      "3": "Each subject has its own special words. Culture words like fiesta and bayanihan describe Filipino life. Math words like plus and minus help us solve problems. Science words like plant and air describe nature.",
+      "4": "Action verbs show what someone does (run, jump). Condition verbs tell how something feels, looks, or tastes (feel, look, smell). Being verbs tell who or what someone is (am, is, are, was, were).",
+      "5": "Adjectives describe nouns (size, color, shape, feel, number). This/that point to ONE thing (near/far). These/those point to MORE THAN ONE (near/far). Possessive pronouns show who owns something (my, your, mine).",
+      "6": "Synonyms are word twins: they mean the same or almost the same (happy, joyful). Antonyms are word opposites (hot, cold).",
+      "7": "A root word is the main word. A prefix is added at the beginning (un-, re-, im-). A suffix is added at the end (-ing, -er, -ness, -ful).",
+      "8": "A sentence has a subject (who or what) and a predicate (what is said about it) and tells a complete thought. Declarative tells (.), interrogative asks (?), imperative commands or requests, exclamatory shows strong feeling (!). A question goes up at the end; a statement goes down.",
+      "9": "Every sentence starts with a capital letter. Names, places, days and months are capitalized. Joining words (and, but, or, so) make compound sentences. Words like first, next, then show order; because shows a reason.",
+      "10": "Stories have characters, a setting, and major events (the problem and the solution). Use first, next, then, after that, finally to keep events in order. A fable teaches a lesson; a myth explains nature; a legend is about heroes. A procedural text gives steps."
+    }
+  }
 }
