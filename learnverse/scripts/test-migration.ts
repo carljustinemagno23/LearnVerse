@@ -2,7 +2,7 @@ import initSqlJs from 'sql.js';
 import path from 'node:path';
 import { initSchema, SCHEMA_VERSION } from '../src/db/migrations';
 import type { SqliteBindValue, SqliteDatabase, SqliteRunResult } from '../src/db/databaseTypes';
-import { claimDailyChest, getDailyChestStatus, listTrophies, payForHint, unlockTrophies } from '../src/db/repositories/trophyRepository';
+import { claimDailyChest, getDailyChestStatus, listTrophies, payForHint, unlockTrophies } from '../src/db/repositories/trophyRepositoryCore';
 
 function createAdapter(database: import('sql.js').Database): SqliteDatabase {
   const getRows = <T>(sql: string, params: SqliteBindValue[] = []): T[] => {
@@ -125,7 +125,7 @@ async function main() {
   const firstChestTime = new Date(2025, 0, 1, 12).getTime();
   let chestTime = firstChestTime;
   for (let day = 1; day <= 7; day += 1) {
-    const chest = await claimDailyChest(chestTime, db);
+    const chest = await claimDailyChest(db, chestTime);
     assert(chest.claimed && chest.streak === day, `Daily Chest streak failed on day ${day}.`);
     if (day === 1) assert(chest.stars > 0, 'Daily Chest did not grant its first reward.');
     if (day === 5) assert(chest.newlyUnlocked.includes('five_day_streak'), 'Five-day trophy was not unlocked.');
@@ -134,17 +134,17 @@ async function main() {
   }
   const chestStatus = await getDailyChestStatus(db);
   assert(chestStatus.readyAt === chestTime, 'Daily Chest cooldown was not set to 24 hours.');
-  const blockedChest = await claimDailyChest(chestTime - 1, db);
+  const blockedChest = await claimDailyChest(db, chestTime - 1);
   assert(!blockedChest.claimed, 'Daily Chest opened before its cooldown expired.');
-  const freeHint = await payForHint(7, db);
+  const freeHint = await payForHint(db, 7);
   assert(freeHint.paid && freeHint.free, 'A free hint was not consumed before stars.');
   for (let index = 1; index < chestStatus.freeHints; index += 1) {
-    assert((await payForHint(7, db)).free, 'Remaining free hints were not available.');
+    assert((await payForHint(db, 7)).free, 'Remaining free hints were not available.');
   }
-  const unaffordableHint = await payForHint(100, db);
+  const unaffordableHint = await payForHint(db, 100);
   assert(!unaffordableHint.paid, 'Hint payment spent more stars than the wallet held.');
-  const unlocked = await unlockTrophies(['first_win'], db);
-  const repeatedUnlock = await unlockTrophies(['first_win'], db);
+  const unlocked = await unlockTrophies(db, ['first_win']);
+  const repeatedUnlock = await unlockTrophies(db, ['first_win']);
   assert(unlocked.length === 1 && repeatedUnlock.length === 0, 'Trophy unlock was not idempotent.');
   const firstWin = (await listTrophies(db)).find((trophy) => trophy.id === 'first_win');
   assert(firstWin !== undefined && firstWin.unlockedAt !== null, 'Unlocked trophy was not listed.');
