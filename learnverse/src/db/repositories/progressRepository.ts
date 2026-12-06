@@ -29,6 +29,7 @@ export interface TierState {
 
 export interface LevelState {
   level: number;
+  unlocked: boolean;
   completed: boolean;
   bestAccuracy: number;
 }
@@ -203,6 +204,33 @@ export async function startLevelAttempt(game: string): Promise<ProgressRow> {
     started = await loadProgress(game, transaction);
   });
   if (!started) throw new Error(`Could not start level for ${game}.`);
+  return started;
+}
+
+export async function startLevelAt(game: string, tier: Tier, level: number): Promise<ProgressRow> {
+  const db = await getDatabase();
+  let started: ProgressRow | null = null;
+  await db.withExclusiveTransactionAsync(async (transaction) => {
+    await ensureProgress(game, transaction);
+    await ensureGameProgressRows(transaction, game);
+    const state = startLevelState({
+      tier,
+      level,
+      stage: 'Easy',
+      barSegments: 0,
+      consecutiveCorrect: 0,
+      consecutiveIncorrect: 0,
+    });
+    await transaction.runAsync(
+      `UPDATE dda_state
+       SET current_tier = ?, current_level = ?, stage = ?, bar_segments = ?,
+           consecutive_correct = 0, consecutive_wrong = 0, updated_at = ?
+       WHERE learner_id = ? AND game_id = ?;`,
+      [tier, level, state.stage, state.barSegments, Date.now(), PLAYER_ID, game]
+    );
+    started = await loadProgress(game, transaction);
+  });
+  if (!started) throw new Error(`Could not start ${tier} level ${level}.`);
   return started;
 }
 
@@ -485,18 +513,19 @@ export async function getLevelProgressMap(
   // SELECT level, completed, best_accuracy FROM progress WHERE learner_id=? AND game_id=? AND tier=?
   const db = await getDatabase();
   await ensureGameProgressRows(db, game);
-  const rows = await db.getAllAsync<{ level: number; completed: number; best_accuracy: number }>(
-    `SELECT level, completed, best_accuracy FROM progress
+  const rows = await db.getAllAsync<{ level: number; unlocked: number; completed: number; best_accuracy: number }>(
+    `SELECT level, unlocked, completed, best_accuracy FROM progress
      WHERE learner_id = ? AND game_id = ? AND tier = ?;`,
     [PLAYER_ID, game, tier]
   );
   const map: Record<number, LevelState> = {};
   for (let level = 1; level <= 10; level += 1) {
-    map[level] = { level, completed: false, bestAccuracy: 0 };
+    map[level] = { level, unlocked: tier === 'Beginner' && level === 1, completed: false, bestAccuracy: 0 };
   }
   for (const row of rows) {
     map[row.level] = {
       level: row.level,
+      unlocked: row.unlocked === 1,
       completed: row.completed === 1,
       bestAccuracy: row.best_accuracy,
     };

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { GameButton } from '../components/GameButton';
 import { CartoonText } from '../components/CartoonText';
@@ -16,6 +16,7 @@ import {
 } from '../progression/repository';
 import { Tier, TIERS } from '../progression/types';
 import { theme } from '../theme';
+import WORLDS from '../../data/source/worlds.json';
 
 interface LearningPathScreenProps {
   navigation: any;
@@ -31,6 +32,11 @@ type PathData = {
 };
 
 const LEVELS_PER_TIER = 10;
+const GALAXIES: readonly { tier: Tier; name: string; color: string }[] = [
+  { tier: 'Beginner', name: 'Spark Galaxy', color: theme.colors.mint },
+  { tier: 'Intermediate', name: 'Comet Galaxy', color: theme.colors.lilac },
+  { tier: 'Advanced', name: 'Nova Galaxy', color: theme.colors.pink },
+];
 
 export const LearningPathScreen: React.FC<LearningPathScreenProps> = ({ navigation, route }) => {
   const game = GRADE3_GAME_REGISTRY.find((item) => item.id === route.params?.gameId) ?? GRADE3_GAME_REGISTRY[0];
@@ -39,6 +45,7 @@ export const LearningPathScreen: React.FC<LearningPathScreenProps> = ({ navigati
   const [loadError, setLoadError] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
   const [viewHeight, setViewHeight] = useState(0);
+  const [selectedTier, setSelectedTier] = useState<Tier>('Beginner');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -60,6 +67,7 @@ export const LearningPathScreen: React.FC<LearningPathScreenProps> = ({ navigati
         levels: mergedLevels,
         tiers,
       });
+      setSelectedTier(progress.tier);
     } catch (error) {
       console.error('Unable to load the learning path:', error);
       setLoadError(true);
@@ -75,24 +83,24 @@ export const LearningPathScreen: React.FC<LearningPathScreenProps> = ({ navigati
   }, [load, navigation]);
 
   // Beginner level 1 is at the bottom of the map and Advanced level 10 at the top.
+  const tierUnlocked = Boolean(data?.tiers.find((item) => item.tier === selectedTier)?.unlocked);
+  const planetNames = data ? WORLDS.planets[String(data.grade) as '2' | '3'] : [];
   const nodes: MapNode[] = data
-    ? TIERS.flatMap((tier) => {
-        const tierUnlocked = Boolean(data.tiers.find((item) => item.tier === tier)?.unlocked);
-        return Array.from({ length: LEVELS_PER_TIER }, (_, index) => {
-          const level = index + 1;
-          const state = data.levels[`${tier}:${level}`];
-          const completed = Boolean(state?.completed);
-          const current = tierUnlocked && data.currentTier === tier && data.currentLevel === level && !completed;
-          const accuracy = state?.bestAccuracy ?? 0;
-          const stars = Math.max(1, Math.round(accuracy * 5));
-          return {
-            key: `${tier}:${level}`,
-            label: String(level),
-            state: completed ? 'done' : current ? 'current' : 'locked',
-            sub: completed ? '★'.repeat(stars) : undefined,
-            zone: level === 1 ? tier : undefined,
-          } as MapNode;
-        });
+    ? Array.from({ length: LEVELS_PER_TIER }, (_, index) => {
+        const level = index + 1;
+        const state = data.levels[`${selectedTier}:${level}`];
+        const completed = Boolean(state?.completed);
+        const current = tierUnlocked && data.currentTier === selectedTier && data.currentLevel === level && !completed;
+        const open = Boolean(state?.unlocked) && !completed && !current;
+        const accuracy = state?.bestAccuracy ?? 0;
+        const stars = accuracy >= 11 / 12 ? 3 : accuracy >= 10 / 12 ? 2 : completed ? 1 : 0;
+        return {
+          key: `${selectedTier}:${level}`,
+          label: String(level),
+          title: planetNames[level - 1] ?? `Planet ${level}`,
+          state: completed ? 'done' : current ? 'current' : open ? 'open' : 'locked',
+          sub: completed ? `★`.repeat(stars) : open ? 'Open' : undefined,
+        } as MapNode;
       })
     : [];
 
@@ -101,7 +109,12 @@ export const LearningPathScreen: React.FC<LearningPathScreenProps> = ({ navigati
     scrollRef.current?.scrollTo({ y: Math.max(0, y - viewHeight / 2), animated: false });
   }, [viewHeight]);
 
-  const playCurrent = () => navigation.navigate('Instruction', { gameId: game.id });
+  const playLevel = (tier: Tier, level: number) => navigation.navigate('Instruction', {
+    gameId: game.id,
+    tier,
+    level,
+  });
+  const playCurrent = () => playLevel(selectedTier, data?.currentLevel ?? 1);
 
   return (
     <ScreenContainer>
@@ -122,17 +135,46 @@ export const LearningPathScreen: React.FC<LearningPathScreenProps> = ({ navigati
         </View>
       ) : (
         <>
+          <View style={styles.galaxyTabs}>
+            {GALAXIES.map((galaxy) => {
+              const unlocked = Boolean(data.tiers.find((item) => item.tier === galaxy.tier)?.unlocked);
+              return (
+                <Pressable
+                  key={galaxy.tier}
+                  onPress={() => unlocked && setSelectedTier(galaxy.tier)}
+                  disabled={!unlocked}
+                  style={[
+                    styles.galaxyTab,
+                    { backgroundColor: galaxy.color },
+                    selectedTier === galaxy.tier && styles.galaxyTabSelected,
+                    !unlocked && styles.galaxyTabLocked,
+                  ]}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: selectedTier === galaxy.tier, disabled: !unlocked }}
+                  accessibilityLabel={unlocked ? galaxy.name : `${galaxy.name}, locked`}
+                >
+                  <CartoonText size={12} color={theme.colors.ink} mode="simple" numberOfLines={1}>{galaxy.name.replace(' Galaxy', '')}</CartoonText>
+                </Pressable>
+              );
+            })}
+          </View>
+          <CartoonText size={17} color={GALAXIES.find((item) => item.tier === selectedTier)?.color ?? theme.colors.text} mode="outline" style={styles.galaxyTitle}>
+            {GALAXIES.find((item) => item.tier === selectedTier)?.name ?? 'Spark Galaxy'}
+          </CartoonText>
           <ScrollView
             ref={scrollRef}
             style={styles.scroll}
             showsVerticalScrollIndicator={false}
             onLayout={(e) => setViewHeight(e.nativeEvent.layout.height)}
           >
-            <PathMap nodes={nodes} onPressNode={playCurrent} onFocusY={handleFocusY} />
+            <PathMap nodes={nodes} onPressNode={(node) => {
+              if (node.state === 'locked' || node.state === 'done') return;
+              playLevel(selectedTier, Number(node.label));
+            }} onFocusY={handleFocusY} />
           </ScrollView>
           {currentNode ? (
             <View style={styles.cta}>
-              <GameButton label={`Play ${data.currentTier} level ${data.currentLevel}`} variant="orange" height={60} textSize={18} onPress={playCurrent} uppercase={false} />
+              <GameButton label={`Play ${selectedTier} level ${currentNode.label}`} variant="orange" height={60} textSize={18} onPress={() => playLevel(selectedTier, Number(currentNode.label))} uppercase={false} />
             </View>
           ) : null}
         </>
@@ -144,6 +186,11 @@ export const LearningPathScreen: React.FC<LearningPathScreenProps> = ({ navigati
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 56, width: '100%', gap: 8 },
   title: { flex: 1, textAlign: 'center' },
+  galaxyTabs: { width: '100%', flexDirection: 'row', gap: 8, paddingTop: 4 },
+  galaxyTab: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 14, borderWidth: 3, borderColor: theme.colors.ink },
+  galaxyTabSelected: { borderColor: theme.colors.yellow, borderBottomWidth: 7 },
+  galaxyTabLocked: { opacity: 0.55 },
+  galaxyTitle: { width: '100%', textAlign: 'center', marginVertical: 6 },
   scroll: { flex: 1, width: '100%' },
   cta: { width: '100%', paddingTop: 10, paddingBottom: 14 },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, padding: 24, width: '100%' },

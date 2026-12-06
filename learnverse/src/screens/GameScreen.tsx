@@ -18,6 +18,7 @@ import {
   startLevelAttempt,
   ensureTierUnlocked,
   loadProgress,
+  startLevelAt,
 } from '../db/repositories/progressRepository';
 import { addWalletPoints } from '../db/repositories/walletRepository';
 import { applyAnswer, isLevelPassed } from '../progression/dda';
@@ -28,7 +29,7 @@ import { speakTeacher, stopNarrator } from '../services/speech';
 import HINTS_CONFIG from '../config/hints.json';
 
 type GameStackParamList = {
-  Game: { gameId: string } | undefined;
+  Game: { gameId: string; tier?: Tier; level?: number } | undefined;
   Celebration: { gameTitle?: string; level?: number; pointsAwarded?: number; message?: string; gameId?: string } | undefined;
 };
 
@@ -71,7 +72,9 @@ export const GameScreen: React.FC<GameScreenProps> = ({ navigation, route }) => 
     void (async () => {
       const [player, progress, points] = await Promise.all([
         getPlayer(),
-        startLevelAttempt(gameId),
+        route.params?.tier && route.params.level
+          ? startLevelAt(gameId, route.params.tier, route.params.level)
+          : startLevelAttempt(gameId),
         getWalletPoints(),
       ]);
       if (!active) return;
