@@ -7,3 +7,4 @@ export * from './sessionRepository';
 export * from './contentRepository';
 export * from './progressRepository';
 export * from './scoreboardRepository';
+export * from './trophyRepository';

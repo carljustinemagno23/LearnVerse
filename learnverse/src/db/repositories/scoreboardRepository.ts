@@ -110,14 +110,18 @@ export async function updateScoreboardEntry(): Promise<void> {
   });
 }
 
-export async function getPerGameAccuracy(): Promise<Record<string, { correct: number; attempts: number; accuracy: number }>> {
+export async function getPerGameAccuracy(grade?: number): Promise<Record<string, { correct: number; attempts: number; accuracy: number }>> {
   const db = await getDatabase();
   const gameIds = GRADE3_GAME_REGISTRY.map((game) => game.id);
   const placeholders = gameIds.map(() => '?').join(', ');
   const rows = await db.getAllAsync<{ game_id: string; correct: number; attempts: number }>(
-    `SELECT game_id, SUM(is_correct) AS correct, COUNT(*) AS attempts
-     FROM attempts WHERE learner_id = ? AND game_id IN (${placeholders}) GROUP BY game_id;`,
-    [PLAYER_ID, ...gameIds]
+    `SELECT a.game_id, SUM(a.is_correct) AS correct, COUNT(*) AS attempts
+     FROM attempts a
+     INNER JOIN questions q ON q.id = a.question_id
+     WHERE a.learner_id = ? AND a.game_id IN (${placeholders})
+       AND (? IS NULL OR q.grade = ?)
+     GROUP BY a.game_id;`,
+    [PLAYER_ID, ...gameIds, grade ?? null, grade ?? null]
   );
   
   const result: Record<string, { correct: number; attempts: number; accuracy: number }> = {};
@@ -129,4 +133,22 @@ export async function getPerGameAccuracy(): Promise<Record<string, { correct: nu
     };
   }
   return result;
+}
+
+export async function getLongestCorrectStreak(grade?: number): Promise<number> {
+  const db = await getDatabase();
+  const rows = await db.getAllAsync<{ is_correct: number }>(
+    `SELECT a.is_correct FROM attempts a
+     INNER JOIN questions q ON q.id = a.question_id
+     WHERE a.learner_id = ? AND (? IS NULL OR q.grade = ?)
+     ORDER BY a.id;`,
+    [PLAYER_ID, grade ?? null, grade ?? null]
+  );
+  let longest = 0;
+  let current = 0;
+  for (const row of rows) {
+    current = row.is_correct === 1 ? current + 1 : 0;
+    longest = Math.max(longest, current);
+  }
+  return longest;
 }

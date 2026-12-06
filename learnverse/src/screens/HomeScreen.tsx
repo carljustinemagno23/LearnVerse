@@ -3,9 +3,8 @@ import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { GameButton } from '../components/GameButton';
-import { IconTile } from '../components/IconTile';
 import { CartoonText } from '../components/CartoonText';
-import { getDailyGoalProgress, getPlayer, getWalletPoints } from '../db/repositories';
+import { getPlayer, getWalletPoints } from '../db/repositories';
 import { getLearnerProgressSummary, LearnerProgressSummary } from '../progression/repository';
 import { greetHome, stopNarrator } from '../services/speech';
 import { theme } from '../theme';
@@ -18,8 +17,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
   const isFocused = useIsFocused();
   const [nickname, setNickname] = useState('friend');
   const [grade, setGrade] = useState<number | null>(null);
+  const [avatar, setAvatar] = useState('🦊');
   const [progress, setProgress] = useState<LearnerProgressSummary | null>(null);
-  const [dailyGoal, setDailyGoal] = useState<{ played: number; goal: number } | null>(null);
   const [wallet, setWallet] = useState(0);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const speakRequested = useRef(false);
@@ -28,17 +27,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
     let active = true;
     const loadPlayer = async () => {
       try {
-        const [player, summary, today, points] = await Promise.all([
+        const [player, summary, points] = await Promise.all([
           getPlayer(),
           getLearnerProgressSummary(),
-          getDailyGoalProgress(),
           getWalletPoints(),
         ]);
         if (active) {
           if (player?.nickname) setNickname(player.nickname);
           setGrade(player?.grade_level ?? null);
+          setAvatar(player?.avatar ?? '🦊');
           setProgress(summary);
-          setDailyGoal(today);
           setWallet(points);
         }
       } catch (error) {
@@ -131,8 +129,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
     }, 6000);
   }, [isFocused]);
 
-  const goalCount = dailyGoal?.goal ?? 0;
-  const playedToday = dailyGoal?.played ?? 0;
   const openGameMap = () => navigation.navigate('GameSelect');
 
   return (
@@ -154,42 +150,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
             </View>
           </View>
         )}
-        {dailyGoal && (
-          <View style={styles.dailyGoal}>
-            <CartoonText size={13} color={theme.colors.text} mode="simple" style={styles.dailyLabel}>
-              {dailyGoal.played >= dailyGoal.goal ? 'Daily goal reached!' : 'Daily goal'}
-            </CartoonText>
-            <View style={styles.goalDots} accessibilityLabel={`${playedToday} of ${goalCount} daily games complete`}>
-              {Array.from({ length: goalCount }, (_, index) => (
-                <View key={index} style={[styles.goalDot, index < playedToday && styles.goalDotComplete]} />
-              ))}
-              <CartoonText size={12} color={theme.colors.ink} mode="simple">{`${playedToday}/${goalCount}`}</CartoonText>
-            </View>
-          </View>
-        )}
       </View>
-
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={progress?.completedLevels ? 'Continue learning from the game map' : 'Choose your first game'}
-        onPress={openGameMap}
-        style={styles.continueCard}
-      >
-        <View style={styles.continueCopy}>
-          <CartoonText size={12} color={theme.colors.ink} mode="simple">YOUR JOURNEY</CartoonText>
-          <CartoonText size={17} color={theme.colors.ink} mode="simple" style={styles.continueTitle}>
-            {progress?.completedLevels ? 'Ready for your next level?' : 'Choose your first game'}
-          </CartoonText>
-          <CartoonText size={12} color={theme.colors.ink} mode="simple">
-            {progress?.completedLevels ? `${progress.completedLevels} levels completed | tap to continue` : 'Your learning map is waiting'}
-          </CartoonText>
-        </View>
-        <CartoonText size={24} color={theme.colors.ink} mode="simple">&gt;</CartoonText>
-      </Pressable>
 
       <View style={styles.lexiArea} onTouchStart={resetIdle}>
         {grade ? (
           <>
+          <CartoonText size={42} color={theme.colors.text} mode="simple">{avatar}</CartoonText>
             <CartoonText size={28} color={theme.colors.text} mode="outline" style={styles.welcome}>
               {`Welcome back, ${nickname}!`}
             </CartoonText>
@@ -205,11 +171,23 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
       </View>
 
       <View style={styles.buttonColumn} onTouchStart={resetIdle}>
-        <View style={styles.iconRow}>
-          <View style={styles.iconAction}><IconTile icon="shop" size={52} color={theme.colors.settingsSecondary} style={styles.roundIcon} onPress={() => navigation.navigate('HintShop')} accessibilityLabel="Shop" /><CartoonText size={11} color={theme.colors.text} mode="simple">Shop</CartoonText></View>
-          <View style={styles.iconAction}><IconTile icon="star" glyph="S" size={52} color={theme.colors.playNext} style={styles.roundIcon} onPress={() => navigation.navigate('Scoreboard')} accessibilityLabel="Scores" /><CartoonText size={11} color={theme.colors.text} mode="simple">Scores</CartoonText></View>
-          <View style={styles.iconAction}><IconTile icon="heart" glyph="P" size={52} color={theme.colors.goConfirm} style={styles.roundIcon} onPress={() => navigation.navigate('Progress')} accessibilityLabel="Progress" /><CartoonText size={11} color={theme.colors.text} mode="simple">Progress</CartoonText></View>
-          <View style={styles.iconAction}><IconTile icon="home" glyph="i" size={52} color={theme.colors.pink} style={styles.roundIcon} onPress={() => navigation.navigate('Credits')} accessibilityLabel="Credits" /><CartoonText size={11} color={theme.colors.text} mode="simple">Credits</CartoonText></View>
+        <View style={styles.homeCardGrid}>
+          <Pressable onPress={() => navigation.navigate('DailyChest')} style={[styles.homeCard, { backgroundColor: theme.colors.yellow }]} accessibilityRole="button">
+            <CartoonText size={23} color={theme.colors.ink} mode="simple">🎁</CartoonText>
+            <CartoonText size={13} color={theme.colors.ink} mode="simple">Daily Chest</CartoonText>
+          </Pressable>
+          <Pressable onPress={() => navigation.navigate('TrophyRoom')} style={[styles.homeCard, { backgroundColor: theme.colors.rewardStar }]} accessibilityRole="button">
+            <CartoonText size={23} color={theme.colors.ink} mode="simple">🏆</CartoonText>
+            <CartoonText size={13} color={theme.colors.ink} mode="simple">Trophy Room</CartoonText>
+          </Pressable>
+          <Pressable onPress={() => navigation.navigate('Scoreboard')} style={[styles.homeCard, { backgroundColor: theme.colors.playNext }]} accessibilityRole="button">
+            <CartoonText size={23} color={theme.colors.ink} mode="simple">📈</CartoonText>
+            <CartoonText size={13} color={theme.colors.ink} mode="simple">My Progress</CartoonText>
+          </Pressable>
+          <Pressable onPress={openGameMap} style={[styles.homeCard, { backgroundColor: theme.colors.goConfirm }]} accessibilityRole="button">
+            <CartoonText size={23} color={theme.colors.ink} mode="simple">🚀</CartoonText>
+            <CartoonText size={13} color={theme.colors.ink} mode="simple">Choose a Game</CartoonText>
+          </Pressable>
         </View>
         <GameButton label="Settings" variant="yellow" height={48} textSize={15} delay={320} onPress={() => navigation.navigate('Settings')} width="56%" />
       </View>
@@ -239,40 +217,6 @@ const styles = StyleSheet.create({
   statValue: {
     fontWeight: '700',
   },
-  dailyGoal: {
-    marginTop: 10,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    backgroundColor: theme.colors.panel,
-    borderWidth: 2,
-    borderColor: theme.colors.panelRim,
-    borderRadius: theme.radius.panel,
-    alignItems: 'center',
-  },
-  dailyLabel: {
-    textAlign: 'center',
-  },
-  goalDots: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: 6 },
-  goalDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: theme.colors.panelInset, borderWidth: 2, borderColor: theme.colors.ink },
-  goalDotComplete: { backgroundColor: theme.colors.yellow },
-  continueCard: {
-    minHeight: 72,
-    width: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    marginTop: 4,
-    marginBottom: 4,
-    borderRadius: theme.radius.panel,
-    borderWidth: 3,
-    borderColor: theme.colors.ink,
-    borderBottomWidth: 7,
-    backgroundColor: theme.colors.cream,
-  },
-  continueCopy: { flex: 1, gap: 1, paddingRight: 8 },
-  continueTitle: { fontWeight: '700' },
   lexiArea: {
     flex: 1,
     justifyContent: 'center',
@@ -295,7 +239,6 @@ const styles = StyleSheet.create({
     gap: 14,
     paddingBottom: 24,
   },
-  iconRow: { width: '100%', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', paddingHorizontal: 10 },
-  iconAction: { alignItems: 'center', gap: 2, minWidth: 56 },
-  roundIcon: { borderRadius: 28, borderBottomWidth: 5, borderBottomColor: theme.colors.ink },
+  homeCardGrid: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
+  homeCard: { width: '47%', minWidth: 0, minHeight: 76, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 3, borderColor: theme.colors.ink, borderRadius: 16, paddingHorizontal: 6 },
 });

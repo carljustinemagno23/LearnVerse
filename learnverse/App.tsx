@@ -31,14 +31,19 @@ import { ProgressScreen } from './src/screens/ProgressScreen';
 import { LearningPathScreen } from './src/screens/LearningPathScreen';
 import { CelebrationScreen } from './src/screens/CelebrationScreen';
 import { GameScreen } from './src/screens/GameScreen';
+import { DailyChestScreen } from './src/screens/DailyChestScreen';
+import { TrophyRoomScreen } from './src/screens/TrophyRoomScreen';
 import { GRADE3_GAME_REGISTRY } from './src/games/registry';
 import { seedGradeContent } from './src/data/seed';
+import type { Tier } from './src/progression/types';
 
 type RootStackParamList = {
   Welcome: { next?: 'Home' | 'Onboarding' } | undefined;
   Onboarding: undefined;
   Home: undefined;
   GameSelect: undefined;
+  DailyChest: undefined;
+  TrophyRoom: undefined;
   Instruction: undefined;
   HintShop: undefined;
   Settings: undefined;
@@ -47,8 +52,8 @@ type RootStackParamList = {
   Scoreboard: undefined;
   Progress: undefined;
   LearningPath: { gameId: string } | undefined;
-  Celebration: { gameTitle?: string; level?: number; pointsAwarded?: number; message?: string } | undefined;
-  Game: { gameId: string } | undefined;
+  Celebration: { gameTitle?: string; level?: number; pointsAwarded?: number; message?: string; gameId?: string; tier?: Tier; nextTier?: Tier; nextLevel?: number; trophyIds?: string[] } | undefined;
+  Game: { gameId: string; tier?: Tier; level?: number } | undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -155,6 +160,8 @@ export default function App() {
                   <Stack.Screen name="Onboarding" component={OnboardingScreen} />
                   <Stack.Screen name="Home" component={HomeScreen} />
                   <Stack.Screen name="GameSelect" component={GameSelectScreen} />
+                  <Stack.Screen name="DailyChest" component={DailyChestScreen} />
+                  <Stack.Screen name="TrophyRoom" component={TrophyRoomScreen} />
                   <Stack.Screen name="Instruction" component={InstructionScreen} />
                   <Stack.Screen name="Game" component={GameScreen} />
                   <Stack.Screen name="LearningPath" component={LearningPathScreen} />

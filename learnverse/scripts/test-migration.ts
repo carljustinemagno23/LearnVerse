@@ -2,6 +2,7 @@ import initSqlJs from 'sql.js';
 import path from 'node:path';
 import { initSchema, SCHEMA_VERSION } from '../src/db/migrations';
 import type { SqliteBindValue, SqliteDatabase, SqliteRunResult } from '../src/db/databaseTypes';
+import { claimDailyChest, getDailyChestStatus, listTrophies, payForHint, unlockTrophies } from '../src/db/repositories/trophyRepository';
 
 function createAdapter(database: import('sql.js').Database): SqliteDatabase {
   const getRows = <T>(sql: string, params: SqliteBindValue[] = []): T[] => {
@@ -79,8 +80,8 @@ async function main() {
 
   await initSchema(db, { backup: false });
 
-  const learner = await db.getFirstAsync<{ nickname: string; grade: number }>(
-    `SELECT nickname, grade FROM learners WHERE id = 1;`
+  const learner = await db.getFirstAsync<{ nickname: string; grade: number; avatar: string }>(
+    `SELECT nickname, grade, avatar FROM learners WHERE id = 1;`
   );
   const progress = await db.getFirstAsync<{ completed: number; best_accuracy: number }>(
     `SELECT completed, best_accuracy FROM progress WHERE learner_id = 1 AND game_id = 'pick_it' AND tier = 'Beginner' AND level = 1;`
@@ -104,7 +105,7 @@ async function main() {
     `SELECT tier, difficulty FROM attempts WHERE learner_id = 1;`
   );
 
-  assert(learner?.nickname === 'Mina' && learner.grade === 3, 'Migration did not migrate the learner to Grade 3.');
+  assert(learner?.nickname === 'Mina' && learner.grade === 3 && learner.avatar === '🦊', 'Migration did not preserve the learner profile and default avatar.');
   assert(progress?.completed === 1 && progress.best_accuracy === 0.86, 'Migration lost completed-level progress.');
   assert(points?.balance === 7, 'Migration changed the net point ledger balance.');
   assert(hint?.count === 2, 'Migration lost owned hints.');
@@ -113,11 +114,43 @@ async function main() {
   assert(normalizedQuestion?.tier === 'Beginner' && normalizedQuestion.stage === 'Easy', 'Migration did not normalize legacy question enums.');
   assert(normalizedAttempt?.tier === 'Beginner' && normalizedAttempt.difficulty === 'Hard', 'Migration did not normalize legacy attempt enums.');
   assert(version?.version === SCHEMA_VERSION && userVersion?.user_version === SCHEMA_VERSION, 'Migration did not record the current schema version.');
+  const trophyTables = await db.getAllAsync<{ name: string }>(
+    `SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('daily_chest', 'trophies');`
+  );
+  assert(trophyTables.length === 2, 'Migration did not create chest and trophy storage.');
 
   const violations = await db.getAllAsync<Record<string, unknown>>(`PRAGMA foreign_key_check;`);
   assert(violations.length === 0, 'Migration introduced a foreign-key violation.');
+
+  const firstChestTime = new Date(2025, 0, 1, 12).getTime();
+  let chestTime = firstChestTime;
+  for (let day = 1; day <= 7; day += 1) {
+    const chest = await claimDailyChest(chestTime, db);
+    assert(chest.claimed && chest.streak === day, `Daily Chest streak failed on day ${day}.`);
+    if (day === 1) assert(chest.stars > 0, 'Daily Chest did not grant its first reward.');
+    if (day === 5) assert(chest.newlyUnlocked.includes('five_day_streak'), 'Five-day trophy was not unlocked.');
+    if (day === 7) assert(chest.stars === 25 && chest.freeHints === 3, 'Seven-day chest did not grant the larger reward.');
+    chestTime += 24 * 60 * 60 * 1000;
+  }
+  const chestStatus = await getDailyChestStatus(db);
+  assert(chestStatus.readyAt === chestTime, 'Daily Chest cooldown was not set to 24 hours.');
+  const blockedChest = await claimDailyChest(chestTime - 1, db);
+  assert(!blockedChest.claimed, 'Daily Chest opened before its cooldown expired.');
+  const freeHint = await payForHint(7, db);
+  assert(freeHint.paid && freeHint.free, 'A free hint was not consumed before stars.');
+  for (let index = 1; index < chestStatus.freeHints; index += 1) {
+    assert((await payForHint(7, db)).free, 'Remaining free hints were not available.');
+  }
+  const unaffordableHint = await payForHint(100, db);
+  assert(!unaffordableHint.paid, 'Hint payment spent more stars than the wallet held.');
+  const unlocked = await unlockTrophies(['first_win'], db);
+  const repeatedUnlock = await unlockTrophies(['first_win'], db);
+  assert(unlocked.length === 1 && repeatedUnlock.length === 0, 'Trophy unlock was not idempotent.');
+  const firstWin = (await listTrophies(db)).find((trophy) => trophy.id === 'first_win');
+  assert(firstWin !== undefined && firstWin.unlockedAt !== null, 'Unlocked trophy was not listed.');
+
   database.close();
-  console.log('PASS - v8 upgrade migrates the learner grade and preserves progress, points, and hint inventory.');
+  console.log('PASS - v8 upgrade preserves learner progress and v12 chest, hint, and trophy persistence works.');
 }
 
 void main().catch((error) => {

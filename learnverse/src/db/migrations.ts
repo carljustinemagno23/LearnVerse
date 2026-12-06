@@ -3,7 +3,7 @@ import { LEXI_MESSAGES } from '../data/lexiMessages';
 import { MINI_GAME_REGISTRY } from '../games/registry';
 import type { SqliteDatabase } from './databaseTypes';
 
-export const SCHEMA_VERSION = 11;
+export const SCHEMA_VERSION = 12;
 export const NORMALIZED_SCHEMA_VERSION = 4;
 
 const TIERS = ['Beginner', 'Intermediate', 'Advanced'] as const;
@@ -78,6 +78,7 @@ CREATE TABLE IF NOT EXISTS learners (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   nickname TEXT NOT NULL,
   grade INTEGER NOT NULL CHECK (grade BETWEEN 1 AND 3),
+  avatar TEXT NOT NULL DEFAULT '🦊',
   created_at INTEGER NOT NULL
 );
 
@@ -244,6 +245,23 @@ CREATE TABLE IF NOT EXISTS daily_activity (
   local_date TEXT NOT NULL,
   games_started INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (learner_id, local_date),
+  FOREIGN KEY (learner_id) REFERENCES learners(id)
+);
+
+CREATE TABLE IF NOT EXISTS daily_chest (
+  learner_id INTEGER PRIMARY KEY,
+  last_opened_at INTEGER,
+  last_opened_date TEXT,
+  streak INTEGER NOT NULL DEFAULT 0,
+  free_hints INTEGER NOT NULL DEFAULT 0,
+  FOREIGN KEY (learner_id) REFERENCES learners(id)
+);
+
+CREATE TABLE IF NOT EXISTS trophies (
+  learner_id INTEGER NOT NULL,
+  trophy_id TEXT NOT NULL,
+  unlocked_at INTEGER NOT NULL,
+  PRIMARY KEY (learner_id, trophy_id),
   FOREIGN KEY (learner_id) REFERENCES learners(id)
 );
 
@@ -967,6 +985,34 @@ async function migrateToV11(db: SqliteDatabase): Promise<void> {
   }
 }
 
+async function migrateToV12(db: SqliteDatabase): Promise<void> {
+  const learnerColumns = await columnNames(db, 'learners');
+  if (!learnerColumns.includes('avatar')) {
+    await db.execAsync(`ALTER TABLE learners ADD COLUMN avatar TEXT NOT NULL DEFAULT '🦊';`);
+  }
+  await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS daily_chest (
+        learner_id INTEGER PRIMARY KEY,
+        last_opened_at INTEGER,
+        last_opened_date TEXT,
+        streak INTEGER NOT NULL DEFAULT 0,
+        free_hints INTEGER NOT NULL DEFAULT 0,
+        FOREIGN KEY (learner_id) REFERENCES learners(id)
+      );
+      CREATE TABLE IF NOT EXISTS trophies (
+        learner_id INTEGER NOT NULL,
+        trophy_id TEXT NOT NULL,
+        unlocked_at INTEGER NOT NULL,
+        PRIMARY KEY (learner_id, trophy_id),
+        FOREIGN KEY (learner_id) REFERENCES learners(id)
+      );
+    `);
+  const chestColumns = await columnNames(db, 'daily_chest');
+  if (!chestColumns.includes('free_hints')) {
+    await db.execAsync(`ALTER TABLE daily_chest ADD COLUMN free_hints INTEGER NOT NULL DEFAULT 0;`);
+  }
+}
+
 export interface InitSchemaOptions {
   /** Set to false only in tests; production upgrades always back up first. */
   backup?: boolean;
@@ -1004,6 +1050,7 @@ export async function initSchema(
       await seedDefaults(db);
       await migrateToV10(db);
       await migrateToV11(db);
+      await migrateToV12(db);
       await setSchemaVersion(db);
     });
   } else if (startingVersion < SCHEMA_VERSION) {
@@ -1018,6 +1065,7 @@ export async function initSchema(
         await seedDefaults(db);
         await migrateToV10(db);
         await migrateToV11(db);
+        await migrateToV12(db);
         await setSchemaVersion(db);
         if (backupPath) {
           await db.runAsync(`UPDATE settings SET last_backup_path = ? WHERE id = 1;`, [backupPath]);

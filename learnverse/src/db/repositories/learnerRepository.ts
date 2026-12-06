@@ -4,6 +4,7 @@ export interface PlayerProfile {
   id: number;
   nickname: string;
   grade_level: number;
+  avatar: string;
   created_at: number;
 }
 
@@ -11,7 +12,7 @@ export interface PlayerProfile {
 export async function getPlayer(): Promise<PlayerProfile | null> {
   const db = await getDatabase();
   const row = await db.getFirstAsync<PlayerProfile>(
-    `SELECT id, nickname, grade AS grade_level, created_at FROM learners WHERE id = 1;`
+    `SELECT id, nickname, grade AS grade_level, avatar, created_at FROM learners WHERE id = 1;`
   );
   return row ?? null;
 }
@@ -22,7 +23,7 @@ export async function getPlayerGrade(): Promise<number> {
   return player?.grade_level ?? 3;
 }
 
-export async function savePlayer(nickname: string, gradeLevel: number): Promise<PlayerProfile> {
+export async function savePlayer(nickname: string, gradeLevel: number, avatar?: string): Promise<PlayerProfile> {
   const trimmed = nickname.trim().slice(0, 12);
   if (!trimmed) throw new Error('A nickname is required.');
   if (gradeLevel !== 2 && gradeLevel !== 3) throw new Error('LearnVerse supports Grade 2 and Grade 3 only.');
@@ -30,12 +31,15 @@ export async function savePlayer(nickname: string, gradeLevel: number): Promise<
   const db = await getDatabase();
   const createdAt = Date.now();
   await db.runAsync(
-    `INSERT INTO learners (id, nickname, grade, created_at)
-     VALUES (1, ?, ?, ?)
-     ON CONFLICT(id) DO UPDATE SET nickname = excluded.nickname, grade = excluded.grade;`,
-    [trimmed, gradeLevel, createdAt]
+    `INSERT INTO learners (id, nickname, grade, avatar, created_at)
+     VALUES (1, ?, ?, COALESCE(?, '🦊'), ?)
+     ON CONFLICT(id) DO UPDATE SET nickname = excluded.nickname, grade = excluded.grade,
+       avatar = COALESCE(?, learners.avatar);`,
+    [trimmed, gradeLevel, avatar ?? null, createdAt, avatar ?? null]
   );
-  return { id: 1, nickname: trimmed, grade_level: gradeLevel, created_at: createdAt };
+  const player = await getPlayer();
+  if (!player) throw new Error('Learner profile could not be saved.');
+  return player;
 }
 
 export async function updateNickname(nickname: string): Promise<void> {

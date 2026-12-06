@@ -1,6 +1,6 @@
 Project learnverse {
   database_type: 'SQLite'
-  Note: 'Local single-learner database. Schema source: src/db/migrations.ts, SCHEMA_VERSION 9.'
+  Note: 'Local single-learner database. Schema source: src/db/migrations.ts, SCHEMA_VERSION 12.'
 }
 
 Table schema_version {
@@ -13,6 +13,7 @@ Table learners {
   id integer [pk, not null, check: `id = 1`]
   nickname text [not null]
   grade integer [not null, check: `grade between 1 and 3`]
+  avatar text [not null, default: '🦊']
   created_at integer [not null]
 }
 
@@ -217,6 +218,20 @@ Table daily_activity {
   }
 }
 
+Table daily_chest {
+  learner_id integer [pk, not null]
+  last_opened_at integer
+  last_opened_date text
+  streak integer [not null, default: 0]
+  free_hints integer [not null, default: 0]
+}
+
+Table trophies {
+  learner_id integer [pk, not null]
+  trophy_id text [pk, not null]
+  unlocked_at integer [not null]
+}
+
 Table scoreboard_entries {
   id integer [pk, increment]
   learner_id integer [not null]
@@ -249,4 +264,6 @@ Ref: hint_inventory.learner_id > learners.id
 Ref: purchases.learner_id > learners.id
 Ref: purchases.product_id > shop_items.id
 Ref: daily_activity.learner_id > learners.id
+Ref: daily_chest.learner_id > learners.id
+Ref: trophies.learner_id > learners.id
 Ref: scoreboard_entries.learner_id > learners.id

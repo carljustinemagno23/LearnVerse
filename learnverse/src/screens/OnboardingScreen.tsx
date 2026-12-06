@@ -2,6 +2,7 @@ import React, { useMemo, useState, useEffect } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   Pressable,
   SafeAreaView,
@@ -14,7 +15,7 @@ import { ScreenContainer } from '../components/ScreenContainer';
 import { GameButton } from '../components/GameButton';
 import { CartoonText } from '../components/CartoonText';
 import { LexiBubble } from '../components/Lexi';
-import { savePlayer } from '../db/repositories';
+import { listTrophies, savePlayer, TrophyId } from '../db/repositories';
 import { seedGradeContent } from '../data/seed';
 import { speakTeacher, stopNarrator } from '../services/speech';
 import { theme } from '../theme';
@@ -23,9 +24,12 @@ interface OnboardingScreenProps {
   navigation: any;
 }
 
-const AVATARS = [
-  '🦊', '🐱', '🐶', '🐰', '🐻', '🐼', '🐨', '🦁', '🐸', '🐵',
-  '🐯', '🐮', '🐷', '🐸', '🐔', '🐧', '🐦', '🦄', '🐉', '🦋',
+const AVATARS: readonly { emoji: string; unlock?: TrophyId }[] = [
+  { emoji: '🦊' }, { emoji: '🐱' }, { emoji: '🐶' },
+  { emoji: '🐰', unlock: 'first_win' }, { emoji: '🐻', unlock: 'perfect_round' },
+  { emoji: '🐼', unlock: 'no_hint_hero' }, { emoji: '🦁', unlock: 'five_day_streak' },
+  { emoji: '🦄', unlock: 'hundred_stars' }, { emoji: '🐉', unlock: 'beginner_cleared' },
+  { emoji: '🦉', unlock: 'intermediate_cleared' }, { emoji: '🐲', unlock: 'advanced_cleared' },
 ];
 
 export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ navigation }) => {
@@ -36,6 +40,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ navigation }
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [showAvatarPicker, setShowAvatarPicker] = useState(false);
+  const [unlockedTrophies, setUnlockedTrophies] = useState<Set<string>>(new Set());
 
   const trimmed = nickname.trim();
   const canStart = useMemo(
@@ -44,6 +49,9 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ navigation }
   );
 
   useEffect(() => {
+    void listTrophies().then((trophies) => {
+      setUnlockedTrophies(new Set(trophies.filter((trophy) => trophy.unlockedAt !== null).map((trophy) => trophy.id)));
+    }).catch((loadError) => console.error('Unable to load avatar unlocks:', loadError));
     const speakWelcome = async () => {
       await speakTeacher("Hi! I'm Lexi, your learning buddy. What should I call you?");
     };
@@ -57,7 +65,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ navigation }
     setError('');
     try {
       setStatus('Saving your profile...');
-      await savePlayer(trimmed, grade);
+      await savePlayer(trimmed, grade, avatar);
       await seedGradeContent(grade);
       setStatus('Ready!');
       navigation.reset({ index: 0, routes: [{ name: 'Home' }] });
@@ -147,30 +155,45 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ navigation }
             </View>
           </View>
 
-          {showAvatarPicker && (
+          <Modal
+            visible={showAvatarPicker}
+            transparent
+            animationType="fade"
+            onRequestClose={() => setShowAvatarPicker(false)}
+          >
             <View style={styles.avatarPickerOverlay}>
               <View style={styles.avatarPicker}>
                 <CartoonText size={18} color={theme.colors.ink} mode="simple" style={styles.avatarPickerTitle}>
                   Choose your avatar
                 </CartoonText>
-                <View style={styles.avatarGrid}>
-                  {AVATARS.map((a, index) => (
+                <ScrollView style={styles.avatarScroll} contentContainerStyle={styles.avatarGrid} showsVerticalScrollIndicator>
+                  {AVATARS.map((item, index) => {
+                    const unlocked = !item.unlock || unlockedTrophies.has(item.unlock);
+                    return (
                     <Pressable
-                      key={`${a}-${index}`}
-                      onPress={() => { setAvatar(a); setShowAvatarPicker(false); speakTeacher("Avatar selected"); }}
+                      key={`${item.emoji}-${index}`}
+                      onPress={() => {
+                        if (!unlocked) return;
+                        setAvatar(item.emoji);
+                        speakTeacher('Avatar selected');
+                      }}
                       style={({ pressed }) => [
                         styles.avatarOption,
-                        avatar === a && styles.avatarOptionSelected,
+                        avatar === item.emoji && styles.avatarOptionSelected,
+                        !unlocked && styles.avatarOptionLocked,
                         pressed && styles.avatarOptionPressed,
                       ]}
                       accessibilityRole="button"
-                      accessibilityLabel={a}
-                      accessibilityState={{ selected: avatar === a }}
+                      accessibilityLabel={unlocked ? item.emoji : `${item.emoji}, unlock with ${item.unlock}`}
+                      accessibilityState={{ selected: avatar === item.emoji, disabled: !unlocked }}
+                      disabled={!unlocked}
                     >
-                      <CartoonText size={36} color={theme.colors.text}>{a}</CartoonText>
+                      <CartoonText size={36} color={theme.colors.text}>{item.emoji}</CartoonText>
+                      {!unlocked && <CartoonText size={9} color={theme.colors.ink} mode="simple">{item.unlock?.replace(/_/g, ' ') ?? 'Locked'}</CartoonText>}
                     </Pressable>
-                  ))}
-                </View>
+                    );
+                  })}
+                </ScrollView>
                 <GameButton
                   label="Done"
                   variant="green"
@@ -181,7 +204,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ navigation }
                 />
               </View>
             </View>
-          )}
+          </Modal>
 
           {error ? <CartoonText size={13} color={theme.colors.coral} mode="simple">{error}</CartoonText> : null}
 
@@ -270,7 +293,7 @@ const styles = StyleSheet.create({
   },
   avatarDisplay: { lineHeight: 60 },
   avatarPickerOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    flex: 1,
     backgroundColor: 'rgba(26, 10, 48, 0.85)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -283,21 +306,23 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: theme.colors.panelRim,
     borderRadius: 20,
-    padding: 20,
-    gap: 16,
+    padding: 16,
+    gap: 12,
     alignItems: 'center',
+    maxHeight: '85%',
   },
   avatarPickerTitle: { textAlign: 'center' },
+  avatarScroll: { width: '100%', flexShrink: 1 },
   avatarGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap: 10,
-    maxHeight: 200,
+    justifyContent: 'flex-start',
+    gap: 8,
+    paddingBottom: 8,
   },
   avatarOption: {
-    width: 64,
-    height: 64,
+    width: '31%',
+    minHeight: 64,
     borderRadius: 16,
     backgroundColor: theme.colors.cream,
     borderWidth: 2,
@@ -310,6 +335,7 @@ const styles = StyleSheet.create({
     borderWidth: 4,
     backgroundColor: theme.colors.yellow,
   },
+  avatarOptionLocked: { opacity: 0.42 },
   avatarOptionPressed: {
     transform: [{ scale: 0.9 }],
   },

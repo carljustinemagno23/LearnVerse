@@ -1,6 +1,6 @@
 # LearnVerse database ERD
 
-**Source of truth:** `src/db/migrations.ts` (`SCHEMA_VERSION = 10`). LearnVerse stores one local Grade 3 learner and all gameplay data in SQLite. The diagram below lists the current normalized schema; no legacy compatibility tables remain after the v6 migration.
+**Source of truth:** `src/db/migrations.ts` (`SCHEMA_VERSION = 12`). LearnVerse stores one local learner and all gameplay data in SQLite. The diagram below lists the current normalized schema; no legacy compatibility tables remain after the v6 migration.
 
 ```mermaid
 erDiagram
@@ -13,6 +13,7 @@ erDiagram
     integer id PK "CHECK id = 1"
     text nickname
     integer grade "1..3"
+    text avatar
     integer created_at
   }
   games {
@@ -147,6 +148,18 @@ erDiagram
     text local_date PK
     integer games_started
   }
+  daily_chest {
+    integer learner_id PK, FK
+    integer last_opened_at
+    text last_opened_date
+    integer streak
+    integer free_hints
+  }
+  trophies {
+    integer learner_id PK, FK
+    text trophy_id PK
+    integer unlocked_at
+  }
   scoreboard_entries {
     integer id PK
     integer learner_id FK "UNIQUE"
@@ -172,6 +185,8 @@ erDiagram
   learners ||--o{ hint_inventory : owns
   learners ||--o{ purchases : buys
   learners ||--o{ daily_activity : starts
+  learners ||--o| daily_chest : opens
+  learners ||--o{ trophies : earns
   learners ||--o{ scoreboard_entries : summarized_by
   levels ||--o{ progress : unlocks
   shop_items ||--o{ purchases : sold_as
@@ -191,4 +206,4 @@ erDiagram
 
 ## Version history
 
-Versions 1–8 contain prior schema and migration stages. Version 9 rebuilds the normalized level, progress, DDA, attempt, and question tables with tier/difficulty checks and adds the `questions.game` foreign key while copying all existing rows in the migration transaction. Version 10 migrates the local learner and scoreboard entry to Grade 3 and clears stale content-seed metadata without removing gameplay or points history. `PRAGMA foreign_keys` is enabled during normal database initialization and restored after migrations; migration validation runs `PRAGMA foreign_key_check`.
+Versions 1–8 contain prior schema and migration stages. Version 9 rebuilds the normalized level, progress, DDA, attempt, and question tables with tier/difficulty checks and adds the `questions.game` foreign key while copying all existing rows in the migration transaction. Version 10 migrates the local learner and scoreboard entry to Grade 3 and clears stale content-seed metadata without removing gameplay or points history. Version 11 adds DDA bar segments. Version 12 adds learner avatar selection and persistent daily chest and trophy state. `PRAGMA foreign_keys` is enabled during normal database initialization and restored after migrations; migration validation runs `PRAGMA foreign_key_check`.
