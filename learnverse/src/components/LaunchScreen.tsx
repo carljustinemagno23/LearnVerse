@@ -174,12 +174,12 @@ export const LaunchScreen: React.FC<LaunchScreenProps> = ({ ready, reduceMotion,
         <View style={styles.center}>
           <Animated.View style={rocketStyle}><Rocket flying={phase === 'liftoff' && !reduceMotion} /></Animated.View>
           <View style={styles.fuelTrack}><Animated.View style={[styles.fuelFill, fuelStyle]} /></View>
-          <Text style={styles.caption}>{phase === 'fueling' ? 'Fueling up…' : 'Blast off!'}</Text>
+          <Text style={styles.caption}>{phase === 'fueling' ? 'Fueling up...' : 'Blast off!'}</Text>
         </View>
       ) : (
         <Animated.View style={[styles.center, titleStyle]}>
           <Wordmark size={tile} animate={false} />
-          <Animated.Text style={[styles.tagline, taglineStyle]}>English adventures for Grade 3</Animated.Text>
+          <Animated.Text style={[styles.tagline, taglineStyle]}>English adventures for Grades 2 and 3</Animated.Text>
         </Animated.View>
       )}
     </View>

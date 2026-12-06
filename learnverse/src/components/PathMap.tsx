@@ -24,6 +24,7 @@ export interface MapNode {
 
 interface PathMapProps {
   nodes: MapNode[];
+  mapTheme?: 'planet' | 'rocket' | 'alien' | 'blackhole';
   onPressNode: (node: MapNode) => void;
   /** Called once with the y position of the current node (or the first node) so a screen can scroll to it. */
   onFocusY?: (y: number) => void;
@@ -49,7 +50,7 @@ const stateWord: Record<MapNodeState, string> = {
   locked: 'locked',
 };
 
-const MapNodeView: React.FC<{ node: MapNode; x: number; y: number; onPress: () => void }> = ({ node, x, y, onPress }) => {
+const MapNodeView: React.FC<{ node: MapNode; x: number; y: number; mapTheme: NonNullable<PathMapProps['mapTheme']>; onPress: () => void }> = ({ node, x, y, mapTheme, onPress }) => {
   const current = node.state === 'current';
   const size = current ? 80 : 64;
   const pulse = useSharedValue(1);
@@ -60,6 +61,7 @@ const MapNodeView: React.FC<{ node: MapNode; x: number; y: number; onPress: () =
   }, [current, pulse]);
   const pulseStyle = useAnimatedStyle(() => ({ transform: [{ scale: pulse.value }] }));
   const disabled = node.state === 'locked' || node.state === 'done';
+  const background = node.state === 'locked' ? theme.colors.locked : mapTheme === 'blackhole' ? '#3A236E' : mapTheme === 'alien' ? '#75D86A' : mapTheme === 'rocket' ? '#61B9F2' : nodeColors[node.state];
   return (
     <View pointerEvents="box-none" style={[styles.nodeWrap, { left: x - 70, top: y - size / 2, width: 140 }]}>
       {current ? <View style={styles.playTag}><CartoonText size={12} color={theme.colors.ink} mode="simple">PLAY</CartoonText></View> : null}
@@ -69,12 +71,25 @@ const MapNodeView: React.FC<{ node: MapNode; x: number; y: number; onPress: () =
           disabled={disabled}
           accessibilityRole="button"
           accessibilityLabel={`${node.title ?? `Level ${node.label}`}, ${stateWord[node.state]}`}
-          style={[styles.node, { width: size, height: size, borderRadius: size / 2, backgroundColor: nodeColors[node.state], opacity: node.state === 'locked' ? 0.75 : 1 }]}
+          style={[styles.node, { width: size, height: size, borderRadius: size / 2, backgroundColor: background, opacity: node.state === 'locked' ? 0.75 : 1 }]}
         >
+          {mapTheme === 'planet' && node.state !== 'locked' ? (
+            <View pointerEvents="none" style={styles.planetRing}>
+              <View style={styles.craterOne} />
+              <View style={styles.craterTwo} />
+            </View>
+          ) : null}
           {node.icon ? (
             <Image source={node.icon} style={{ width: size * 0.62, height: size * 0.62 }} resizeMode="contain" />
           ) : node.state === 'locked' ? (
             <CartoonText size={22} color={theme.colors.lockedDark} mode="simple">🔒</CartoonText>
+          ) : mapTheme !== 'planet' ? (
+            <View style={styles.modeNode}>
+              <CartoonText size={21} color={theme.colors.cream} mode="simple">
+                {mapTheme === 'rocket' ? '🚀' : mapTheme === 'alien' ? '👽' : '🕳️'}
+              </CartoonText>
+              <CartoonText size={15} color={theme.colors.cream} mode="simple">{node.label}</CartoonText>
+            </View>
           ) : (
             <CartoonText size={current ? 30 : 24} color={theme.colors.ink} mode="simple">{node.label}</CartoonText>
           )}
@@ -87,7 +102,7 @@ const MapNodeView: React.FC<{ node: MapNode; x: number; y: number; onPress: () =
 };
 
 /** A winding, dotted path of chunky nodes. The first node sits at the bottom and the path climbs upward. */
-export const PathMap: React.FC<PathMapProps> = ({ nodes, onPressNode, onFocusY }) => {
+export const PathMap: React.FC<PathMapProps> = ({ nodes, mapTheme = 'planet', onPressNode, onFocusY }) => {
   const window = useWindowDimensions();
   const [width, setWidth] = useState(window.width - 32);
   const count = nodes.length;
@@ -125,7 +140,7 @@ export const PathMap: React.FC<PathMapProps> = ({ nodes, onPressNode, onFocusY }
         </View>
       ) : null)}
       {nodes.map((node, i) => (
-        <MapNodeView key={node.key} node={node} x={points[i].x} y={points[i].y} onPress={() => onPressNode(node)} />
+        <MapNodeView key={node.key} node={node} x={points[i].x} y={points[i].y} mapTheme={mapTheme} onPress={() => onPressNode(node)} />
       ))}
     </View>
   );
@@ -139,7 +154,12 @@ const styles = StyleSheet.create({
     borderWidth: 5,
     borderBottomWidth: 11,
     borderColor: theme.colors.ink,
+    overflow: 'visible',
   },
+  planetRing: { position: 'absolute', width: '120%', height: '34%', borderRadius: 40, borderWidth: 4, borderColor: theme.colors.yellow, transform: [{ rotate: '-24deg' }], alignItems: 'flex-start', justifyContent: 'space-around', paddingHorizontal: 8 },
+  craterOne: { width: 9, height: 7, borderRadius: 5, backgroundColor: 'rgba(27,27,47,0.28)' },
+  craterTwo: { width: 6, height: 6, borderRadius: 4, backgroundColor: 'rgba(27,27,47,0.25)', alignSelf: 'flex-end' },
+  modeNode: { alignItems: 'center', justifyContent: 'center' },
   playTag: {
     position: 'absolute',
     top: -22,

@@ -51,6 +51,7 @@ export async function getQuestions(
   stage: Stage
 ): Promise<Question[]> {
   const db = await getDatabase();
+  const bossReview = game === 'boss_battle';
   const rows = await db.getAllAsync<{
     id: string;
     game: string;
@@ -66,9 +67,9 @@ export async function getQuestions(
   }>(
     `SELECT id, game, grade, tier, level, stage, lesson, competency_id, source, teacher_reviewed, payload
      FROM questions
-     WHERE game = ? AND grade = ? AND tier = ? AND level = ? AND stage = ?
+     WHERE ${bossReview ? "game != 'boss_battle'" : 'game = ?'} AND grade = ? AND tier = ? AND level = ? AND stage = ?
      ORDER BY id;`,
-    [game, grade, tier, level, stage]
+    bossReview ? [grade, tier, level, stage] : [game, grade, tier, level, stage]
   );
 
   const questions: Question[] = [];

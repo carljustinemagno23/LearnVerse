@@ -36,8 +36,8 @@ export async function speakTeacher(text: string, options?: { pitch?: number; rat
     if (request !== narrationRequest) return;
     Speech.speak(text, {
       language: 'en-US',
-      pitch: options?.pitch ?? 1.15,
-      rate: options?.rate ?? 0.94,
+      pitch: options?.pitch ?? 1.2,
+      rate: options?.rate ?? 0.85,
       volume: settings.voice_volume,
       onStart: () => { if (request === narrationRequest) publishNarrationState(true); },
       onDone: () => { if (request === narrationRequest) publishNarrationState(false); },
@@ -65,11 +65,11 @@ export async function greetHome(isReturn = false) {
 
   const pool = isReturn ? returnGreetings : initialGreetings;
   const phrase = pool[Math.floor(Math.random() * pool.length)];
-  await speakTeacher(phrase, { pitch: 1.18, rate: 0.96 });
+  await speakTeacher(phrase, { pitch: 1.2, rate: 0.85 });
 }
 
 export async function speakGameInstruction(instruction: string) {
-  await speakTeacher(instruction, { pitch: 1.15, rate: 0.94 });
+  await speakTeacher(instruction, { pitch: 1.2, rate: 0.85 });
 }
 
 export async function speakStreakMilestone() {
@@ -78,7 +78,7 @@ export async function speakStreakMilestone() {
     'Superstar! Five in a row earns three points, and your next question may be a little trickier!',
   ];
   const phrase = phrases[Math.floor(Math.random() * phrases.length)];
-  await speakTeacher(phrase, { pitch: 1.25, rate: 0.98 });
+  await speakTeacher(phrase, { pitch: 1.2, rate: 0.85 });
 }
 
 export async function speakMistakeEncouragement() {
@@ -88,5 +88,5 @@ export async function speakMistakeEncouragement() {
     'Do not worry! You can do it!',
   ];
   const phrase = phrases[Math.floor(Math.random() * phrases.length)];
-  await speakTeacher(phrase, { pitch: 1.08, rate: 0.92 });
+  await speakTeacher(phrase, { pitch: 1.2, rate: 0.85 });
 }

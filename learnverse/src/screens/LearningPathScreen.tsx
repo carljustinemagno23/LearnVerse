@@ -84,7 +84,9 @@ export const LearningPathScreen: React.FC<LearningPathScreenProps> = ({ navigati
 
   // Beginner level 1 is at the bottom of the map and Advanced level 10 at the top.
   const tierUnlocked = Boolean(data?.tiers.find((item) => item.tier === selectedTier)?.unlocked);
-  const planetNames = data ? WORLDS.planets[String(data.grade) as '2' | '3'] : [];
+  const planetNames = data
+    ? WORLDS.planets[String(data.grade) as '2' | '3'][game.id]
+    : [];
   const nodes: MapNode[] = data
     ? Array.from({ length: LEVELS_PER_TIER }, (_, index) => {
         const level = index + 1;
@@ -167,7 +169,7 @@ export const LearningPathScreen: React.FC<LearningPathScreenProps> = ({ navigati
             showsVerticalScrollIndicator={false}
             onLayout={(e) => setViewHeight(e.nativeEvent.layout.height)}
           >
-            <PathMap nodes={nodes} onPressNode={(node) => {
+            <PathMap nodes={nodes} mapTheme={game.id === 'sentence_builder' ? 'rocket' : game.id === 'spell_it' ? 'alien' : game.id === 'boss_battle' ? 'blackhole' : 'planet'} onPressNode={(node) => {
               if (node.state === 'locked' || node.state === 'done') return;
               playLevel(selectedTier, Number(node.label));
             }} onFocusY={handleFocusY} />

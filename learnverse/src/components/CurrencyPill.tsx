@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View, ViewStyle } from 'react-native';
 import { CartoonText } from './CartoonText';
 import { theme } from '../theme';
-import { IconTile, IconName } from './IconTile';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
 
 interface CurrencyPillProps {
   points: number;
@@ -19,18 +19,46 @@ export const CurrencyPill: React.FC<CurrencyPillProps> = ({
   showShopButton = false,
   shopLabel = 'Shop',
 }) => (
-  <View style={[styles.pill, style]}>
+  <AnimatedPill points={points} style={style} onPress={onPress} showShopButton={showShopButton} shopLabel={shopLabel} />
+);
+
+const AnimatedPill: React.FC<CurrencyPillProps> = ({ points, style, onPress, showShopButton, shopLabel }) => {
+  const scale = useSharedValue(1);
+  const previousPoints = useRef(points);
+  const [displayPoints, setDisplayPoints] = React.useState(points);
+  const displayPointsRef = useRef(points);
+  const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+
+  useEffect(() => {
+    if (points === previousPoints.current) return;
+    previousPoints.current = points;
+    scale.value = withSequence(withSpring(1.16, { damping: 7 }), withSpring(1, { damping: 9 }));
+    const difference = points - displayPointsRef.current;
+    const step = Math.sign(difference) * Math.max(1, Math.ceil(Math.abs(difference) / 10));
+    const timer = setInterval(() => {
+      const current = displayPointsRef.current;
+      const next = step > 0 ? Math.min(points, current + step) : Math.max(points, current + step);
+      displayPointsRef.current = next;
+      setDisplayPoints(next);
+      if (next === points) clearInterval(timer);
+    }, 36);
+    return () => clearInterval(timer);
+  }, [points, scale]);
+
+  return (
+  <Animated.View style={[styles.pill, style, animatedStyle]}>
     <View style={styles.coinArea}>
       <CartoonText size={22} color={theme.colors.rewardStar} mode="outline">★</CartoonText>
     </View>
-    <CartoonText size={20} color={theme.colors.text} mode="simple" style={styles.points}>{points.toLocaleString()}</CartoonText>
+    <CartoonText size={20} color={theme.colors.text} mode="simple" style={styles.points}>{displayPoints.toLocaleString()}</CartoonText>
     {showShopButton && onPress && (
-      <Pressable style={styles.plusButton} onPress={onPress} accessibilityRole="button" accessibilityLabel="Open Shop">
+      <Pressable style={styles.plusButton} onPress={onPress} accessibilityRole="button" accessibilityLabel={`Open ${shopLabel ?? 'Shop'}`}>
         <CartoonText size={16} color={theme.colors.text} mode="simple">+</CartoonText>
       </Pressable>
     )}
-  </View>
-);
+  </Animated.View>
+  );
+};
 
 const styles = StyleSheet.create({
   pill: {

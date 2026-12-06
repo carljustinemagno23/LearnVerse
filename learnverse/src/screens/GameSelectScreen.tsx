@@ -67,7 +67,13 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({ navigation }
         </View>
         <View style={styles.gameGrid}>
           {GRADE3_GAME_REGISTRY.map((game, index) => (
-            <Pressable key={game.id} onPress={() => navigation.navigate('LearningPath', { gameId: game.id })} style={styles.gameCard}>
+            <Pressable
+              key={game.id}
+              onPress={() => navigation.navigate('LearningPath', { gameId: game.id })}
+              style={styles.gameCard}
+              accessibilityRole="button"
+              accessibilityLabel={`${game.title} game path`}
+            >
               <CartoonText size={14} color={theme.colors.ink} mode="outline" style={styles.gameNumber}>{index + 1}</CartoonText>
               <CartoonText size={18} color={theme.colors.ink} mode="simple" style={styles.gameTitle}>{game.title}</CartoonText>
               <CartoonText size={12} color={theme.colors.ink} mode="simple">Ready</CartoonText>
