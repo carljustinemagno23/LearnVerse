@@ -12,10 +12,11 @@ import { brandAssets } from './src/assets/brandAssets';
 import { BrandText as Text } from './src/components/BrandText';
 import { CartoonFontProvider } from './src/components/CartoonText';
 import { LaunchScreen } from './src/components/LaunchScreen';
-import { TouchFeedbackLayer } from './src/components/TouchFeedbackLayer';
+import { GloveOverlay } from './src/components/GloveOverlay';
 import { SpaceBackground, SpaceIntensity } from './src/components/SpaceBackground';
 import { theme } from './src/theme';
 import { useReduceMotion } from './src/hooks/useReduceMotion';
+import { useShowGlove } from './src/hooks/useShowGlove';
 
 import { HomeScreen } from './src/screens/HomeScreen';
 import { HintShopScreen } from './src/screens/HintShopScreen';
@@ -65,6 +66,7 @@ export default function App() {
   const [hasPlayer, setHasPlayer] = useState(false);
   const [activeRoute, setActiveRoute] = useState('Welcome');
   const reduceMotion = useReduceMotion();
+  const showGlove = useShowGlove();
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
   const [fontsLoaded, fontError] = useFonts({
     Fredoka_400Regular,
@@ -113,7 +115,7 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <TouchFeedbackLayer reduceMotion={reduceMotion}>
+      <GloveOverlay reduceMotion={reduceMotion} enabled={showGlove}>
       <View style={styles.root}>
         <StatusBar barStyle="light-content" backgroundColor={theme.bg} />
         {initError ? (
@@ -178,7 +180,7 @@ export default function App() {
           </CartoonFontProvider>
         )}
       </View>
-      </TouchFeedbackLayer>
+      </GloveOverlay>
     </SafeAreaProvider>
   );
 }

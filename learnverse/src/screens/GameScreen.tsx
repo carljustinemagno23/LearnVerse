@@ -8,6 +8,7 @@ import { GameButton } from '../components/GameButton';
 import { CurrencyPill } from '../components/CurrencyPill';
 import { CartoonText } from '../components/CartoonText';
 import { LexiBubble } from '../components/Lexi';
+import { useTouchFeedback } from '../components/GloveOverlay';
 import { theme } from '../theme';
 import { createDeckPicker } from '../games/deckPicker';
 import { getPlayer, getWalletPoints } from '../db/repositories';
@@ -54,6 +55,7 @@ type Payload = {
 
 export const GameScreen: React.FC<GameScreenProps> = ({ navigation, route }) => {
   const gameId = route.params?.gameId ?? 'pick_it';
+  const { celebrate } = useTouchFeedback();
   const [grade, setGrade] = useState<2 | 3>(3);
   const [tier, setTier] = useState<Tier>('Beginner');
   const [level, setLevel] = useState(1);
@@ -221,6 +223,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ navigation, route }) => 
         setPointsEarned((current) => current + award);
         setFeedback('Great answer!');
         void speakTeacher('Great answer!');
+        celebrate();
       } else {
         setFeedback(timedOut ? 'Time is up. Try the next clue.' : 'Not quite. You can keep going.');
         void speakTeacher(timedOut ? 'Time is up.' : 'Try the next clue.');

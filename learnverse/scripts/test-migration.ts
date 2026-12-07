@@ -95,8 +95,8 @@ async function main() {
   const version = await db.getFirstAsync<{ version: number }>(`SELECT version FROM schema_version WHERE id = 1;`);
   const userVersion = await db.getFirstAsync<{ user_version: number }>(`PRAGMA user_version;`);
   const scoreboard = await db.getFirstAsync<{ grade: number }>(`SELECT grade FROM scoreboard_entries WHERE learner_id = 1;`);
-  const settings = await db.getFirstAsync<{ content_grade: number | null; content_version: string | null; content_seeded_at: number | null }>(
-    `SELECT content_grade, content_version, content_seeded_at FROM settings WHERE id = 1;`
+  const settings = await db.getFirstAsync<{ content_grade: number | null; content_version: string | null; content_seeded_at: number | null; show_glove: number }>(
+    `SELECT content_grade, content_version, content_seeded_at, show_glove FROM settings WHERE id = 1;`
   );
   const normalizedQuestion = await db.getFirstAsync<{ tier: string; stage: string }>(
     `SELECT tier, stage FROM questions WHERE id = 'legacy-seed-question';`
@@ -111,6 +111,7 @@ async function main() {
   assert(hint?.count === 2, 'Migration lost owned hints.');
   assert(scoreboard?.grade === 3, 'Migration did not migrate the scoreboard grade.');
   assert(settings?.content_grade === null && settings.content_version === null && settings.content_seeded_at === null, 'Migration did not clear obsolete content seed metadata.');
+  assert(settings?.show_glove === 1, 'Migration did not add the show_glove setting with its default.');
   assert(normalizedQuestion?.tier === 'Beginner' && normalizedQuestion.stage === 'Easy', 'Migration did not normalize legacy question enums.');
   assert(normalizedAttempt?.tier === 'Beginner' && normalizedAttempt.difficulty === 'Hard', 'Migration did not normalize legacy attempt enums.');
   assert(version?.version === SCHEMA_VERSION && userVersion?.user_version === SCHEMA_VERSION, 'Migration did not record the current schema version.');

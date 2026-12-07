@@ -3,7 +3,7 @@ import { LEXI_MESSAGES } from '../data/lexiMessages';
 import { MINI_GAME_REGISTRY } from '../games/registry';
 import type { SqliteDatabase } from './databaseTypes';
 
-export const SCHEMA_VERSION = 12;
+export const SCHEMA_VERSION = 13;
 export const NORMALIZED_SCHEMA_VERSION = 4;
 
 const TIERS = ['Beginner', 'Intermediate', 'Advanced'] as const;
@@ -228,6 +228,7 @@ CREATE TABLE IF NOT EXISTS settings (
   voice_volume REAL NOT NULL DEFAULT 1.0,
   lexi_voice_enabled INTEGER NOT NULL DEFAULT 1,
   reduce_motion INTEGER NOT NULL DEFAULT 0,
+  show_glove INTEGER NOT NULL DEFAULT 1,
   content_grade INTEGER,
   content_version TEXT,
   content_seeded_at INTEGER,
@@ -388,8 +389,8 @@ async function seedReferenceData(db: SqliteDatabase): Promise<void> {
 async function seedDefaults(db: SqliteDatabase): Promise<void> {
   await db.runAsync(
     `INSERT OR IGNORE INTO settings
-       (id, music_volume, sfx_volume, voice_enabled, voice_volume, lexi_voice_enabled, reduce_motion)
-     VALUES (1, 0.5, 0.8, 1, 1.0, 1, 0);`
+       (id, music_volume, sfx_volume, voice_enabled, voice_volume, lexi_voice_enabled, reduce_motion, show_glove)
+     VALUES (1, 0.5, 0.8, 1, 1.0, 1, 0, 1);`
   );
 }
 
@@ -1013,6 +1014,13 @@ async function migrateToV12(db: SqliteDatabase): Promise<void> {
   }
 }
 
+async function migrateToV13(db: SqliteDatabase): Promise<void> {
+  const settingsColumns = await columnNames(db, 'settings');
+  if (!settingsColumns.includes('show_glove')) {
+    await db.execAsync(`ALTER TABLE settings ADD COLUMN show_glove INTEGER NOT NULL DEFAULT 1;`);
+  }
+}
+
 export interface InitSchemaOptions {
   /** Set to false only in tests; production upgrades always back up first. */
   backup?: boolean;
@@ -1051,6 +1059,7 @@ export async function initSchema(
       await migrateToV10(db);
       await migrateToV11(db);
       await migrateToV12(db);
+      await migrateToV13(db);
       await setSchemaVersion(db);
     });
   } else if (startingVersion < SCHEMA_VERSION) {
@@ -1066,6 +1075,7 @@ export async function initSchema(
         await migrateToV10(db);
         await migrateToV11(db);
         await migrateToV12(db);
+        await migrateToV13(db);
         await setSchemaVersion(db);
         if (backupPath) {
           await db.runAsync(`UPDATE settings SET last_backup_path = ? WHERE id = 1;`, [backupPath]);

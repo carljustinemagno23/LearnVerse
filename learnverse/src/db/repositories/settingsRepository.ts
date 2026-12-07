@@ -1,5 +1,6 @@
 import { getDatabase } from '../sqlite';
 import { setSettingsReduceMotion } from '../../services/reduceMotionPreference';
+import { setSettingsShowGlove } from '../../services/glovePreference';
 
 export interface AppSettings {
   music_volume: number;
@@ -8,6 +9,7 @@ export interface AppSettings {
   voice_volume: number;
   lexi_voice_enabled: number; // 0 or 1
   reduce_motion: number; // 0 or 1
+  show_glove: number; // 0 or 1
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -17,6 +19,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   voice_volume: 1.0,
   lexi_voice_enabled: 1,
   reduce_motion: 0,
+  show_glove: 1,
 };
 
 export interface ContentMeta {
@@ -26,10 +29,10 @@ export interface ContentMeta {
 }
 
 export async function getSettings(): Promise<AppSettings> {
-  // SELECT music_volume, sfx_volume, voice_enabled, voice_volume, lexi_voice_enabled, reduce_motion FROM settings WHERE id = 1
+  // SELECT music_volume, sfx_volume, voice_enabled, voice_volume, lexi_voice_enabled, reduce_motion, show_glove FROM settings WHERE id = 1
   const db = await getDatabase();
   const row = await db.getFirstAsync<AppSettings>(
-    `SELECT music_volume, sfx_volume, voice_enabled, voice_volume, lexi_voice_enabled, reduce_motion
+    `SELECT music_volume, sfx_volume, voice_enabled, voice_volume, lexi_voice_enabled, reduce_motion, show_glove
      FROM settings WHERE id = 1;`
   );
   return {
@@ -39,18 +42,19 @@ export async function getSettings(): Promise<AppSettings> {
     voice_volume: row?.voice_volume ?? DEFAULT_SETTINGS.voice_volume,
     lexi_voice_enabled: row?.lexi_voice_enabled ?? DEFAULT_SETTINGS.lexi_voice_enabled,
     reduce_motion: row?.reduce_motion ?? DEFAULT_SETTINGS.reduce_motion,
+    show_glove: row?.show_glove ?? DEFAULT_SETTINGS.show_glove,
   };
 }
 
 export async function saveSettings(settings: Partial<AppSettings>): Promise<void> {
-  // UPDATE settings SET music_volume=?, sfx_volume=?, voice_enabled=?, voice_volume=?, lexi_voice_enabled=?, reduce_motion=? WHERE id = 1
+  // UPDATE settings SET music_volume=?, sfx_volume=?, voice_enabled=?, voice_volume=?, lexi_voice_enabled=?, reduce_motion=?, show_glove=? WHERE id = 1
   const db = await getDatabase();
   const current = await getSettings();
   const updated = { ...current, ...settings };
   await db.runAsync(
     `UPDATE settings
      SET music_volume = ?, sfx_volume = ?, voice_enabled = ?, voice_volume = ?,
-         lexi_voice_enabled = ?, reduce_motion = ?
+         lexi_voice_enabled = ?, reduce_motion = ?, show_glove = ?
      WHERE id = 1;`,
     [
       updated.music_volume,
@@ -59,10 +63,14 @@ export async function saveSettings(settings: Partial<AppSettings>): Promise<void
       updated.voice_volume,
       updated.lexi_voice_enabled,
       updated.reduce_motion,
+      updated.show_glove,
     ]
   );
   if (settings.reduce_motion !== undefined) {
     setSettingsReduceMotion(updated.reduce_motion === 1);
+  }
+  if (settings.show_glove !== undefined) {
+    setSettingsShowGlove(updated.show_glove === 1);
   }
 }
 

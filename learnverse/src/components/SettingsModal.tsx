@@ -32,6 +32,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   voice_volume: 1,
   lexi_voice_enabled: 1,
   reduce_motion: 0,
+  show_glove: 1,
 };
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
@@ -311,6 +312,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 >
                   <Image source={brandAssets.icons.speaker} style={[styles.speakerIcon, !settings.voice_enabled && styles.mutedIcon]} resizeMode="contain" />
                   <Text style={styles.muteText}>{settings.voice_enabled ? 'Narrator on' : 'Narrator muted'}</Text>
+                </Pressable>
+              </View>
+              <View style={styles.card}>
+                <View style={styles.volumeHeading}>
+                  <Text style={styles.label}>Touch glove</Text>
+                  <Text style={styles.volume}>{settings.show_glove ? 'On' : 'Off'}</Text>
+                </View>
+                <Pressable
+                  onPress={() => void updateSettings({ show_glove: settings.show_glove ? 0 : 1 })}
+                  style={({ pressed }) => [styles.muteButton, pressed && styles.pressed]}
+                  accessibilityRole="switch"
+                  accessibilityState={{ checked: Boolean(settings.show_glove) }}
+                  accessibilityLabel="Show glove"
+                >
+                  <Text style={styles.muteText}>{settings.show_glove ? 'Show glove on' : 'Show glove off'}</Text>
                 </Pressable>
               </View>
               {allowResetProgress ? (

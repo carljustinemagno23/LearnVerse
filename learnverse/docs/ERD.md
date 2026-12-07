@@ -133,6 +133,7 @@ erDiagram
     real voice_volume
     integer lexi_voice_enabled
     integer reduce_motion
+    integer show_glove
     integer content_grade
     text content_version
     integer content_seeded_at

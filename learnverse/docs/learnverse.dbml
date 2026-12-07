@@ -196,6 +196,7 @@ Table settings {
   voice_volume real [not null, default: 1.0]
   lexi_voice_enabled integer [not null, default: 1]
   reduce_motion integer [not null, default: 0]
+  show_glove integer [not null, default: 1]
   content_grade integer
   content_version text
   content_seeded_at integer
