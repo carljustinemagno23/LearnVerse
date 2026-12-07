@@ -533,8 +533,33 @@ export async function getLevelProgressMap(
   return map;
 }
 
-/** First unfinished level for a tier (used by the level map). */
-export async function getNextLevelForTier(game: string, tier: Tier): Promise<number> {
+/**
+ * Stages the learner has already reached inside each level of one tier.
+ * Read from recorded attempts, so the level grid can fill its stage pips.
+ */
+export async function getLevelStageReach(
+  game: string,
+  tier: Tier
+): Promise<Record<number, Stage[]>> {
+  const db = await getDatabase();
+  const rows = await db.getAllAsync<{ level: number; stage: Stage }>(
+    `SELECT level, difficulty AS stage
+     FROM attempts
+     WHERE learner_id = ? AND game_id = ? AND tier = ?
+     GROUP BY level, difficulty
+     ORDER BY level;`,
+    [PLAYER_ID, game, tier]
+  );
+  const reach: Record<number, Stage[]> = {};
+  for (const row of rows) {
+    const stages = reach[row.level] ?? [];
+    stages.push(row.stage);
+    reach[row.level] = stages;
+  }
+  return reach;
+}
+
+/** First unfinished level for a tier (used by the level map). */export async function getNextLevelForTier(game: string, tier: Tier): Promise<number> {
   const db = await getDatabase();
   await ensureGameProgressRows(db, game);
   const row = await db.getFirstAsync<{ max_level: number | null }>(

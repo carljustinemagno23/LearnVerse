@@ -34,7 +34,7 @@ import {
 import { addWalletPoints } from '../db/repositories/walletRepository';
 import { advanceAfterMastery, applyAnswer, isLevelPassed } from '../progression/dda';
 import { pointsAwardForAnswer } from '../progression/points';
-import { Stage, Tier } from '../progression/types';
+import { STAGE_LABELS, Stage, Tier } from '../progression/types';
 import { speakTeacher, stopNarrator } from '../services/speech';
 import HINTS_CONFIG from '../config/hints.json';
 import { getSettings, saveSettings } from '../db/repositories/settingsRepository';
@@ -88,8 +88,6 @@ const HINT_LABELS: Record<(typeof HINT_KEYS)[number], string> = {
   star_clue: 'Star Clue',
 };
 const STAR_FILLS = [theme.colors.yellow, theme.colors.lexiOrange, theme.colors.white];
-
-const STAGE_LABELS: Record<Stage, string> = { Easy: 'Easy', Normal: 'Medium', Hard: 'Hard' };
 
 interface FallingStarProps {
   star: Star;
