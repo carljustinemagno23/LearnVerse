@@ -2,8 +2,10 @@ import initSqlJs from 'sql.js';
 import path from 'node:path';
 import grade2 from '../src/data/generated/grade2.json';
 import grade3 from '../src/data/generated/grade3.json';
+import starCatcher from '../src/data/generated/star_catcher.json';
 import { initSchema } from '../src/db/migrations';
 import { buildQuestionRows } from '../src/data/buildQuestionRows';
+import { buildGameRows } from '../src/data/buildGameRows';
 import type { SqliteBindValue, SqliteDatabase, SqliteRunResult } from '../src/db/databaseTypes';
 
 function createAdapter(database: import('sql.js').Database): SqliteDatabase {
@@ -42,7 +44,7 @@ function assert(condition: boolean, message: string): asserts condition {
 }
 
 async function insertGeneratedRows(db: SqliteDatabase, grade: 2 | 3): Promise<void> {
-  for (const row of buildQuestionRows(grade)) {
+  for (const row of [...buildQuestionRows(grade), ...buildGameRows(grade)]) {
     await db.runAsync(
       `INSERT OR REPLACE INTO questions
        (id, game, grade, tier, level, stage, lesson, payload, competency_id, source, teacher_reviewed)
@@ -54,6 +56,7 @@ async function insertGeneratedRows(db: SqliteDatabase, grade: 2 | 3): Promise<vo
 
 async function main() {
   assert(grade2.length === 540 && grade3.length === 540, 'Generated grade banks must contain 540 items.');
+  assert(starCatcher.length === 360, 'Star Catcher must contain 360 rounds.');
 
   for (const [grade, items] of [[2, grade2], [3, grade3]] as const) {
     const cells = new Map<string, number>();
@@ -70,6 +73,26 @@ async function main() {
     for (const [key, count] of cells) {
       assert(count === 6, `Grade ${grade} cell ${key} has ${count} items.`);
     }
+  }
+
+  // Star Catcher: 3 tiers x 10 levels x 3 stages x 4 rounds, Grade 2 only.
+  const starCells = new Map<string, number>();
+  const starIds = new Set<string>();
+  for (const round of starCatcher) {
+    assert(round.grade === 2, `Star Catcher round ${round.id} must be Grade 2.`);
+    assert(round.gameId === 'star_catcher', `Round ${round.id} has the wrong game id.`);
+    assert(!starIds.has(round.id), `Duplicate Star Catcher id ${round.id}.`);
+    starIds.add(round.id);
+    assert(round.teacherReviewed === false, `Round ${round.id} must need teacher review.`);
+    const { stars, mustCatch } = round.payload as { stars: { word: string; match: boolean }[]; mustCatch: number };
+    assert(stars.filter((star) => star.match).length === mustCatch, `Round ${round.id} has the wrong number of matches.`);
+    assert(new Set(stars.map((star) => star.word)).size === stars.length, `Round ${round.id} repeats a word.`);
+    const key = `${round.tier}/${round.level}/${round.difficulty}`;
+    starCells.set(key, (starCells.get(key) ?? 0) + 1);
+  }
+  assert(starCells.size === 90, 'Star Catcher must cover 90 tier/level/stage cells.');
+  for (const [key, count] of starCells) {
+    assert(count === 4, `Star Catcher cell ${key} has ${count} rounds.`);
   }
 
   const SQL = await initSqlJs({ locateFile: (name) => path.resolve(process.cwd(), 'node_modules/sql.js/dist', name) });
@@ -98,7 +121,7 @@ async function main() {
     `SELECT SUM(amount) AS balance FROM points_ledger WHERE learner_id = 1;`
   );
 
-  assert(questionCount?.count === 540, 'Grade 2 reseeding must remain idempotent at 540 questions.');
+  assert(questionCount?.count === 900, 'Grade 2 reseeding must remain idempotent at 900 questions (540 bank + 360 Star Catcher).');
   assert(progress?.completed === 1, 'Reseeding changed learner progress.');
   assert(points?.balance === 9, 'Reseeding changed learner points.');
   database.close();

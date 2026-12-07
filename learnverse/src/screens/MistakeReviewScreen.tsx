@@ -3,7 +3,7 @@ import { ActivityIndicator, SafeAreaView, ScrollView, StyleSheet, View } from 'r
 import { GameButton } from '../components/GameButton';
 import { CartoonText } from '../components/CartoonText';
 import { getPlayerGrade } from '../db/repositories';
-import { GRADE3_GAME_REGISTRY } from '../games/registry';
+import { MINI_GAME_REGISTRY } from '../games/registry';
 import { getRecentMistakes, MistakeReviewItem } from '../progression/repository';
 import { speakTeacher } from '../services/speech';
 import { theme } from '../theme';
@@ -87,7 +87,7 @@ export const MistakeReviewScreen: React.FC<MistakeReviewScreenProps> = ({ naviga
     };
   }, [navigation]);
 
-  const gameTitle = (gameId: string) => GRADE3_GAME_REGISTRY.find((game) => game.id === gameId)?.title ?? gameId;
+  const gameTitle = (gameId: string) => MINI_GAME_REGISTRY.find((game) => game.id === gameId)?.title ?? gameId;
 
   return (
     <SafeAreaView style={styles.safeArea}>

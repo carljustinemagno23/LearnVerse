@@ -4,7 +4,7 @@ import { GameButton } from '../components/GameButton';
 import { CartoonText } from '../components/CartoonText';
 import { Lexi } from '../components/Lexi';
 import { theme } from '../theme';
-import { GRADE3_GAME_REGISTRY } from '../games/registry';
+import { findGame } from '../games/registry';
 import { speakGameInstruction, stopNarrator } from '../services/speech';
 
 interface InstructionScreenProps {
@@ -14,7 +14,7 @@ interface InstructionScreenProps {
 
 export const InstructionScreen: React.FC<InstructionScreenProps> = ({ navigation, route }) => {
   const gameId = route.params?.gameId;
-  const game = GRADE3_GAME_REGISTRY.find((item) => item.id === gameId) ?? GRADE3_GAME_REGISTRY[0];
+  const game = findGame(gameId);
   const instructions = game.teacherInstructions ?? `${game.title} is ready to play.`;
   const hasSpoken = useRef(false);
 

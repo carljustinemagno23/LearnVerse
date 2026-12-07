@@ -1,0 +1,502 @@
+{
+  "game": "star_catcher",
+  "grade": 2,
+  "tier": "Beginner",
+  "level": 1,
+  "source": "Teacher-supplied Grade 2 Star Catcher dataset (Beginner Level 1, 12 rounds)",
+  "note": "These 12 rounds are the authored sample. The build script uses them verbatim and generates the remaining 348 rounds from the Grade 2 rime families. All stay needs_validation=true.",
+  "rounds": [
+    {
+      "round": 1,
+      "stage": "easy",
+      "rime": "-at",
+      "mustCatch": 3,
+      "showPicture": true,
+      "stars": [
+        {
+          "word": "hat",
+          "match": true,
+          "image": "images/g2/hat.png"
+        },
+        {
+          "word": "bee",
+          "match": false,
+          "image": "images/g2/bee.png"
+        },
+        {
+          "word": "bat",
+          "match": true,
+          "image": "images/g2/bat.png"
+        },
+        {
+          "word": "key",
+          "match": false,
+          "image": "images/g2/key.png"
+        },
+        {
+          "word": "cat",
+          "match": true,
+          "image": "images/g2/cat.png"
+        },
+        {
+          "word": "bell",
+          "match": false,
+          "image": "images/g2/bell.png"
+        }
+      ],
+      "starClueWord": "cat",
+      "needsValidation": true
+    },
+    {
+      "round": 2,
+      "stage": "easy",
+      "rime": "-og",
+      "mustCatch": 3,
+      "showPicture": true,
+      "stars": [
+        {
+          "word": "frog",
+          "match": true,
+          "image": "images/g2/frog.png"
+        },
+        {
+          "word": "cup",
+          "match": false,
+          "image": "images/g2/cup.png"
+        },
+        {
+          "word": "bee",
+          "match": false,
+          "image": "images/g2/bee.png"
+        },
+        {
+          "word": "dog",
+          "match": true,
+          "image": "images/g2/dog.png"
+        },
+        {
+          "word": "log",
+          "match": true,
+          "image": "images/g2/log.png"
+        },
+        {
+          "word": "car",
+          "match": false,
+          "image": "images/g2/car.png"
+        }
+      ],
+      "starClueWord": "dog",
+      "needsValidation": true
+    },
+    {
+      "round": 3,
+      "stage": "easy",
+      "rime": "-ig",
+      "mustCatch": 3,
+      "showPicture": true,
+      "stars": [
+        {
+          "word": "wig",
+          "match": true,
+          "image": "images/g2/wig.png"
+        },
+        {
+          "word": "dig",
+          "match": true,
+          "image": null
+        },
+        {
+          "word": "box",
+          "match": false,
+          "image": "images/g2/box.png"
+        },
+        {
+          "word": "bell",
+          "match": false,
+          "image": "images/g2/bell.png"
+        },
+        {
+          "word": "bus",
+          "match": false,
+          "image": "images/g2/bus.png"
+        },
+        {
+          "word": "pig",
+          "match": true,
+          "image": "images/g2/pig.png"
+        }
+      ],
+      "starClueWord": "pig",
+      "needsValidation": true
+    },
+    {
+      "round": 4,
+      "stage": "easy",
+      "rime": "-en",
+      "mustCatch": 3,
+      "showPicture": true,
+      "stars": [
+        {
+          "word": "pen",
+          "match": true,
+          "image": "images/g2/pen.png"
+        },
+        {
+          "word": "ten",
+          "match": true,
+          "image": null
+        },
+        {
+          "word": "car",
+          "match": false,
+          "image": "images/g2/car.png"
+        },
+        {
+          "word": "box",
+          "match": false,
+          "image": "images/g2/box.png"
+        },
+        {
+          "word": "cow",
+          "match": false,
+          "image": "images/g2/cow.png"
+        },
+        {
+          "word": "hen",
+          "match": true,
+          "image": "images/g2/hen.png"
+        }
+      ],
+      "starClueWord": "hen",
+      "needsValidation": true
+    },
+    {
+      "round": 5,
+      "stage": "medium",
+      "rime": "-un",
+      "mustCatch": 3,
+      "showPicture": false,
+      "stars": [
+        {
+          "word": "key",
+          "match": false,
+          "image": "images/g2/key.png"
+        },
+        {
+          "word": "sun",
+          "match": true,
+          "image": "images/g2/sun.png"
+        },
+        {
+          "word": "cat",
+          "match": false,
+          "image": "images/g2/cat.png"
+        },
+        {
+          "word": "bun",
+          "match": true,
+          "image": "images/g2/bun.png"
+        },
+        {
+          "word": "fish",
+          "match": false,
+          "image": "images/g2/fish.png"
+        },
+        {
+          "word": "run",
+          "match": true,
+          "image": null
+        }
+      ],
+      "starClueWord": "sun",
+      "needsValidation": true
+    },
+    {
+      "round": 6,
+      "stage": "medium",
+      "rime": "-ug",
+      "mustCatch": 3,
+      "showPicture": false,
+      "stars": [
+        {
+          "word": "fish",
+          "match": false,
+          "image": "images/g2/fish.png"
+        },
+        {
+          "word": "egg",
+          "match": false,
+          "image": "images/g2/egg.png"
+        },
+        {
+          "word": "rug",
+          "match": true,
+          "image": "images/g2/rug.png"
+        },
+        {
+          "word": "bug",
+          "match": true,
+          "image": "images/g2/bug.png"
+        },
+        {
+          "word": "mug",
+          "match": true,
+          "image": "images/g2/mug.png"
+        },
+        {
+          "word": "sun",
+          "match": false,
+          "image": "images/g2/sun.png"
+        }
+      ],
+      "starClueWord": "bug",
+      "needsValidation": true
+    },
+    {
+      "round": 7,
+      "stage": "medium",
+      "rime": "-an",
+      "mustCatch": 3,
+      "showPicture": false,
+      "stars": [
+        {
+          "word": "pan",
+          "match": true,
+          "image": "images/g2/pan.png"
+        },
+        {
+          "word": "bus",
+          "match": false,
+          "image": "images/g2/bus.png"
+        },
+        {
+          "word": "can",
+          "match": true,
+          "image": "images/g2/can.png"
+        },
+        {
+          "word": "fish",
+          "match": false,
+          "image": "images/g2/fish.png"
+        },
+        {
+          "word": "fan",
+          "match": true,
+          "image": "images/g2/fan.png"
+        },
+        {
+          "word": "pig",
+          "match": false,
+          "image": "images/g2/pig.png"
+        }
+      ],
+      "starClueWord": "fan",
+      "needsValidation": true
+    },
+    {
+      "round": 8,
+      "stage": "medium",
+      "rime": "-ed",
+      "mustCatch": 3,
+      "showPicture": false,
+      "stars": [
+        {
+          "word": "bed",
+          "match": true,
+          "image": "images/g2/bed.png"
+        },
+        {
+          "word": "red",
+          "match": true,
+          "image": null
+        },
+        {
+          "word": "fish",
+          "match": false,
+          "image": "images/g2/fish.png"
+        },
+        {
+          "word": "hen",
+          "match": false,
+          "image": "images/g2/hen.png"
+        },
+        {
+          "word": "sled",
+          "match": true,
+          "image": "images/g2/sled.png"
+        },
+        {
+          "word": "cow",
+          "match": false,
+          "image": "images/g2/cow.png"
+        }
+      ],
+      "starClueWord": "bed",
+      "needsValidation": true
+    },
+    {
+      "round": 9,
+      "stage": "hard",
+      "rime": "-it",
+      "mustCatch": 3,
+      "showPicture": false,
+      "stars": [
+        {
+          "word": "sat",
+          "match": false,
+          "image": null
+        },
+        {
+          "word": "hut",
+          "match": false,
+          "image": null
+        },
+        {
+          "word": "kit",
+          "match": true,
+          "image": "images/g2/kit.png"
+        },
+        {
+          "word": "sit",
+          "match": true,
+          "image": null
+        },
+        {
+          "word": "hot",
+          "match": false,
+          "image": null
+        },
+        {
+          "word": "hit",
+          "match": true,
+          "image": null
+        }
+      ],
+      "starClueWord": "kit",
+      "needsValidation": true
+    },
+    {
+      "round": 10,
+      "stage": "hard",
+      "rime": "-ot",
+      "mustCatch": 3,
+      "showPicture": false,
+      "stars": [
+        {
+          "word": "cut",
+          "match": false,
+          "image": null
+        },
+        {
+          "word": "dot",
+          "match": true,
+          "image": "images/g2/dot.png"
+        },
+        {
+          "word": "pit",
+          "match": false,
+          "image": null
+        },
+        {
+          "word": "cot",
+          "match": true,
+          "image": "images/g2/cot.png"
+        },
+        {
+          "word": "pat",
+          "match": false,
+          "image": null
+        },
+        {
+          "word": "pot",
+          "match": true,
+          "image": "images/g2/pot.png"
+        }
+      ],
+      "starClueWord": "pot",
+      "needsValidation": true
+    },
+    {
+      "round": 11,
+      "stage": "hard",
+      "rime": "-op",
+      "mustCatch": 3,
+      "showPicture": false,
+      "stars": [
+        {
+          "word": "top",
+          "match": true,
+          "image": "images/g2/top.png"
+        },
+        {
+          "word": "mop",
+          "match": true,
+          "image": "images/g2/mop.png"
+        },
+        {
+          "word": "tip",
+          "match": false,
+          "image": null
+        },
+        {
+          "word": "cup",
+          "match": false,
+          "image": "images/g2/cup.png"
+        },
+        {
+          "word": "map",
+          "match": false,
+          "image": null
+        },
+        {
+          "word": "hop",
+          "match": true,
+          "image": null
+        }
+      ],
+      "starClueWord": "mop",
+      "needsValidation": true
+    },
+    {
+      "round": 12,
+      "stage": "hard",
+      "rime": "-ip",
+      "mustCatch": 3,
+      "showPicture": false,
+      "stars": [
+        {
+          "word": "ship",
+          "match": true,
+          "image": "images/g2/ship.png"
+        },
+        {
+          "word": "lip",
+          "match": true,
+          "image": "images/g2/lip.png"
+        },
+        {
+          "word": "tap",
+          "match": false,
+          "image": null
+        },
+        {
+          "word": "lap",
+          "match": false,
+          "image": null
+        },
+        {
+          "word": "top",
+          "match": false,
+          "image": "images/g2/top.png"
+        },
+        {
+          "word": "zip",
+          "match": true,
+          "image": "images/g2/zip.png"
+        }
+      ],
+      "starClueWord": "zip",
+      "needsValidation": true
+    }
+  ]
+}

@@ -6,7 +6,7 @@ import { IconTile } from '../components/IconTile';
 import { CurrencyPill } from '../components/CurrencyPill';
 import { CartoonText } from '../components/CartoonText';
 import { LexiBubble } from '../components/Lexi';
-import { GRADE3_GAME_REGISTRY } from '../games/registry';
+import { getGameRegistry } from '../games/registry';
 import { getPlayer, getWalletPoints } from '../db/repositories';
 import { theme } from '../theme';
 
@@ -66,7 +66,7 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({ navigation }
           <LexiBubble pose="thinking" size={64} message="Choose a learning adventure!" textSize={12} />
         </View>
         <View style={styles.gameGrid}>
-          {GRADE3_GAME_REGISTRY.map((game, index) => (
+          {getGameRegistry(grade === 2 ? 2 : 3).map((game, index) => (
             <Pressable
               key={game.id}
               onPress={() => navigation.navigate('LearningPath', { gameId: game.id })}

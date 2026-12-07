@@ -31,10 +31,10 @@ import { MistakeReviewScreen } from './src/screens/MistakeReviewScreen';
 import { ProgressScreen } from './src/screens/ProgressScreen';
 import { LearningPathScreen } from './src/screens/LearningPathScreen';
 import { CelebrationScreen } from './src/screens/CelebrationScreen';
-import { GameScreen } from './src/screens/GameScreen';
+import { GameRouteScreen } from './src/screens/GameRouteScreen';
 import { DailyChestScreen } from './src/screens/DailyChestScreen';
 import { TrophyRoomScreen } from './src/screens/TrophyRoomScreen';
-import { GRADE3_GAME_REGISTRY } from './src/games/registry';
+import { GAME_IDS } from './src/games/registry';
 import { seedGradeContent } from './src/data/seed';
 import type { Tier } from './src/progression/types';
 
@@ -73,7 +73,7 @@ export default function App() {
     Fredoka_500Medium,
     Fredoka_700Bold,
   });
-  const gameIds: string[] = GRADE3_GAME_REGISTRY.map((game) => game.id);
+  const gameIds: string[] = [...GAME_IDS];
   const intensity: SpaceIntensity = activeRoute === 'Home'
     ? 'full'
     : gameIds.includes(activeRoute)
@@ -165,7 +165,7 @@ export default function App() {
                   <Stack.Screen name="DailyChest" component={DailyChestScreen} />
                   <Stack.Screen name="TrophyRoom" component={TrophyRoomScreen} />
                   <Stack.Screen name="Instruction" component={InstructionScreen} />
-                  <Stack.Screen name="Game" component={GameScreen} />
+                  <Stack.Screen name="Game" component={GameRouteScreen} />
                   <Stack.Screen name="LearningPath" component={LearningPathScreen} />
                   <Stack.Screen name="HintShop" component={HintShopScreen} />
                   <Stack.Screen name="Settings" component={SettingsScreen} />

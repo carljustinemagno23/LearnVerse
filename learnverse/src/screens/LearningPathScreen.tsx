@@ -5,7 +5,7 @@ import { GameButton } from '../components/GameButton';
 import { CartoonText } from '../components/CartoonText';
 import { IconTile } from '../components/IconTile';
 import { MapNode, PathMap } from '../components/PathMap';
-import { GRADE3_GAME_REGISTRY } from '../games/registry';
+import { findGame } from '../games/registry';
 import { getPlayer } from '../db/repositories';
 import {
   getLevelProgressMap,
@@ -39,7 +39,7 @@ const GALAXIES: readonly { tier: Tier; name: string; color: string }[] = [
 ];
 
 export const LearningPathScreen: React.FC<LearningPathScreenProps> = ({ navigation, route }) => {
-  const game = GRADE3_GAME_REGISTRY.find((item) => item.id === route.params?.gameId) ?? GRADE3_GAME_REGISTRY[0];
+  const game = findGame(route.params?.gameId);
   const [data, setData] = useState<PathData | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -85,7 +85,7 @@ export const LearningPathScreen: React.FC<LearningPathScreenProps> = ({ navigati
   // Beginner level 1 is at the bottom of the map and Advanced level 10 at the top.
   const tierUnlocked = Boolean(data?.tiers.find((item) => item.tier === selectedTier)?.unlocked);
   const planetNames = data
-    ? WORLDS.planets[String(data.grade) as '2' | '3'][game.id]
+    ? (WORLDS.planets[String(data.grade) as '2' | '3'] as Record<string, string[] | undefined>)[game.id] ?? []
     : [];
   const nodes: MapNode[] = data
     ? Array.from({ length: LEVELS_PER_TIER }, (_, index) => {

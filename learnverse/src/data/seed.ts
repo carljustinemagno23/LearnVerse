@@ -3,6 +3,7 @@ import type { SqliteDatabase } from '../db/databaseTypes';
 import { backfillContentSources } from '../db/migrations';
 import { DATASET_VERSION } from './version';
 import { buildQuestionRows } from './buildQuestionRows';
+import { buildGameRows } from './buildGameRows';
 
 export interface SeedResult {
   seeded: boolean;
@@ -55,7 +56,10 @@ export async function seedQuestionRows(
     throw new Error(`LearnVerse supports Grade 2 and Grade 3 only; received Grade ${grade}`);
   }
 
-  const questionRows: Cell[][] = buildQuestionRows(grade as 2 | 3).map((row) => [...row]);
+  const questionRows: Cell[][] = [
+    ...buildQuestionRows(grade as 2 | 3),
+    ...buildGameRows(grade as 2 | 3),
+  ].map((row) => [...row]);
 
   await insertRows(
     db,

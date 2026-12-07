@@ -10,7 +10,7 @@ import { theme } from '../theme';
 import { getLongestCorrectStreak, getPerGameAccuracy } from '../db/repositories/scoreboardRepository';
 import { getWalletSummary } from '../db/repositories/walletRepository';
 import { getPlayer, listTrophies, Trophy } from '../db/repositories';
-import { GRADE3_GAME_REGISTRY } from '../games/registry';
+import { getGameRegistry } from '../games/registry';
 
 interface ScoreboardScreenProps {
   navigation: { goBack: () => void; navigate: (screen: 'TrophyRoom') => void; addListener: (event: 'focus', callback: () => void) => () => void };
@@ -94,7 +94,7 @@ export const ScoreboardScreen: React.FC<ScoreboardScreenProps> = ({ navigation }
           </Panel>
 
           <Panel title="Accuracy by Game" style={styles.panel}>
-            {GRADE3_GAME_REGISTRY.map((game) => {
+            {getGameRegistry(grade === 2 ? 2 : 3).map((game) => {
               const score = accuracy[game.id];
               const percent = score?.attempts ? Math.round(score.accuracy * 100) : 0;
               return (

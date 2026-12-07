@@ -1,0 +1,66 @@
+{
+  "game": "star_catcher",
+  "grade": 2,
+  "title": "Star Catcher",
+  "skill": "Phonics: onset, rime and rhyming words",
+  "source": "Grade 2 item bank (data/source/grade2_item_bank.jsonl)",
+  "note": "Every word below appears in the Grade 2 item bank. Rounds are composed from these families by scripts/build-seed.mjs. All generated rounds stay needs_validation=true until a teacher signs off.",
+  "families": [
+    { "rime": "-at", "words": ["bat", "cat", "hat", "mat", "rat", "sat"] },
+    { "rime": "-an", "words": ["can", "fan", "man", "ran"] },
+    { "rime": "-ap", "words": ["cap", "map", "tap"] },
+    { "rime": "-ad", "words": ["dad", "glad", "mad", "sad"] },
+    { "rime": "-en", "words": ["den", "hen", "men", "pen", "ten"] },
+    { "rime": "-un", "words": ["bun", "fun", "run", "sun"] },
+    { "rime": "-og", "words": ["dog", "fog", "frog", "log"] },
+    { "rime": "-op", "words": ["hop", "mop", "shop", "top"] },
+    { "rime": "-ig", "words": ["big", "dig", "pig"] },
+    { "rime": "-ee", "words": ["free", "see", "tree", "three"] },
+    { "rime": "-ate", "words": ["ate", "gate", "late", "plate"] },
+    { "rime": "-ake", "words": ["cake", "lake", "take"] },
+    { "rime": "-own", "words": ["brown", "clown", "down", "town"] },
+    { "rime": "-all", "words": ["ball", "small", "tall"] },
+    { "rime": "-ow", "words": ["cow", "how", "slow", "snow"] }
+  ],
+  "pictures": {
+    "bat": "🦇", "cat": "🐱", "hat": "🎩", "mat": "🧶", "rat": "🐀",
+    "can": "🥫", "fan": "🪭", "man": "👨", "cap": "🧢", "map": "🗺️",
+    "dad": "👨", "mad": "😠", "sad": "😢", "hen": "🐔", "pen": "🖊️",
+    "ten": "🔟", "bun": "🥯", "sun": "☀️", "dog": "🐶", "fog": "🌫️",
+    "frog": "🐸", "log": "🪵", "mop": "🧹", "shop": "🏪", "top": "🔝",
+    "pig": "🐷", "bed": "🛏️", "tree": "🌳", "gate": "🚪", "plate": "🍽️",
+    "cake": "🎂", "lake": "🏞️", "clown": "🤡", "town": "🏘️", "ball": "⚽",
+    "rain": "🌧️", "train": "🚂", "cow": "🐄", "snow": "❄️", "window": "🪟",
+    "star": "⭐", "nine": "9️⃣", "night": "🌙", "light": "💡",
+    "dig": "⛏️", "bus": "🚌", "bee": "🐝", "key": "🔑", "bell": "🔔", "box": "📦",
+    "cup": "🥤", "car": "🚗", "fish": "🐟", "rug": "🧶", "bug": "🐛", "mug": "☕",
+    "egg": "🥚", "pan": "🍳", "sled": "🛷", "red": "🔴", "kit": "🧰", "cot": "🛏️",
+    "pot": "🍲", "ship": "🚢", "lip": "👄", "hut": "🛖", "dot": "⚪", "tap": "🚰"
+  },
+  "stage_rules": {
+    "easy": "picture + word on each star, distractors from an unrelated rime",
+    "medium": "word only, mixed distractors, picture shows with Star Clue",
+    "hard": "word only, near-miss distractors (same vowel or first letter), fall speed x1.25"
+  },
+  "hints": [
+    { "id": "hear_it", "cost": 3, "effect": "speaks the target rime" },
+    { "id": "freeze", "cost": 5, "effect": "stars stop falling for 3 s" },
+    { "id": "star_clue", "cost": 7, "effect": "glows one matching star" }
+  ],
+  "level_scaling_beginner": [
+    { "level": 1, "fall_seconds": 9.0, "stars_on_screen": 4 },
+    { "level": 2, "fall_seconds": 8.6, "stars_on_screen": 4 },
+    { "level": 3, "fall_seconds": 8.2, "stars_on_screen": 4 },
+    { "level": 4, "fall_seconds": 7.8, "stars_on_screen": 5 },
+    { "level": 5, "fall_seconds": 7.4, "stars_on_screen": 5 },
+    { "level": 6, "fall_seconds": 7.0, "stars_on_screen": 5 },
+    { "level": 7, "fall_seconds": 6.6, "stars_on_screen": 6 },
+    { "level": 8, "fall_seconds": 6.2, "stars_on_screen": 6 },
+    { "level": 9, "fall_seconds": 5.8, "stars_on_screen": 6 },
+    { "level": 10, "fall_seconds": 5.4, "stars_on_screen": 7 }
+  ],
+  "tier_scaling": {
+    "Intermediate": { "fall_multiplier": 0.9, "star_bonus": 1, "max_word_length": 4 },
+    "Advanced": { "fall_multiplier": 0.8, "star_bonus": 1, "max_word_length": 6 }
+  }
+}

@@ -9,13 +9,15 @@
       "pick_it": ["G2 Rhyme Reef", "G2 Capital City", "G2 Punctuation Port", "G2 Noun Nest", "G2 Describe Dunes", "G2 Order Orbit", "G2 Cluster Cove", "G2 Story Station", "G2 Hero Harbor", "G2 Predict Peak"],
       "sentence_builder": ["G2 Word Dock", "G2 Phrase Foundry", "G2 Verb Bay", "G2 Clause Crater", "G2 Grammar Grove", "G2 Sentence Forge", "G2 Punctuation Pier", "G2 Story Launchpad", "G2 Paragraph Port", "G2 Rocket Ridge"],
       "spell_it": ["G2 Alien Alphabet", "G2 Vowel Nebula", "G2 Consonant Comet", "G2 Syllable Saucer", "G2 Sound Sector", "G2 Letter Lagoon", "G2 Rhyme Rover", "G2 Word Wormhole", "G2 Spelling Station", "G2 Galaxy Glyph"],
-      "boss_battle": ["G2 Typo Nebula", "G2 Grammar Gravity", "G2 Silent-E Singularity", "G2 Punctuation Pit", "G2 Verb Vortex", "G2 Spelling Sinkhole", "G2 Sentence Shadow", "G2 Word Whirlpool", "G2 Reading Rift", "G2 Final Black Hole"]
+      "boss_battle": ["G2 Typo Nebula", "G2 Grammar Gravity", "G2 Silent-E Singularity", "G2 Punctuation Pit", "G2 Verb Vortex", "G2 Spelling Sinkhole", "G2 Sentence Shadow", "G2 Word Whirlpool", "G2 Reading Rift", "G2 Final Black Hole"],
+      "star_catcher": ["G2 Comet Catch", "G2 Twinkle Trail", "G2 Rime Rocket", "G2 Meteor Mat", "G2 Star Swarm", "G2 Orbit Orchard", "G2 Nebula Nest", "G2 Glow Gate", "G2 Star Storm", "G2 Supernova Summit"]
     },
     "3": {
       "pick_it": ["G3 Sight Star", "G3 Pattern Planet", "G3 Fiesta Fields", "G3 Verb Volcano", "G3 Adjective Alley", "G3 Twin Tower", "G3 Root Ridge", "G3 Sentence Station", "G3 Compound Cove", "G3 Story Moon"],
       "sentence_builder": ["G3 Rocket Rivet", "G3 Clause Cockpit", "G3 Verb Thruster", "G3 Sentence Engine", "G3 Punctuation Wing", "G3 Story Booster", "G3 Grammar Gear", "G3 Paragraph Cabin", "G3 Launch Sequence", "G3 Rocket Summit"],
       "spell_it": ["G3 Alien Alphabet", "G3 Morpheme Moon", "G3 Prefix Planet", "G3 Suffix Saucer", "G3 Vowel Beacon", "G3 Consonant Cloud", "G3 Syllable Satellite", "G3 Word Comet", "G3 Spelling Nebula", "G3 Glyph Galaxy"],
-      "boss_battle": ["G3 Typo Eclipse", "G3 Grammar Gravity", "G3 Silent-E Singularity", "G3 Punctuation Pit", "G3 Verb Vortex", "G3 Spelling Sinkhole", "G3 Sentence Shadow", "G3 Word Whirlpool", "G3 Reading Rift", "G3 Final Black Hole"]
+      "boss_battle": ["G3 Typo Eclipse", "G3 Grammar Gravity", "G3 Silent-E Singularity", "G3 Punctuation Pit", "G3 Verb Vortex", "G3 Spelling Sinkhole", "G3 Sentence Shadow", "G3 Word Whirlpool", "G3 Reading Rift", "G3 Final Black Hole"],
+      "fix_the_robot": ["G3 Bolt Base", "G3 Gear Grove", "G3 Circuit Cove", "G3 Wrench World", "G3 Spark Station", "G3 Chip Canyon", "G3 Repair Ridge", "G3 Signal Spire", "G3 Logic Lab", "G3 Mega Machine"]
     }
   },
   "note": "Level 1-10 planet paths are unique by grade and game mode. Skills and textbook references live in the per-grade item banks."
