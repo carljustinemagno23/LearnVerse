@@ -410,7 +410,351 @@ function buildStarCatcher() {
 }
 
 
+/* ------------------------------------------------------------------ *
+ * Fix the Robot (Grade 3 proofreading).
+ *
+ * 360 rounds = 3 tiers x 10 levels x 12 rounds. The teacher-supplied
+ * Beginner Level 1 rounds are used verbatim. The remaining 348 rounds are
+ * built only from sentences that already exist in the Grade 3 item bank
+ * (textbook-derived), by injecting capital, end-punctuation, proper-noun or
+ * spelling mistakes. No new curriculum sentences are written here.
+ * ------------------------------------------------------------------ */
+
+const FIX_STAGES = [
+  { key: 'easy', db: 'Easy' },
+  { key: 'medium', db: 'Normal' },
+  { key: 'hard', db: 'Hard' },
+];
+const FIX_TIERS = ['Beginner', 'Intermediate', 'Advanced'];
+const FIX_ROUNDS_PER_STAGE = 4;
+const FIX_SCENE_EMOJI = {
+  cat_on_mat: '🐱🧶',
+  kids_park: '🧒🌳',
+  lost_bag: '🎒',
+  boy_school: '🏫',
+  friend_cebu: '👧🏝️',
+  new_friend: '👭',
+  market_stall: '🧺',
+  teacher_cruz: '👩‍🏫',
+  dogs_park: '🐕🌳',
+  apple_basket: '🍎',
+  grocery_bag: '🛒',
+  rainy_window: '🌧️',
+};
+const CAPITAL_STOPWORDS = new Set([
+  'I', 'The', 'A', 'An', 'My', 'We', 'She', 'He', 'They', 'It', 'You', 'This',
+  'That', 'These', 'Those', 'First', 'Then', 'Next', 'Finally', 'After',
+  'Before', 'When', 'If', 'There', 'Our', 'His', 'Her', 'Their', 'Its', 'Some',
+  'Many', 'Every', 'At', 'In', 'On', 'And', 'But', 'So', 'Because', 'Mother',
+  'Father', 'Teacher', 'Please', 'Let',
+]);
+
+function splitToken(token) {
+  const match = String(token).match(/^(.*?)([.,!?;:]*)$/);
+  return { word: match ? match[1] : String(token), punct: match ? match[2] : '' };
+}
+
+function sceneEmoji(imagePath) {
+  const base = String(imagePath).split('/').pop()?.replace(/^scene_/, '').replace(/\.png$/, '') ?? '';
+  return FIX_SCENE_EMOJI[base] ?? '📘';
+}
+
+function threeChoices(correct, alternatives) {
+  const list = [correct];
+  for (const alt of alternatives) {
+    if (alt !== correct && !list.includes(alt)) list.push(alt);
+  }
+  return list.length === 3 ? list : null;
+}
+
+function buildCapitalError(words) {
+  const first = words[0];
+  const { word, punct } = splitToken(first);
+  if (!/^[A-Z][a-z]*$/.test(word)) return null;
+  const lower = word[0].toLowerCase() + word.slice(1);
+  const mixed = word[0].toLowerCase() + (word[1] ?? '').toUpperCase() + word.slice(2);
+  const choices = threeChoices(word + punct, [word.toUpperCase() + punct, mixed + punct]);
+  if (!choices) return null;
+  return { type: 'capital', tokenIndex: 0, wrong: lower + punct, correct: word + punct, choices };
+}
+
+function buildEndPunctError(words) {
+  const index = words.length - 1;
+  const { word, punct } = splitToken(words[index]);
+  if (!word || !'.?!'.includes(punct)) return null;
+  const alternatives = ['.', '?', '!'].filter((mark) => mark !== punct).map((mark) => word + mark);
+  const choices = threeChoices(word + punct, alternatives);
+  if (!choices) return null;
+  return { type: 'end_punct', tokenIndex: index, wrong: word, correct: word + punct, choices };
+}
+
+function buildProperNounError(words) {
+  for (let index = 1; index < words.length; index += 1) {
+    const { word, punct } = splitToken(words[index]);
+    if (!/^[A-Z][a-z]+$/.test(word)) continue;
+    if (CAPITAL_STOPWORDS.has(word)) continue;
+    const lower = word.toLowerCase();
+    const choices = threeChoices(word + punct, [word.toUpperCase() + punct, lower + punct]);
+    if (!choices) continue;
+    return { type: 'proper_noun', tokenIndex: index, wrong: lower + punct, correct: word + punct, choices };
+  }
+  return null;
+}
+
+function buildSpellingError(words, random) {
+  for (let index = 1; index < words.length; index += 1) {
+    const { word, punct } = splitToken(words[index]);
+    if (!/^[a-z]{5,9}$/.test(word)) continue;
+    const middle = Math.floor(word.length / 2);
+    const swapped = word.slice(0, middle - 1) + word[middle] + word[middle - 1] + word.slice(middle + 1);
+    const dropped = word.slice(0, 1) + word.slice(2);
+    if (swapped === word || dropped === word || swapped === dropped) continue;
+    const wrong = random() < 0.5 ? swapped : dropped;
+    const choices = threeChoices(word + punct, [swapped + punct, dropped + punct]);
+    if (!choices) continue;
+    return { type: 'spelling', tokenIndex: index, wrong: wrong + punct, correct: word + punct, choices };
+  }
+  return null;
+}
+
+function buildAAnError(words) {
+  for (let index = 0; index < words.length - 1; index += 1) {
+    const { word, punct } = splitToken(words[index]);
+    const next = splitToken(words[index + 1]).word.toLowerCase();
+    if (word !== 'a' && word !== 'an') continue;
+    const needsAn = /^[aeiou]/.test(next);
+    const correct = needsAn ? 'an' : 'a';
+    if (word === correct) continue;
+    const wrong = word;
+    const choices = threeChoices(correct + punct, ['the' + punct, 'and' + punct]);
+    if (!choices) continue;
+    return { type: 'a_an', tokenIndex: index, wrong: wrong + punct, correct: correct + punct, choices };
+  }
+  return null;
+}
+
+const FIX_ERROR_BUILDERS = {
+  capital: buildCapitalError,
+  end_punct: buildEndPunctError,
+  proper_noun: buildProperNounError,
+  spelling: buildSpellingError,
+  a_an: buildAAnError,
+};
+
+function buildFixTheRobot() {
+  const suppliedPath = path.join(sourceDir, 'fix_the_robot_beginner_l1.json');
+  const rulesPath = path.join(sourceDir, 'fix_the_robot_rules.json');
+  const bankPath = path.join(sourceDir, 'grade3_item_bank.jsonl');
+  if (!fs.existsSync(suppliedPath)) fail('missing fix the robot supplied rounds');
+  if (!fs.existsSync(rulesPath)) fail('missing fix the robot rules');
+  if (!fs.existsSync(bankPath)) fail('missing grade3 item bank');
+
+  const supplied = JSON.parse(fs.readFileSync(suppliedPath, 'utf8'));
+  const rules = JSON.parse(fs.readFileSync(rulesPath, 'utf8'));
+  const scaling = rules.level_scaling_beginner;
+
+  if (supplied.grade !== 3 || supplied.tier !== 'Beginner' || supplied.level !== 1) {
+    fail('supplied Fix the Robot rounds must be Grade 3 Beginner level 1');
+  }
+
+  const suppliedCells = new Map();
+  const stageFromSource = { easy: 'Easy', medium: 'Normal', hard: 'Hard' };
+  for (const round of supplied.rounds) {
+    const dbStage = stageFromSource[round.stage];
+    if (!dbStage) fail(`supplied robot round ${round.round} has an unknown stage`);
+    if (round.needsValidation !== true) fail(`supplied robot round ${round.round} must need validation`);
+    const key = `Beginner/1/${dbStage}`;
+    const list = suppliedCells.get(key) ?? [];
+    list.push(round);
+    suppliedCells.set(key, list);
+  }
+  for (const [key, list] of suppliedCells) {
+    if (list.length !== FIX_ROUNDS_PER_STAGE) fail(`supplied robot ${key} has ${list.length} rounds`);
+  }
+
+  const bank = fs.readFileSync(bankPath, 'utf8')
+    .split(/\r?\n/)
+    .filter((line) => line.trim().length > 0)
+    .map((line) => JSON.parse(line));
+
+  const seen = new Set();
+  const sentences = [];
+  for (const item of bank) {
+    if (item.type !== 'order' || typeof item.answer !== 'string') continue;
+    const words = item.answer.trim().split(/\s+/);
+    const text = words.join(' ');
+    if (seen.has(text)) continue;
+    seen.add(text);
+    sentences.push({ text, words, ref: item.textbook_ref ?? 'Grade 3 item bank' });
+  }
+  if (sentences.length < 20) fail(`fix the robot needs textbook sentences; found ${sentences.length}`);
+
+  // Every correct sentence a generated round may use must already exist.
+  const allowedSentences = new Set(sentences.map((sentence) => sentence.text));
+  for (const round of supplied.rounds) allowedSentences.add(round.sentenceCorrect);
+
+  const scenes = rules.scene_images ?? [];
+  const rounds = [];
+  const seenIds = new Set();
+
+  for (const [tierIndex, tier] of FIX_TIERS.entries()) {
+    for (let level = 1; level <= 10; level += 1) {
+      const levelRule = scaling[level - 1];
+      if (!levelRule) fail(`missing robot level scaling for level ${level}`);
+      const targetLength = levelRule.sentence_words;
+      const targetTypes = levelRule.error_types;
+
+      for (const [stageIndex, stage] of FIX_STAGES.entries()) {
+        for (let roundNo = 1; roundNo <= FIX_ROUNDS_PER_STAGE; roundNo += 1) {
+          const id = `G3-FR-${tier}-L${String(level).padStart(2, '0')}-${stage.db}-${roundNo}`;
+          if (seenIds.has(id)) fail(`duplicate fix the robot id ${id}`);
+          seenIds.add(id);
+
+          const seed = (tierIndex * 1000 + level * 100 + stageIndex * 10 + roundNo) * 7919 + 23;
+          const random = mulberry32(seed);
+          const suppliedRound = tier === 'Beginner' && level === 1
+            ? suppliedCells.get(`${tier}/${level}/${stage.db}`)?.[roundNo - 1] ?? null
+            : null;
+          const sceneImage = scenes.length > 0
+            ? scenes[(tierIndex * 120 + (level - 1) * 12 + stageIndex * 4 + roundNo) % scenes.length]
+            : null;
+
+          let payload;
+          let source;
+          let competencyId;
+
+          if (suppliedRound) {
+            payload = {
+              type: 'fix_sentence',
+              robotLine: suppliedRound.robotLine,
+              tokens: suppliedRound.tokens,
+              sentenceCorrect: suppliedRound.sentenceCorrect,
+              errors: suppliedRound.errors,
+              mustFix: suppliedRound.errors.length,
+              glow: stage.key === 'easy',
+              sceneImage: suppliedRound.sceneImage,
+              sceneEmoji: sceneEmoji(suppliedRound.sceneImage),
+              tts_sentence: suppliedRound.sentenceCorrect,
+              textbook_ref: supplied.source,
+            };
+            source = supplied.source;
+            competencyId = 'Proofreading: capitals, punctuation, proper nouns, spelling';
+          } else {
+            const ranked = [...sentences].sort((a, b) => {
+              const distance = Math.abs(a.words.length - targetLength) - Math.abs(b.words.length - targetLength);
+              return distance !== 0 ? distance : a.text.localeCompare(b.text);
+            });
+            const window = ranked.slice(0, Math.min(12, ranked.length));
+            const sentence = window[Math.floor(random() * window.length)];
+
+            const rotation = (level + stageIndex + roundNo) % targetTypes.length;
+            const orderedTypes = targetTypes.slice(rotation).concat(targetTypes.slice(0, rotation));
+            const limit = stage.key === 'hard' ? 2 : 1;
+            const usedTokens = new Set();
+            const built = [];
+            for (const type of orderedTypes) {
+              if (built.length >= limit) break;
+              const builder = FIX_ERROR_BUILDERS[type];
+              if (!builder) continue;
+              const error = builder(sentence.words, random);
+              if (!error) continue;
+              if (usedTokens.has(error.tokenIndex)) continue;
+              usedTokens.add(error.tokenIndex);
+              const correct = error.choices[0];
+              const choices = shuffle(error.choices, random);
+              built.push({
+                type: error.type,
+                tokenIndex: error.tokenIndex,
+                wrong: error.wrong,
+                choices,
+                correctChoice: choices.indexOf(correct),
+                correct: error.correct,
+              });
+            }
+            if (built.length === 0) fail(`${id}: no constructible mistake for "${sentence.text}"`);
+
+            const tokens = [...sentence.words];
+            for (const error of built) tokens[error.tokenIndex] = error.wrong;
+
+            payload = {
+              type: 'fix_sentence',
+              robotLine: 'Beep! Something is wrong with my sentence.',
+              tokens,
+              sentenceCorrect: sentence.text,
+              errors: built.map(({ type, tokenIndex, choices, correctChoice }) => ({ type, tokenIndex, choices, correctChoice })),
+              mustFix: built.length,
+              glow: stage.key === 'easy',
+              sceneImage,
+              sceneEmoji: sceneEmoji(sceneImage ?? ''),
+              tts_sentence: sentence.text,
+              textbook_ref: sentence.ref,
+            };
+            source = sentence.ref;
+            competencyId = 'Proofreading: capitals, punctuation, proper nouns, spelling';
+          }
+
+          rounds.push({
+            id,
+            grade: 3,
+            gameId: 'fix_the_robot',
+            competencyId,
+            tier,
+            level,
+            difficulty: stage.db,
+            lesson: competencyId,
+            payload,
+            source,
+            teacherReviewed: false,
+          });
+        }
+      }
+    }
+  }
+
+  if (rounds.length !== 360) fail(`fix the robot produced ${rounds.length} rounds; expected 360`);
+
+  for (const round of rounds) {
+    const { tokens, sentenceCorrect, errors, mustFix } = round.payload;
+    if (round.grade !== 3) fail(`${round.id}: wrong grade`);
+    if (round.teacherReviewed !== false) fail(`${round.id}: must need teacher review`);
+    if (!allowedSentences.has(sentenceCorrect)) {
+      fail(`${round.id}: sentence is not from the textbook bank`);
+    }
+    if (!Array.isArray(errors) || errors.length < 1 || errors.length > 2) {
+      fail(`${round.id}: needs one or two mistakes`);
+    }
+    if (mustFix !== errors.length) fail(`${round.id}: mustFix does not match the mistakes`);
+    const repaired = [...tokens];
+    const seenTokens = new Set();
+    for (const error of errors) {
+      if (!Number.isInteger(error.tokenIndex) || error.tokenIndex < 0 || error.tokenIndex >= tokens.length) {
+        fail(`${round.id}: bad token index`);
+      }
+      if (seenTokens.has(error.tokenIndex)) fail(`${round.id}: two mistakes on one token`);
+      seenTokens.add(error.tokenIndex);
+      if (!Array.isArray(error.choices) || error.choices.length !== 3) {
+        fail(`${round.id}: every mistake needs three fix choices`);
+      }
+      if (new Set(error.choices).size !== 3) fail(`${round.id}: fix choices repeat`);
+      if (!Number.isInteger(error.correctChoice) || !error.choices[error.correctChoice]) {
+        fail(`${round.id}: missing correct fix choice`);
+      }
+      repaired[error.tokenIndex] = error.choices[error.correctChoice];
+    }
+    if (repaired.join(' ') !== sentenceCorrect) {
+      fail(`${round.id}: the correct fixes do not rebuild the sentence`);
+    }
+  }
+
+  const outputPath = path.join(outputDir, 'fix_the_robot.json');
+  fs.mkdirSync(outputDir, { recursive: true });
+  fs.writeFileSync(outputPath, `${JSON.stringify(rounds, null, 2)}\n`, 'utf8');
+  console.log(`Wrote ${rounds.length} Fix the Robot rounds to ${path.relative(root, outputPath)}`);
+}
+
+
 buildGrade(2);
 buildGrade(3);
 buildStarCatcher();
+buildFixTheRobot();
 buildHints();

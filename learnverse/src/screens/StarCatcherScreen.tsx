@@ -374,7 +374,7 @@ export const StarCatcherScreen: React.FC<StarCatcherProps> = ({ navigation, rout
         const newlyUnlocked = await unlockTrophies(trophyCandidates);
         if (await checkHundredStarTrophy()) newlyUnlocked.push('hundred_stars');
         navigation.navigate('Celebration', {
-          gameTitle: GAME_ID,
+          gameTitle: 'Star Catcher',
           level,
           pointsAwarded: pointsEarned.current,
           gameId: GAME_ID,
@@ -504,9 +504,7 @@ export const StarCatcherScreen: React.FC<StarCatcherProps> = ({ navigation, rout
           <CartoonText size={15} color={theme.colors.ink} mode="simple">PAUSE</CartoonText>
         </Pressable>
         <CartoonText size={16} color={theme.colors.text} mode="outline" style={styles.levelLabel}>{`${tier} · L${level}`}</CartoonText>
-        <Pressable onPress={() => navigation.goBack()} style={styles.exit} accessibilityRole="button" accessibilityLabel="Quit level">
-          <CartoonText size={15} color={theme.colors.ink} mode="simple">QUIT</CartoonText>
-        </Pressable>
+        <View style={styles.headerSpacer} />
       </View>
 
       <View style={styles.counterRow}>
@@ -636,7 +634,7 @@ export const StarCatcherScreen: React.FC<StarCatcherProps> = ({ navigation, rout
 const styles = StyleSheet.create({
   header: { minHeight: 56, width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
   pauseButton: { minWidth: 64, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 12, borderWidth: 2, borderColor: theme.colors.ink, backgroundColor: theme.colors.yellow },
-  exit: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 12, borderWidth: 2, borderColor: theme.colors.ink, backgroundColor: theme.colors.coral },
+  headerSpacer: { width: 64 },
   levelLabel: { flex: 1, minWidth: 0, textAlign: 'center' },
   counterRow: { width: '100%', alignItems: 'flex-end', minHeight: 42, justifyContent: 'center' },
   hud: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },

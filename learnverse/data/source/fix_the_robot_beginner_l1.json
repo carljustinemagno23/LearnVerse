@@ -1,0 +1,366 @@
+{
+  "game": "fix_the_robot",
+  "grade": 3,
+  "tier": "Beginner",
+  "level": 1,
+  "source": "Teacher-supplied Grade 3 Fix the Robot dataset (Beginner Level 1, 12 rounds)",
+  "note": "These 12 rounds are the authored sample and are used verbatim. The remaining 348 rounds are generated from Grade 3 item-bank sentences. Everything stays needs_validation=true.",
+  "rounds": [
+    {
+      "round": 1,
+      "stage": "easy",
+      "sceneImage": "images/g3/scene_cat_on_mat.png",
+      "sentenceWrong": "the cat is on the mat.",
+      "tokens": [
+        "the",
+        "cat",
+        "is",
+        "on",
+        "the",
+        "mat."
+      ],
+      "sentenceCorrect": "The cat is on the mat.",
+      "errors": [
+        {
+          "type": "capital",
+          "tokenIndex": 0,
+          "choices": [
+            "The",
+            "THE",
+            "tHe"
+          ],
+          "correctChoice": 0
+        }
+      ],
+      "robotLine": "Beep! Something is wrong with my sentence.",
+      "needsValidation": true
+    },
+    {
+      "round": 2,
+      "stage": "easy",
+      "sceneImage": "images/g3/scene_kids_park.png",
+      "sentenceWrong": "We play at the park",
+      "tokens": [
+        "We",
+        "play",
+        "at",
+        "the",
+        "park"
+      ],
+      "sentenceCorrect": "We play at the park.",
+      "errors": [
+        {
+          "type": "end_punct",
+          "tokenIndex": 4,
+          "choices": [
+            "park.",
+            "park?",
+            "park!"
+          ],
+          "correctChoice": 0
+        }
+      ],
+      "robotLine": "Beep! Something is wrong with my sentence.",
+      "needsValidation": true
+    },
+    {
+      "round": 3,
+      "stage": "easy",
+      "sceneImage": "images/g3/scene_lost_bag.png",
+      "sentenceWrong": "Where is my bag.",
+      "tokens": [
+        "Where",
+        "is",
+        "my",
+        "bag."
+      ],
+      "sentenceCorrect": "Where is my bag?",
+      "errors": [
+        {
+          "type": "end_punct",
+          "tokenIndex": 3,
+          "choices": [
+            "bag?",
+            "bag.",
+            "bag!"
+          ],
+          "correctChoice": 0
+        }
+      ],
+      "robotLine": "Beep! Something is wrong with my sentence.",
+      "needsValidation": true
+    },
+    {
+      "round": 4,
+      "stage": "easy",
+      "sceneImage": "images/g3/scene_boy_school.png",
+      "sentenceWrong": "i like my school.",
+      "tokens": [
+        "i",
+        "like",
+        "my",
+        "school."
+      ],
+      "sentenceCorrect": "I like my school.",
+      "errors": [
+        {
+          "type": "capital",
+          "tokenIndex": 0,
+          "choices": [
+            "I",
+            "L",
+            "ii"
+          ],
+          "correctChoice": 0
+        }
+      ],
+      "robotLine": "Beep! Something is wrong with my sentence.",
+      "needsValidation": true
+    },
+    {
+      "round": 5,
+      "stage": "medium",
+      "sceneImage": "images/g3/scene_friend_cebu.png",
+      "sentenceWrong": "My friend lives in cebu.",
+      "tokens": [
+        "My",
+        "friend",
+        "lives",
+        "in",
+        "cebu."
+      ],
+      "sentenceCorrect": "My friend lives in Cebu.",
+      "errors": [
+        {
+          "type": "proper_noun",
+          "tokenIndex": 4,
+          "choices": [
+            "Cebu.",
+            "cebu.",
+            "CEBU."
+          ],
+          "correctChoice": 0
+        }
+      ],
+      "robotLine": "Beep! Something is wrong with my sentence.",
+      "needsValidation": true
+    },
+    {
+      "round": 6,
+      "stage": "medium",
+      "sceneImage": "images/g3/scene_new_friend.png",
+      "sentenceWrong": "She has a new freind.",
+      "tokens": [
+        "She",
+        "has",
+        "a",
+        "new",
+        "freind."
+      ],
+      "sentenceCorrect": "She has a new friend.",
+      "errors": [
+        {
+          "type": "spelling",
+          "tokenIndex": 4,
+          "choices": [
+            "friend.",
+            "frend.",
+            "freind,"
+          ],
+          "correctChoice": 0
+        }
+      ],
+      "robotLine": "Beep! Something is wrong with my sentence.",
+      "needsValidation": true
+    },
+    {
+      "round": 7,
+      "stage": "medium",
+      "sceneImage": "images/g3/scene_market_stall.png",
+      "sentenceWrong": "We went to the markit.",
+      "tokens": [
+        "We",
+        "went",
+        "to",
+        "the",
+        "markit."
+      ],
+      "sentenceCorrect": "We went to the market.",
+      "errors": [
+        {
+          "type": "spelling",
+          "tokenIndex": 4,
+          "choices": [
+            "market.",
+            "markett.",
+            "marcket."
+          ],
+          "correctChoice": 0
+        }
+      ],
+      "robotLine": "Beep! Something is wrong with my sentence.",
+      "needsValidation": true
+    },
+    {
+      "round": 8,
+      "stage": "medium",
+      "sceneImage": "images/g3/scene_teacher_cruz.png",
+      "sentenceWrong": "mrs. Cruz is our teacher.",
+      "tokens": [
+        "mrs.",
+        "Cruz",
+        "is",
+        "our",
+        "teacher."
+      ],
+      "sentenceCorrect": "Mrs. Cruz is our teacher.",
+      "errors": [
+        {
+          "type": "title_capital",
+          "tokenIndex": 0,
+          "choices": [
+            "Mrs.",
+            "MRS.",
+            "Mrs"
+          ],
+          "correctChoice": 0
+        }
+      ],
+      "robotLine": "Beep! Something is wrong with my sentence.",
+      "needsValidation": true
+    },
+    {
+      "round": 9,
+      "stage": "hard",
+      "sceneImage": "images/g3/scene_dogs_park.png",
+      "sentenceWrong": "The dogs runs in the park.",
+      "tokens": [
+        "The",
+        "dogs",
+        "runs",
+        "in",
+        "the",
+        "park."
+      ],
+      "sentenceCorrect": "The dogs run in the park.",
+      "errors": [
+        {
+          "type": "agreement",
+          "tokenIndex": 2,
+          "choices": [
+            "run",
+            "running",
+            "ran"
+          ],
+          "correctChoice": 0
+        }
+      ],
+      "robotLine": "Beep! Something is wrong with my sentence.",
+      "needsValidation": true
+    },
+    {
+      "round": 10,
+      "stage": "hard",
+      "sceneImage": "images/g3/scene_apple_basket.png",
+      "sentenceWrong": "I have a apple.",
+      "tokens": [
+        "I",
+        "have",
+        "a",
+        "apple."
+      ],
+      "sentenceCorrect": "I have an apple.",
+      "errors": [
+        {
+          "type": "a_an",
+          "tokenIndex": 2,
+          "choices": [
+            "an",
+            "the",
+            "and"
+          ],
+          "correctChoice": 0
+        }
+      ],
+      "robotLine": "Beep! Something is wrong with my sentence.",
+      "needsValidation": true
+    },
+    {
+      "round": 11,
+      "stage": "hard",
+      "sceneImage": "images/g3/scene_grocery_bag.png",
+      "sentenceWrong": "We bought eggs milk and rice.",
+      "tokens": [
+        "We",
+        "bought",
+        "eggs",
+        "milk",
+        "and",
+        "rice."
+      ],
+      "sentenceCorrect": "We bought eggs, milk, and rice.",
+      "errors": [
+        {
+          "type": "comma",
+          "tokenIndex": 2,
+          "choices": [
+            "eggs,",
+            "eggs.",
+            "eggs;"
+          ],
+          "correctChoice": 0
+        },
+        {
+          "type": "comma",
+          "tokenIndex": 3,
+          "choices": [
+            "milk,",
+            "milk.",
+            "milk;"
+          ],
+          "correctChoice": 0
+        }
+      ],
+      "robotLine": "Beep! Something is wrong with my sentence.",
+      "needsValidation": true
+    },
+    {
+      "round": 12,
+      "stage": "hard",
+      "sceneImage": "images/g3/scene_rainy_window.png",
+      "sentenceWrong": "she dont like the rain.",
+      "tokens": [
+        "she",
+        "dont",
+        "like",
+        "the",
+        "rain."
+      ],
+      "sentenceCorrect": "She doesn't like the rain.",
+      "errors": [
+        {
+          "type": "capital",
+          "tokenIndex": 0,
+          "choices": [
+            "She",
+            "SHE",
+            "sHe"
+          ],
+          "correctChoice": 0
+        },
+        {
+          "type": "verb_form",
+          "tokenIndex": 1,
+          "choices": [
+            "doesn't",
+            "don't",
+            "dosen't"
+          ],
+          "correctChoice": 0
+        }
+      ],
+      "robotLine": "Beep! Something is wrong with my sentence.",
+      "needsValidation": true
+    }
+  ]
+}

@@ -3,6 +3,7 @@ import path from 'node:path';
 import grade2 from '../src/data/generated/grade2.json';
 import grade3 from '../src/data/generated/grade3.json';
 import starCatcher from '../src/data/generated/star_catcher.json';
+import fixTheRobot from '../src/data/generated/fix_the_robot.json';
 import { initSchema } from '../src/db/migrations';
 import { buildQuestionRows } from '../src/data/buildQuestionRows';
 import { buildGameRows } from '../src/data/buildGameRows';
@@ -57,6 +58,7 @@ async function insertGeneratedRows(db: SqliteDatabase, grade: 2 | 3): Promise<vo
 async function main() {
   assert(grade2.length === 540 && grade3.length === 540, 'Generated grade banks must contain 540 items.');
   assert(starCatcher.length === 360, 'Star Catcher must contain 360 rounds.');
+  assert(fixTheRobot.length === 360, 'Fix the Robot must contain 360 rounds.');
 
   for (const [grade, items] of [[2, grade2], [3, grade3]] as const) {
     const cells = new Map<string, number>();
@@ -95,6 +97,39 @@ async function main() {
     assert(count === 4, `Star Catcher cell ${key} has ${count} rounds.`);
   }
 
+  // Fix the Robot: 3 tiers x 10 levels x 3 stages x 4 rounds, Grade 3 only.
+  type RobotError = { tokenIndex: number; choices: string[]; correctChoice: number };
+  const robotCells = new Map<string, number>();
+  const robotIds = new Set<string>();
+  for (const round of fixTheRobot) {
+    assert(round.grade === 3, `Fix the Robot round ${round.id} must be Grade 3.`);
+    assert(round.gameId === 'fix_the_robot', `Round ${round.id} has the wrong game id.`);
+    assert(!robotIds.has(round.id), `Duplicate Fix the Robot id ${round.id}.`);
+    robotIds.add(round.id);
+    assert(round.teacherReviewed === false, `Round ${round.id} must need teacher review.`);
+    const payload = round.payload as {
+      tokens: string[];
+      sentenceCorrect: string;
+      errors: RobotError[];
+      mustFix: number;
+    };
+    assert(payload.errors.length >= 1 && payload.errors.length <= 2, `Round ${round.id} needs one or two mistakes.`);
+    assert(payload.mustFix === payload.errors.length, `Round ${round.id} has a mustFix mismatch.`);
+    const repaired = [...payload.tokens];
+    for (const error of payload.errors) {
+      assert(error.choices.length === 3, `Round ${round.id} needs three fix choices.`);
+      assert(new Set(error.choices).size === 3, `Round ${round.id} repeats a fix choice.`);
+      repaired[error.tokenIndex] = error.choices[error.correctChoice];
+    }
+    assert(repaired.join(' ') === payload.sentenceCorrect, `Round ${round.id} fixes do not rebuild the sentence.`);
+    const key = `${round.tier}/${round.level}/${round.difficulty}`;
+    robotCells.set(key, (robotCells.get(key) ?? 0) + 1);
+  }
+  assert(robotCells.size === 90, 'Fix the Robot must cover 90 tier/level/stage cells.');
+  for (const [key, count] of robotCells) {
+    assert(count === 4, `Fix the Robot cell ${key} has ${count} rounds.`);
+  }
+
   const SQL = await initSqlJs({ locateFile: (name) => path.resolve(process.cwd(), 'node_modules/sql.js/dist', name) });
   const database = new SQL.Database();
   const db = createAdapter(database);
@@ -110,9 +145,18 @@ async function main() {
   await db.withTransactionAsync(async () => {
     await insertGeneratedRows(db, 2);
   });
+  await db.withTransactionAsync(async () => {
+    await insertGeneratedRows(db, 3);
+  });
+  await db.withTransactionAsync(async () => {
+    await insertGeneratedRows(db, 3);
+  });
 
   const questionCount = await db.getFirstAsync<{ count: number }>(
     `SELECT COUNT(*) AS count FROM questions WHERE grade = 2;`
+  );
+  const grade3Count = await db.getFirstAsync<{ count: number }>(
+    `SELECT COUNT(*) AS count FROM questions WHERE grade = 3;`
   );
   const progress = await db.getFirstAsync<{ completed: number }>(
     `SELECT completed FROM progress WHERE learner_id = 1 AND game_id = 'pick_it' AND tier = 'Beginner' AND level = 1;`
@@ -122,6 +166,7 @@ async function main() {
   );
 
   assert(questionCount?.count === 900, 'Grade 2 reseeding must remain idempotent at 900 questions (540 bank + 360 Star Catcher).');
+  assert(grade3Count?.count === 900, 'Grade 3 reseeding must remain idempotent at 900 questions (540 bank + 360 Fix the Robot).');
   assert(progress?.completed === 1, 'Reseeding changed learner progress.');
   assert(points?.balance === 9, 'Reseeding changed learner points.');
   database.close();

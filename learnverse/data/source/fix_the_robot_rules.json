@@ -1,0 +1,148 @@
+{
+  "game": "fix_the_robot",
+  "grade": 3,
+  "source": "Grade 3 Fix the Robot dataset (teacher-supplied rules and scaling)",
+  "stage_rules": {
+    "easy": "one mistake, wrong word glows softly",
+    "medium": "one mistake, no glow",
+    "hard": "one or two mistakes, no glow, longer sentence"
+  },
+  "hints": [
+    {
+      "id": "hear_it",
+      "cost": 3
+    },
+    {
+      "id": "spot",
+      "cost": 5,
+      "effect": "outlines the mistake"
+    },
+    {
+      "id": "star_clue",
+      "cost": 7,
+      "effect": "removes one wrong fix choice"
+    }
+  ],
+  "level_scaling_beginner": [
+    {
+      "level": 1,
+      "sentence_words": 5,
+      "error_types": [
+        "capital",
+        "end_punct"
+      ]
+    },
+    {
+      "level": 2,
+      "sentence_words": 5,
+      "error_types": [
+        "capital",
+        "end_punct"
+      ]
+    },
+    {
+      "level": 3,
+      "sentence_words": 6,
+      "error_types": [
+        "capital",
+        "end_punct"
+      ]
+    },
+    {
+      "level": 4,
+      "sentence_words": 6,
+      "error_types": [
+        "capital",
+        "end_punct",
+        "proper_noun",
+        "spelling"
+      ]
+    },
+    {
+      "level": 5,
+      "sentence_words": 7,
+      "error_types": [
+        "capital",
+        "end_punct",
+        "proper_noun",
+        "spelling"
+      ]
+    },
+    {
+      "level": 6,
+      "sentence_words": 7,
+      "error_types": [
+        "capital",
+        "end_punct",
+        "proper_noun",
+        "spelling"
+      ]
+    },
+    {
+      "level": 7,
+      "sentence_words": 8,
+      "error_types": [
+        "capital",
+        "end_punct",
+        "proper_noun",
+        "spelling",
+        "agreement",
+        "a_an",
+        "comma"
+      ]
+    },
+    {
+      "level": 8,
+      "sentence_words": 8,
+      "error_types": [
+        "capital",
+        "end_punct",
+        "proper_noun",
+        "spelling",
+        "agreement",
+        "a_an",
+        "comma"
+      ]
+    },
+    {
+      "level": 9,
+      "sentence_words": 9,
+      "error_types": [
+        "capital",
+        "end_punct",
+        "proper_noun",
+        "spelling",
+        "agreement",
+        "a_an",
+        "comma"
+      ]
+    },
+    {
+      "level": 10,
+      "sentence_words": 9,
+      "error_types": [
+        "capital",
+        "end_punct",
+        "proper_noun",
+        "spelling",
+        "agreement",
+        "a_an",
+        "comma"
+      ]
+    }
+  ],
+  "scene_images": [
+    "images/g3/scene_apple_basket.png",
+    "images/g3/scene_boy_school.png",
+    "images/g3/scene_cat_on_mat.png",
+    "images/g3/scene_dogs_park.png",
+    "images/g3/scene_friend_cebu.png",
+    "images/g3/scene_grocery_bag.png",
+    "images/g3/scene_kids_park.png",
+    "images/g3/scene_lost_bag.png",
+    "images/g3/scene_market_stall.png",
+    "images/g3/scene_new_friend.png",
+    "images/g3/scene_rainy_window.png",
+    "images/g3/scene_teacher_cruz.png"
+  ]
+}

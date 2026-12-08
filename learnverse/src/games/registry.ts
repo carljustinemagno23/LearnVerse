@@ -43,7 +43,7 @@ export const GRADE_GAME_REGISTRY: readonly MiniGameRegistryEntry[] = [
     id: 'fix_the_robot',
     title: 'Fix the Robot',
     icon: 'robot',
-    status: 'coming_soon',
+    status: 'ready',
     grade: 3,
     teacherInstructions:
       'The robot typed a sentence with mistakes. Tap each wrong word and choose the right fix.',
