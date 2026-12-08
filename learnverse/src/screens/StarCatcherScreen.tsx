@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Modal, Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   cancelAnimation,
@@ -18,6 +18,8 @@ import { CartoonText } from '../components/CartoonText';
 import { LexiBubble } from '../components/Lexi';
 import { useTouchFeedback } from '../components/GloveOverlay';
 import { theme } from '../theme';
+import { rimeClip, wordImage } from '../assets/media';
+import { playVoiceClip } from '../services/audio';
 import { createDeckPicker } from '../games/deckPicker';
 import { getPlayer, getWalletPoints } from '../db/repositories';
 import { getQuestions, Question } from '../db/repositories/contentRepository';
@@ -127,6 +129,7 @@ const FallingStar: React.FC<FallingStarProps> = ({
     ],
   }));
   const staticTop = 16 + (index % 3) * ((fieldHeight - STAR_SIZE - 32) / 3);
+  const picture = showPicture ? wordImage(star.word) : undefined;
 
   return (
     <Animated.View
@@ -148,7 +151,9 @@ const FallingStar: React.FC<FallingStarProps> = ({
         accessibilityRole="button"
         accessibilityLabel={`${star.word}${star.match ? ', rhymes' : ''}`}
       >
-        {showPicture && star.emoji ? (
+        {picture ? (
+          <Image source={picture} style={styles.starPicture} resizeMode="contain" />
+        ) : showPicture && star.emoji ? (
           <CartoonText size={20} color={theme.colors.ink} mode="simple">{star.emoji}</CartoonText>
         ) : null}
         <CartoonText size={star.word.length > 5 ? 13 : 16} color={theme.colors.ink} mode="simple" numberOfLines={1}>
@@ -449,7 +454,9 @@ export const StarCatcherScreen: React.FC<StarCatcherProps> = ({ navigation, rout
       if (key === 'hear_it') {
         const rime = payload.rime.replace('-', '');
         setFeedback(`Words that rhyme with ${rime} end in ${rime}.`);
-        void speakTeacher(`Catch words that end with ${rime}.`, { pitch: 1.1, rate: 0.85 });
+        const clip = rimeClip(payload.rime);
+        if (clip) void playVoiceClip(clip);
+        else void speakTeacher(`Catch words that end with ${rime}.`, { pitch: 1.1, rate: 0.85 });
       } else if (key === 'reading_note') {
         setFrozen(true);
         setFeedback('Freeze! The stars are still for 3 seconds.');
@@ -686,6 +693,7 @@ const styles = StyleSheet.create({
     gap: 2,
     paddingHorizontal: 4,
   },
+  starPicture: { width: 36, height: 36 },
   starGlow: { borderColor: theme.colors.rewardStar, borderWidth: 5, backgroundColor: theme.colors.cream },
   starCaught: { opacity: 0.35 },
   resultOverlay: {

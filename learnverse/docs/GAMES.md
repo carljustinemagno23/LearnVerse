@@ -25,5 +25,6 @@ grade-locked pool is empty the game shows an error state instead of borrowing an
   come from the grade's hint catalog, so cost still lives only in `src/config/hints.json`.
 - The 12-segment bar, pass mark of 9, stage pill, "Level up!" banner, points, and
   streak all follow the shared progression config.
-- Scene art and robot states are not in the repository yet. The screen falls back to the
-  dataset's emoji scene marker and the robot emoji until the Part 5 assets are added.
+- Scene art and robot states are not in the repository yet. The screen shows the
+  manifest image when present and falls back to the dataset's emoji scene marker and the
+  robot emoji otherwise. Run `npm run build:media` after adding the files.

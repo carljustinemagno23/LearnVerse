@@ -7,6 +7,7 @@ import fixTheRobot from '../src/data/generated/fix_the_robot.json';
 import { initSchema } from '../src/db/migrations';
 import { buildQuestionRows } from '../src/data/buildQuestionRows';
 import { buildGameRows } from '../src/data/buildGameRows';
+import { getGameRegistry } from '../src/games/registry';
 import type { SqliteBindValue, SqliteDatabase, SqliteRunResult } from '../src/db/databaseTypes';
 
 function createAdapter(database: import('sql.js').Database): SqliteDatabase {
@@ -129,6 +130,14 @@ async function main() {
   for (const [key, count] of robotCells) {
     assert(count === 4, `Fix the Robot cell ${key} has ${count} rounds.`);
   }
+
+  // Grade isolation is enforced by the registry, not only by the data.
+  const grade2Games = getGameRegistry(2).map((game) => game.id);
+  const grade3Games = getGameRegistry(3).map((game) => game.id);
+  assert(grade2Games.includes('star_catcher'), 'Grade 2 must show Star Catcher.');
+  assert(!grade2Games.includes('fix_the_robot'), 'Grade 2 must never show Fix the Robot.');
+  assert(grade3Games.includes('fix_the_robot'), 'Grade 3 must show Fix the Robot.');
+  assert(!grade3Games.includes('star_catcher'), 'Grade 3 must never show Star Catcher.');
 
   const SQL = await initSqlJs({ locateFile: (name) => path.resolve(process.cwd(), 'node_modules/sql.js/dist', name) });
   const database = new SQL.Database();

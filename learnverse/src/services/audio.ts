@@ -91,6 +91,17 @@ export async function playWrongSound(): Promise<void> {
   }
 }
 
+/** Plays a bundled voice clip (for example a rime recording). */
+export async function playVoiceClip(source: number): Promise<void> {
+  try {
+    const settings = await getSettings();
+    if (!settings.voice_enabled) return;
+    await playEffect(source);
+  } catch (error) {
+    console.warn('Voice clip failed:', error);
+  }
+}
+
 export async function playStreakMilestoneSound(): Promise<void> {
   try {
     await playEffect(streakSound);

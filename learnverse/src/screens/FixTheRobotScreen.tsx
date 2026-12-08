@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   useAnimatedStyle,
@@ -10,6 +10,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { robotImage, sceneImage } from '../assets/media';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { GameButton } from '../components/GameButton';
 import { CartoonText } from '../components/CartoonText';
@@ -467,6 +468,9 @@ export const FixTheRobotScreen: React.FC<FixTheRobotProps> = ({ navigation, rout
   const error = selected === null ? null : payload.errors.find((item) => item.tokenIndex === selected) ?? null;
   const found = fixed.length;
   const canFix = selected !== null && chosen !== null && !roundResult;
+  const sceneArt = sceneImage(payload.sceneImage);
+  const unfixed = payload.errors.some((item) => !fixed.includes(item.tokenIndex));
+  const robotArt = robotImage(roundResult === 'win' ? 'celebrate' : unfixed ? 'glitch' : 'fixed');
 
   return (
     <ScreenContainer>
@@ -518,11 +522,19 @@ export const FixTheRobotScreen: React.FC<FixTheRobotProps> = ({ navigation, rout
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.sceneCard}>
           <View style={styles.scenePicture}>
-            <CartoonText size={40} color={theme.colors.ink} mode="simple">{payload.sceneEmoji || '📘'}</CartoonText>
+            {sceneArt ? (
+              <Image source={sceneArt} style={styles.sceneArt} resizeMode="contain" />
+            ) : (
+              <CartoonText size={40} color={theme.colors.ink} mode="simple">{payload.sceneEmoji || '📘'}</CartoonText>
+            )}
           </View>
           <View style={styles.robotWrap}>
             <View style={[styles.robot, spark && styles.robotSpark]}>
-              <CartoonText size={40} color={theme.colors.ink} mode="simple">🤖</CartoonText>
+              {robotArt ? (
+                <Image source={robotArt} style={styles.robotArt} resizeMode="contain" />
+              ) : (
+                <CartoonText size={40} color={theme.colors.ink} mode="simple">🤖</CartoonText>
+              )}
             </View>
             {spark ? (
               <View style={styles.sparkBadge}>
@@ -695,8 +707,10 @@ const styles = StyleSheet.create({
   scrollContent: { paddingTop: 2, paddingBottom: 8, gap: 8 },
   sceneCard: { flexDirection: 'row', alignItems: 'center', gap: 10, width: '100%', padding: 10, borderRadius: 20, borderWidth: 3, borderBottomWidth: 5, borderColor: theme.colors.panelRim, backgroundColor: theme.colors.panel },
   scenePicture: { flex: 1, minHeight: 96, alignItems: 'center', justifyContent: 'center', borderRadius: 14, borderWidth: 2, borderColor: theme.colors.panelRim, backgroundColor: theme.colors.sky },
+  sceneArt: { width: '100%', height: 92 },
   robotWrap: { width: 96, alignItems: 'center', justifyContent: 'center' },
   robot: { width: 80, height: 80, alignItems: 'center', justifyContent: 'center', borderRadius: 18, borderWidth: 3, borderColor: theme.colors.panelRim, backgroundColor: theme.colors.violet },
+  robotArt: { width: 74, height: 74 },
   robotSpark: { borderColor: theme.colors.rewardStar },
   sparkBadge: { position: 'absolute', top: 0, right: 2 },
   sentenceCard: { width: '100%', gap: 10, padding: 12, borderRadius: 20, borderWidth: 3, borderBottomWidth: 5, borderColor: theme.colors.panelRim, backgroundColor: theme.colors.ink },

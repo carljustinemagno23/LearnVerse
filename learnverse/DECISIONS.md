@@ -39,6 +39,19 @@
   the dataset's emoji scene marker and the robot emoji as a fallback; replace it when
   the supplied image manifest is added.
 
+## Game art and audio pipeline
+
+- `data/source/game_assets.json` is the single manifest for the 55 images and 12 rime
+  clips requested by the supplied datasets.
+- `scripts/check-assets.mjs` reports every missing file. `scripts/build-media.mjs` writes
+  `src/assets/gameMedia.ts` using only files that exist, so a missing asset never breaks
+  the Metro bundle. Re-run `npm run build:media` after adding files.
+- Screens prefer the bundled file and fall back to the dataset emoji or expo-speech.
+- No third-party art is bundled yet. The image-model generation attempt failed because
+  the OpenCode image model has no balance, so the manifest is still fully missing. Adding
+  licensed CC0 art or restoring image generation is a pending project decision. Do not
+  mark the asset checklist complete until `npm run check:assets` passes.
+
 ## Pending product, teacher, or research input
 - Provide approved curriculum sources and competency citations for the 16,200 sample questions, plus qualified review for correctness and age suitability. Until then, the app must not claim validated curriculum alignment.
 - Pilot and approve the 15-answer/80%/Hard mastery rule, DDA thresholds, hint prices, timer use, and grade-by-grade scope before presenting them as educationally validated.

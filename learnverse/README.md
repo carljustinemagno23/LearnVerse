@@ -26,4 +26,10 @@ SQLite is managed in `src/db/sqlite.ts`. Database changes must be additive migra
 npm run check
 ```
 
-This runs TypeScript, ERD validation, deck, progression, and migration tests.
+This runs TypeScript, ERD validation, deck, progression, migration, and dataset tests.
+
+Asset manifest check (reports missing art and audio):
+
+```bash
+npm run check:assets
+```

@@ -14,7 +14,9 @@
     "test:migration": "tsx scripts/test-migration.ts",
     "test:dataset": "tsx scripts/test-dataset.ts",
     "test": "npm run test:deck && npm run test:progression && npm run test:migration && npm run test:dataset",
-    "check": "npm run typecheck && npm run check:erd && npm run test"
+    "check": "npm run typecheck && npm run check:erd && npm run test",
+    "check:assets": "node scripts/check-assets.mjs",
+    "build:media": "node scripts/build-media.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/fredoka": "^0.4.1",
