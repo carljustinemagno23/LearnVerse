@@ -533,12 +533,40 @@ function buildAAnError(words) {
   return null;
 }
 
+/**
+ * Swap is/are against the local subject. Only simple, clearly singular or
+ * plural subjects are used, so the wrong form is unambiguously wrong.
+ */
+function buildAgreementError(words) {
+  const pluralPronouns = new Set(['these', 'those', 'they', 'we', 'you']);
+  const singularStopwords = new Set(['i', 'he', 'she', 'it', 'this', 'that', 'there']);
+  for (let index = 1; index < words.length; index += 1) {
+    const { word, punct } = splitToken(words[index]);
+    const lower = word.toLowerCase();
+    if (lower !== 'is' && lower !== 'are') continue;
+    const subject = splitToken(words[index - 1]).word.toLowerCase();
+    if (!subject) continue;
+    const subjectIsPlural = pluralPronouns.has(subject)
+      || (/^[a-z]+s$/.test(subject) && !/(is|was|has|does|this|his|us|ss)$/.test(subject));
+    if (lower === 'are' && !subjectIsPlural) continue;
+    if (lower === 'is' && subjectIsPlural) continue;
+    if (lower === 'is' && singularStopwords.has(subject)) continue;
+    const correct = word + punct;
+    const wrongWord = lower === 'is' ? 'are' : 'is';
+    const choices = threeChoices(correct, [wrongWord + punct, (lower === 'is' ? 'was' : 'were') + punct]);
+    if (!choices) continue;
+    return { type: 'agreement', tokenIndex: index, wrong: wrongWord + punct, correct, choices };
+  }
+  return null;
+}
+
 const FIX_ERROR_BUILDERS = {
   capital: buildCapitalError,
   end_punct: buildEndPunctError,
   proper_noun: buildProperNounError,
   spelling: buildSpellingError,
   a_an: buildAAnError,
+  agreement: buildAgreementError,
 };
 
 function buildFixTheRobot() {

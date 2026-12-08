@@ -3589,23 +3589,23 @@
       "type": "fix_sentence",
       "robotLine": "Beep! Something is wrong with my sentence.",
       "tokens": [
-        "that",
+        "That",
         "cap",
         "on",
         "the",
         "table",
-        "is",
+        "are",
         "mine."
       ],
       "sentenceCorrect": "That cap on the table is mine.",
       "errors": [
         {
-          "type": "capital",
-          "tokenIndex": 0,
+          "type": "agreement",
+          "tokenIndex": 5,
           "choices": [
-            "tHat",
-            "That",
-            "THAT"
+            "was",
+            "is",
+            "are"
           ],
           "correctChoice": 1
         }
@@ -3677,9 +3677,9 @@
       "type": "fix_sentence",
       "robotLine": "Beep! Something is wrong with my sentence.",
       "tokens": [
-        "the",
+        "The",
         "cat",
-        "is",
+        "are",
         "samll",
         "but",
         "the",
@@ -3700,12 +3700,12 @@
           "correctChoice": 0
         },
         {
-          "type": "capital",
-          "tokenIndex": 0,
+          "type": "agreement",
+          "tokenIndex": 2,
           "choices": [
-            "THE",
-            "The",
-            "tHe"
+            "are",
+            "is",
+            "was"
           ],
           "correctChoice": 1
         }
@@ -9241,9 +9241,9 @@
       "type": "fix_sentence",
       "robotLine": "Beep! Something is wrong with my sentence.",
       "tokens": [
-        "the",
+        "The",
         "cat",
-        "is",
+        "are",
         "small",
         "but",
         "the",
@@ -9254,12 +9254,12 @@
       "sentenceCorrect": "The cat is small but the dog is big.",
       "errors": [
         {
-          "type": "capital",
-          "tokenIndex": 0,
+          "type": "agreement",
+          "tokenIndex": 2,
           "choices": [
-            "The",
-            "THE",
-            "tHe"
+            "is",
+            "are",
+            "was"
           ],
           "correctChoice": 0
         }
@@ -9333,12 +9333,12 @@
       "type": "fix_sentence",
       "robotLine": "Beep! Something is wrong with my sentence.",
       "tokens": [
-        "that",
+        "That",
         "cap",
         "on",
         "the",
         "tbale",
-        "is",
+        "are",
         "mine."
       ],
       "sentenceCorrect": "That cap on the table is mine.",
@@ -9354,12 +9354,12 @@
           "correctChoice": 2
         },
         {
-          "type": "capital",
-          "tokenIndex": 0,
+          "type": "agreement",
+          "tokenIndex": 5,
           "choices": [
-            "That",
-            "THAT",
-            "tHat"
+            "is",
+            "are",
+            "was"
           ],
           "correctChoice": 0
         }
@@ -9911,32 +9911,32 @@
       "tokens": [
         "my",
         "teacher",
-        "is",
+        "are",
         "kind",
         "and",
         "she",
         "sings",
-        "well"
+        "well."
       ],
       "sentenceCorrect": "My teacher is kind and she sings well.",
       "errors": [
         {
-          "type": "capital",
-          "tokenIndex": 0,
+          "type": "agreement",
+          "tokenIndex": 2,
           "choices": [
-            "My",
-            "MY",
-            "mY"
+            "is",
+            "are",
+            "was"
           ],
           "correctChoice": 0
         },
         {
-          "type": "end_punct",
-          "tokenIndex": 7,
+          "type": "capital",
+          "tokenIndex": 0,
           "choices": [
-            "well!",
-            "well?",
-            "well."
+            "mY",
+            "MY",
+            "My"
           ],
           "correctChoice": 2
         }
@@ -11237,9 +11237,9 @@
       "type": "fix_sentence",
       "robotLine": "Beep! Something is wrong with my sentence.",
       "tokens": [
-        "my",
+        "My",
         "tacher",
-        "is",
+        "are",
         "kind",
         "and",
         "she",
@@ -11259,12 +11259,12 @@
           "correctChoice": 2
         },
         {
-          "type": "capital",
-          "tokenIndex": 0,
+          "type": "agreement",
+          "tokenIndex": 2,
           "choices": [
-            "mY",
-            "MY",
-            "My"
+            "was",
+            "are",
+            "is"
           ],
           "correctChoice": 2
         }
