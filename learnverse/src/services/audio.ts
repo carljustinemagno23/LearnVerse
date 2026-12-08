@@ -22,10 +22,16 @@ export async function initAudioMode(): Promise<void> {
   }
 }
 
-async function playEffect(source: number, scale = 1, useMusicVolume = false): Promise<void> {
+type VolumeKey = 'music' | 'sfx' | 'voice';
+
+async function playEffect(source: number, scale = 1, volumeKey: VolumeKey = 'sfx'): Promise<void> {
   const generation = effectGeneration;
   const settings = await getSettings();
-  const baseVolume = useMusicVolume ? settings.music_volume : settings.sfx_volume;
+  const baseVolume = volumeKey === 'music'
+    ? settings.music_volume
+    : volumeKey === 'voice'
+      ? settings.voice_volume
+      : settings.sfx_volume;
   if (baseVolume <= 0.01) return;
 
   const { sound } = await Audio.Sound.createAsync(source, {
@@ -51,7 +57,7 @@ export async function playUiClick(): Promise<void> {
   try {
     const settings = await getSettings();
     if (settings.music_volume <= 0.01) return;
-    await playEffect(correctSound, 0.25, true);
+    await playEffect(correctSound, 0.25, 'music');
   } catch (error) {
     console.warn('Interface click sound failed:', error);
   }
@@ -96,7 +102,7 @@ export async function playVoiceClip(source: number): Promise<void> {
   try {
     const settings = await getSettings();
     if (!settings.voice_enabled) return;
-    await playEffect(source);
+    await playEffect(source, 1, 'voice');
   } catch (error) {
     console.warn('Voice clip failed:', error);
   }
