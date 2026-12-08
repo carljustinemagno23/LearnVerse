@@ -1,0 +1,17 @@
+{
+  "note": "Script for the 12 rime clips in data/source/game_assets.json. Record or synthesize each line once with a friendly kid voice, save as MP3, and keep the exact path. expo-speech is the fallback only while a file is missing.",
+  "clips": [
+    { "path": "audio/g2/rime_at.mp3", "rime": "at", "line": "Words that end in at: cat, hat, bat." },
+    { "path": "audio/g2/rime_og.mp3", "rime": "og", "line": "Words that end in og: dog, log, frog." },
+    { "path": "audio/g2/rime_ig.mp3", "rime": "ig", "line": "Words that end in ig: pig, wig, big." },
+    { "path": "audio/g2/rime_en.mp3", "rime": "en", "line": "Words that end in en: hen, pen, ten." },
+    { "path": "audio/g2/rime_un.mp3", "rime": "un", "line": "Words that end in un: bun, sun, run." },
+    { "path": "audio/g2/rime_ug.mp3", "rime": "ug", "line": "Words that end in ug: bug, mug, rug." },
+    { "path": "audio/g2/rime_an.mp3", "rime": "an", "line": "Words that end in an: can, pan, fan." },
+    { "path": "audio/g2/rime_ed.mp3", "rime": "ed", "line": "Words that end in ed: bed, sled, red." },
+    { "path": "audio/g2/rime_it.mp3", "rime": "it", "line": "Words that end in it: kit, sit, bit." },
+    { "path": "audio/g2/rime_ot.mp3", "rime": "ot", "line": "Words that end in ot: cot, pot, dot." },
+    { "path": "audio/g2/rime_op.mp3", "rime": "op", "line": "Words that end in op: mop, top, pop." },
+    { "path": "audio/g2/rime_ip.mp3", "rime": "ip", "line": "Words that end in ip: lip, zip, ship." }
+  ]
+}

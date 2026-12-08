@@ -15,7 +15,7 @@ The build pipeline writes `src/data/generated/grade2.json` and `grade3.json`. Ge
 
 ## Game art and audio
 
-`data/source/game_assets.json` lists every file the two grade-locked games expect under `assets/` (55 images and 12 rime clips). Check what is present:
+`data/source/game_assets.json` lists every file the two grade-locked games expect under `assets/` (55 images and 12 rime clips). `data/source/game_art_prompts.json` holds the exact style prompt and subject for each image, and `data/source/game_audio_lines.json` holds the spoken line for each rime. Check what is present:
 
 ```bash
 npm run check:assets
