@@ -21,7 +21,6 @@ import { useShowGlove } from './src/hooks/useShowGlove';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { HintShopScreen } from './src/screens/HintShopScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
-import { WelcomeScreen } from './src/screens/WelcomeScreen';
 import { OnboardingScreen } from './src/screens/OnboardingScreen';
 import { GameSelectScreen } from './src/screens/GameSelectScreen';
 import { InstructionScreen } from './src/screens/InstructionScreen';
@@ -39,7 +38,6 @@ import { seedGradeContent } from './src/data/seed';
 import type { Tier } from './src/progression/types';
 
 type RootStackParamList = {
-  Welcome: { next?: 'Home' | 'Onboarding' } | undefined;
   Onboarding: undefined;
   Home: undefined;
   GameSelect: undefined;
@@ -64,7 +62,7 @@ export default function App() {
   const [launchDone, setLaunchDone] = useState(false);
   const [initError, setInitError] = useState<string | null>(null);
   const [hasPlayer, setHasPlayer] = useState(false);
-  const [activeRoute, setActiveRoute] = useState('Welcome');
+  const [activeRoute, setActiveRoute] = useState('Home');
   const reduceMotion = useReduceMotion();
   const showGlove = useShowGlove();
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
@@ -153,12 +151,10 @@ export default function App() {
                   },
                 }}
               >
-                <Stack.Navigator initialRouteName="Welcome" screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}>
-                  <Stack.Screen
-                    name="Welcome"
-                    component={WelcomeScreen}
-                    initialParams={{ next: hasPlayer ? 'Home' : 'Onboarding' }}
-                  />
+                <Stack.Navigator
+                  initialRouteName={hasPlayer ? 'Home' : 'Onboarding'}
+                  screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}
+                >
                   <Stack.Screen name="Onboarding" component={OnboardingScreen} />
                   <Stack.Screen name="Home" component={HomeScreen} />
                   <Stack.Screen name="GameSelect" component={GameSelectScreen} />

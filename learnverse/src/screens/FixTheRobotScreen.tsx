@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Image, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   useAnimatedStyle,
@@ -15,6 +15,7 @@ import { ScreenContainer } from '../components/ScreenContainer';
 import { GameButton } from '../components/GameButton';
 import { CartoonText } from '../components/CartoonText';
 import { LexiBubble } from '../components/Lexi';
+import { GamePauseOverlay } from '../components/GamePauseOverlay';
 import { useTouchFeedback } from '../components/GloveOverlay';
 import { theme } from '../theme';
 import { createDeckPicker } from '../games/deckPicker';
@@ -444,6 +445,18 @@ export const FixTheRobotScreen: React.FC<FixTheRobotProps> = ({ navigation, rout
   const openPause = () => { void stopNarrator(); setPaused(true); setPauseOpen(true); };
   const closePause = () => { setPauseOpen(false); setPaused(false); };
 
+  /** Leave the game cleanly: stop every timer and return to the level path. */
+  const quitGame = () => {
+    setPauseOpen(false);
+    setPaused(false);
+    resolving.current = false;
+    if (nextRoundTimer.current) clearTimeout(nextRoundTimer.current);
+    if (levelUpTimer.current) clearTimeout(levelUpTimer.current);
+    if (sparkTimer.current) clearTimeout(sparkTimer.current);
+    void stopNarrator();
+    navigation.popTo('LearningPath', { gameId: GAME_ID });
+  };
+
   if (loading) {
     return (
       <ScreenContainer>
@@ -659,31 +672,18 @@ export const FixTheRobotScreen: React.FC<FixTheRobotProps> = ({ navigation, rout
         />
       </View>
 
-      <Modal visible={pauseOpen} transparent animationType="fade" onRequestClose={closePause}>
-        <View style={styles.modalBackdrop}>
-          <View style={styles.modalCard}>
-            <CartoonText size={22} color={theme.colors.ink} mode="outline">Paused</CartoonText>
-            <GameButton label="Resume" variant="green" height={52} onPress={closePause} />
-            <GameButton
-              label={`Sound ${soundOn ? 'On' : 'Off'}`}
-              variant="blue"
-              height={52}
-              onPress={() => {
-                const next = soundOn ? 0 : 1;
-                void saveSettings({ voice_enabled: next })
-                  .then(() => setSoundOn(next === 1))
-                  .catch((saveError) => console.error('Unable to change sound:', saveError));
-              }}
-            />
-            <GameButton
-              label="Quit"
-              variant="red"
-              height={52}
-              onPress={() => { closePause(); navigation.navigate('LearningPath', { gameId: GAME_ID }); }}
-            />
-          </View>
-        </View>
-      </Modal>
+      <GamePauseOverlay
+        visible={pauseOpen}
+        soundOn={soundOn}
+        onResume={closePause}
+        onToggleSound={() => {
+          const next = soundOn ? 0 : 1;
+          void saveSettings({ voice_enabled: next })
+            .then(() => setSoundOn(next === 1))
+            .catch((saveError) => console.error('Unable to change sound:', saveError));
+        }}
+        onQuit={quitGame}
+      />
     </ScreenContainer>
   );
 };

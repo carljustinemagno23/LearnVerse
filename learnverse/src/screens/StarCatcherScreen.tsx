@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Image, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   cancelAnimation,
@@ -10,12 +10,14 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
+import Svg, { Polygon } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { GameButton } from '../components/GameButton';
 import { CurrencyPill } from '../components/CurrencyPill';
 import { CartoonText } from '../components/CartoonText';
 import { LexiBubble } from '../components/Lexi';
+import { GamePauseOverlay } from '../components/GamePauseOverlay';
 import { useTouchFeedback } from '../components/GloveOverlay';
 import { theme } from '../theme';
 import { rimeClip, wordImage } from '../assets/media';
@@ -81,7 +83,11 @@ type StarPayload = {
 };
 
 const GAME_ID = 'star_catcher';
-const STAR_SIZE = 84;
+const BASE_STAR_SIZE = 76;
+const MIN_STAR_SIZE = 56;
+const LANE_COUNT = 4;
+/** Same-lane stars wait this share of the fall before the next one spawns. */
+const MIN_LANE_GAP_RATIO = 0.3;
 const ROUND_RESULT_DELAY = 900;
 const HINT_KEYS = ['hear_it', 'reading_note', 'star_clue'] as const;
 const HINT_LABELS: Record<(typeof HINT_KEYS)[number], string> = {
@@ -91,10 +97,64 @@ const HINT_LABELS: Record<(typeof HINT_KEYS)[number], string> = {
 };
 const STAR_FILLS = [theme.colors.yellow, theme.colors.lexiOrange, theme.colors.white];
 
+/** Five-point star centered in a 100x100 viewBox. */
+const STAR_POINTS = (() => {
+  const points: string[] = [];
+  const outer = 47;
+  const inner = 21;
+  const cx = 50;
+  const cy = 52;
+  for (let index = 0; index < 10; index += 1) {
+    const radius = index % 2 === 0 ? outer : inner;
+    const angle = -Math.PI / 2 + (index * Math.PI) / 5;
+    points.push(`${(cx + Math.cos(angle) * radius).toFixed(2)},${(cy + Math.sin(angle) * radius).toFixed(2)}`);
+  }
+  return points.join(' ');
+})();
+
+interface ScheduledStar {
+  star: Star;
+  originalIndex: number;
+  lane: number;
+  /** 0 for the first star in a lane, 1 for the next one, and so on. */
+  wave: number;
+  delayMs: number;
+}
+
+/**
+ * Spreads the round's words over four lanes. A lane accepts one item at a
+ * time; the next item in that lane waits for the minimum vertical gap. When a
+ * lane is busy the scheduler picks the lane that frees up first instead of
+ * stacking two words on top of each other.
+ */
+function scheduleStars(stars: Star[], laneCount: number, fallMs: number): ScheduledStar[] {
+  const laneNextAt = new Array<number>(laneCount).fill(0);
+  const laneWave = new Array<number>(laneCount).fill(0);
+  const minGapMs = fallMs * MIN_LANE_GAP_RATIO;
+
+  return stars.map((star, originalIndex) => {
+    let lane = 0;
+    for (let index = 1; index < laneCount; index += 1) {
+      if (laneNextAt[index] < laneNextAt[lane]) lane = index;
+    }
+    const delayMs = Math.round(laneNextAt[lane]);
+    laneNextAt[lane] = delayMs + minGapMs;
+    const wave = laneWave[lane];
+    laneWave[lane] += 1;
+    return { star, originalIndex, lane, wave, delayMs };
+  });
+}
+
 interface FallingStarProps {
   star: Star;
   index: number;
-  count: number;
+  lane: number;
+  wave: number;
+  maxWave: number;
+  delayMs: number;
+  fallMs: number;
+  laneCount: number;
+  starSize: number;
   progress: SharedValue<number>;
   fieldWidth: number;
   fieldHeight: number;
@@ -109,7 +169,13 @@ interface FallingStarProps {
 const FallingStar: React.FC<FallingStarProps> = ({
   star,
   index,
-  count,
+  lane,
+  wave,
+  maxWave,
+  delayMs,
+  fallMs,
+  laneCount,
+  starSize,
   progress,
   fieldWidth,
   fieldHeight,
@@ -120,45 +186,58 @@ const FallingStar: React.FC<FallingStarProps> = ({
   reduceMotion,
   onPress,
 }) => {
-  const lane = fieldWidth / Math.max(1, count);
-  const left = Math.max(4, Math.min(fieldWidth - STAR_SIZE - 4, lane * index + lane / 2 - STAR_SIZE / 2));
-  const stagger = (index % 3) * 52;
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateY: interpolate(progress.value, [0, 1], [-STAR_SIZE - stagger, fieldHeight + STAR_SIZE]) },
-    ],
-  }));
-  const staticTop = 16 + (index % 3) * ((fieldHeight - STAR_SIZE - 32) / 3);
+  // Keep one star per lane and leave a small gutter between neighbours.
+  const laneWidth = fieldWidth / Math.max(1, laneCount);
+  const left = Math.max(4, Math.min(fieldWidth - starSize - 4, lane * laneWidth + laneWidth / 2 - starSize / 2));
+  const animatedStyle = useAnimatedStyle(() => {
+    const elapsed = progress.value * fallMs;
+    const travelled = Math.min(1, Math.max(0, (elapsed - delayMs) / Math.max(1, fallMs - delayMs)));
+    return {
+      transform: [
+        { translateY: interpolate(travelled, [0, 1], [-starSize - 2, fieldHeight + starSize]) },
+      ],
+    };
+  });
+  const staticTop = 12 + wave * ((fieldHeight - starSize - 24) / Math.max(1, maxWave + 1));
   const picture = showPicture ? wordImage(star.word) : undefined;
+  const pictureSize = Math.round(starSize * 0.32);
+  const textSize = Math.max(10, Math.round(starSize * (star.word.length > 4 ? 0.15 : 0.19)));
 
   return (
     <Animated.View
       style={[
         styles.starWrapper,
-        { left, width: STAR_SIZE },
+        { left, width: starSize, height: starSize },
         reduceMotion ? { top: Math.max(8, staticTop) } : animatedStyle,
       ]}
     >
       <Pressable
         onPress={() => onPress(star)}
         disabled={disabled}
-        style={[
-          styles.star,
-          { backgroundColor: STAR_FILLS[index % STAR_FILLS.length] },
-          glowing && styles.starGlow,
-          caught && styles.starCaught,
-        ]}
+        style={[styles.starPress, caught && styles.starCaught]}
         accessibilityRole="button"
         accessibilityLabel={`${star.word}${star.match ? ', rhymes' : ''}`}
       >
-        {picture ? (
-          <Image source={picture} style={styles.starPicture} resizeMode="contain" />
-        ) : showPicture && star.emoji ? (
-          <CartoonText size={20} color={theme.colors.ink} mode="simple">{star.emoji}</CartoonText>
-        ) : null}
-        <CartoonText size={star.word.length > 5 ? 13 : 16} color={theme.colors.ink} mode="simple" numberOfLines={1}>
-          {star.word}
-        </CartoonText>
+        <Svg width={starSize} height={starSize} viewBox="0 0 100 100" style={styles.starSvg}>
+          <Polygon points={STAR_POINTS} transform="translate(0 3)" fill={theme.colors.settingsSecondaryDark} opacity={0.55} />
+          <Polygon
+            points={STAR_POINTS}
+            fill={STAR_FILLS[index % STAR_FILLS.length]}
+            stroke={glowing ? theme.colors.rewardStar : theme.colors.ink}
+            strokeWidth={glowing ? 6 : 4}
+            strokeLinejoin="round"
+          />
+        </Svg>
+        <View pointerEvents="none" style={styles.starContent}>
+          {picture ? (
+            <Image source={picture} style={{ width: pictureSize, height: pictureSize }} resizeMode="contain" />
+          ) : showPicture && star.emoji ? (
+            <CartoonText size={Math.round(starSize * 0.26)} color={theme.colors.ink} mode="simple">{star.emoji}</CartoonText>
+          ) : null}
+          <CartoonText size={textSize} color={theme.colors.ink} mode="simple" numberOfLines={1}>
+            {star.word}
+          </CartoonText>
+        </View>
       </Pressable>
     </Animated.View>
   );
@@ -222,6 +301,19 @@ export const StarCatcherScreen: React.FC<StarCatcherProps> = ({ navigation, rout
     label: HINT_LABELS[key],
     cost: hintCatalog.find((hint) => hint.key === key)?.cost ?? 0,
   }));
+  const fallMs = Math.max(2000, (payload?.fallSeconds ?? 9) * 1000);
+  const scheduledStars = useMemo(
+    () => scheduleStars(payload?.stars ?? [], LANE_COUNT, fallMs),
+    [fallMs, payload],
+  );
+  const maxWave = useMemo(
+    () => scheduledStars.reduce((highest, item) => Math.max(highest, item.wave), 0),
+    [scheduledStars],
+  );
+  const starSize = Math.max(
+    MIN_STAR_SIZE,
+    Math.min(BASE_STAR_SIZE, field.width / LANE_COUNT - 6),
+  );
 
   useEffect(() => {
     let active = true;
@@ -481,6 +573,19 @@ export const StarCatcherScreen: React.FC<StarCatcherProps> = ({ navigation, rout
   const openPause = () => { setPaused(true); setPauseOpen(true); };
   const closePause = () => { setPauseOpen(false); setPaused(false); };
 
+  /** Leave the game cleanly: stop every timer/animation and return to the path. */
+  const quitGame = () => {
+    setPauseOpen(false);
+    setPaused(false);
+    resolving.current = false;
+    if (roundTimer.current) clearTimeout(roundTimer.current);
+    if (freezeTimer.current) clearTimeout(freezeTimer.current);
+    if (levelUpTimer.current) clearTimeout(levelUpTimer.current);
+    cancelAnimation(fall);
+    void stopNarrator();
+    navigation.popTo('LearningPath', { gameId: GAME_ID });
+  };
+
   if (loading) {
     return (
       <ScreenContainer>
@@ -545,18 +650,24 @@ export const StarCatcherScreen: React.FC<StarCatcherProps> = ({ navigation, rout
           if (width > 0 && height > 0) setField({ width, height });
         }}
       >
-        {payload.stars.map((star, index) => (
+        {scheduledStars.map((entry) => (
           <FallingStar
-            key={`${star.word}-${index}`}
-            star={star}
-            index={index}
-            count={payload.stars.length}
+            key={`${entry.star.word}-${entry.originalIndex}`}
+            star={entry.star}
+            index={entry.originalIndex}
+            lane={entry.lane}
+            wave={entry.wave}
+            maxWave={maxWave}
+            delayMs={entry.delayMs}
+            fallMs={fallMs}
+            laneCount={LANE_COUNT}
+            starSize={starSize}
             progress={fall}
             fieldWidth={field.width}
             fieldHeight={field.height}
             showPicture={payload.showPicture}
-            glowing={clueWord === star.word && !caught.includes(star.word)}
-            caught={caught.includes(star.word)}
+            glowing={clueWord === entry.star.word && !caught.includes(entry.star.word)}
+            caught={caught.includes(entry.star.word)}
             disabled={Boolean(roundResult) || paused}
             reduceMotion={reduceMotion}
             onPress={onStarPress}
@@ -609,31 +720,18 @@ export const StarCatcherScreen: React.FC<StarCatcherProps> = ({ navigation, rout
         </View>
       </View>
 
-      <Modal visible={pauseOpen} transparent animationType="fade" onRequestClose={closePause}>
-        <View style={styles.modalBackdrop}>
-          <View style={styles.modalCard}>
-            <CartoonText size={22} color={theme.colors.ink} mode="outline">Paused</CartoonText>
-            <GameButton label="Resume" variant="green" height={52} onPress={closePause} />
-            <GameButton
-              label={`Sound ${soundOn ? 'On' : 'Off'}`}
-              variant="blue"
-              height={52}
-              onPress={() => {
-                const next = soundOn ? 0 : 1;
-                void saveSettings({ voice_enabled: next })
-                  .then(() => setSoundOn(next === 1))
-                  .catch((error) => console.error('Unable to change sound:', error));
-              }}
-            />
-            <GameButton
-              label="Quit"
-              variant="red"
-              height={52}
-              onPress={() => { closePause(); navigation.navigate('LearningPath', { gameId: GAME_ID }); }}
-            />
-          </View>
-        </View>
-      </Modal>
+      <GamePauseOverlay
+        visible={pauseOpen}
+        soundOn={soundOn}
+        onResume={closePause}
+        onToggleSound={() => {
+          const next = soundOn ? 0 : 1;
+          void saveSettings({ voice_enabled: next })
+            .then(() => setSoundOn(next === 1))
+            .catch((error) => console.error('Unable to change sound:', error));
+        }}
+        onQuit={quitGame}
+      />
     </ScreenContainer>
   );
 };
@@ -681,20 +779,10 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(27,27,47,0.35)',
     backgroundColor: 'rgba(27,27,47,0.18)',
   },
-  starWrapper: { position: 'absolute', top: 0, height: STAR_SIZE },
-  star: {
-    width: STAR_SIZE,
-    height: STAR_SIZE,
-    borderRadius: 20,
-    borderWidth: 3,
-    borderColor: theme.colors.ink,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 2,
-    paddingHorizontal: 4,
-  },
-  starPicture: { width: 36, height: 36 },
-  starGlow: { borderColor: theme.colors.rewardStar, borderWidth: 5, backgroundColor: theme.colors.cream },
+  starWrapper: { position: 'absolute', top: 0 },
+  starPress: { width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' },
+  starSvg: { position: 'absolute', left: 0, top: 0 },
+  starContent: { alignItems: 'center', justifyContent: 'center', paddingTop: 5 },
   starCaught: { opacity: 0.35 },
   resultOverlay: {
     ...StyleSheet.absoluteFillObject,
@@ -747,6 +835,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, width: '100%' },
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(27,27,47,0.7)', alignItems: 'center', justifyContent: 'center', padding: 24 },
-  modalCard: { width: '100%', maxWidth: 340, gap: 12, backgroundColor: theme.colors.panel, borderRadius: 22, borderWidth: 3, borderColor: theme.colors.panelRim, padding: 20 },
 });

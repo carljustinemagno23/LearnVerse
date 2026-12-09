@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BackHandler, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { IconTile } from '../components/IconTile';
@@ -17,7 +17,7 @@ interface GameSelectScreenProps {
 /** Games are planets on a galaxy map. The first game is at the bottom and the path climbs upward. */
 export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({ navigation }) => {
   const [wallet, setWallet] = useState(0);
-  const [grade, setGrade] = useState<number | null>(null);
+  const [grade, setGrade] = useState<2 | 3 | null>(null);
   const isFocused = useIsFocused();
 
   useEffect(() => {
@@ -27,7 +27,7 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({ navigation }
         const [points, player] = await Promise.all([getWalletPoints(), getPlayer()]);
         if (!active) return;
         setWallet(points);
-        setGrade(player?.grade_level ?? null);
+        setGrade(player?.grade_level === 2 ? 2 : player?.grade_level === 3 ? 3 : null);
       } catch (error) {
         console.error('Unable to load points on game select:', error);
       }
@@ -65,21 +65,27 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({ navigation }
         <View style={styles.lexiRow}>
           <LexiBubble pose="thinking" size={64} message="Choose a learning adventure!" textSize={12} />
         </View>
-        <View style={styles.gameGrid}>
-          {getGameRegistry(grade === 2 ? 2 : 3).map((game, index) => (
-            <Pressable
-              key={game.id}
-              onPress={() => navigation.navigate('LearningPath', { gameId: game.id })}
-              style={styles.gameCard}
-              accessibilityRole="button"
-              accessibilityLabel={`${game.title} game path`}
-            >
-              <CartoonText size={14} color={theme.colors.ink} mode="outline" style={styles.gameNumber}>{index + 1}</CartoonText>
-              <CartoonText size={18} color={theme.colors.ink} mode="simple" style={styles.gameTitle}>{game.title}</CartoonText>
-              <CartoonText size={12} color={theme.colors.ink} mode="simple">Ready</CartoonText>
-            </Pressable>
-          ))}
-        </View>
+        {grade === null ? (
+          <View style={styles.loadingRow}>
+            <ActivityIndicator color={theme.colors.rewardStar} size="large" />
+          </View>
+        ) : (
+          <View style={styles.gameGrid}>
+            {getGameRegistry(grade).map((game, index) => (
+              <Pressable
+                key={game.id}
+                onPress={() => navigation.navigate('LearningPath', { gameId: game.id })}
+                style={styles.gameCard}
+                accessibilityRole="button"
+                accessibilityLabel={`${game.title} game path`}
+              >
+                <CartoonText size={14} color={theme.colors.ink} mode="outline" style={styles.gameNumber}>{index + 1}</CartoonText>
+                <CartoonText size={18} color={theme.colors.ink} mode="simple" style={styles.gameTitle}>{game.title}</CartoonText>
+                <CartoonText size={12} color={theme.colors.ink} mode="simple">Ready</CartoonText>
+              </Pressable>
+            ))}
+          </View>
+        )}
       </ScrollView>
     </ScreenContainer>
   );
@@ -90,6 +96,7 @@ const styles = StyleSheet.create({
   title: { textAlign: 'center', marginTop: 4, width: '100%' },
   scroll: { flex: 1, width: '100%' },
   lexiRow: { width: '100%', marginVertical: 8 },
+  loadingRow: { width: '100%', minHeight: 160, alignItems: 'center', justifyContent: 'center' },
   gameGrid: { width: '100%', gap: 12, paddingBottom: 24 },
   gameCard: {
     minHeight: 96,

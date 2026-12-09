@@ -2,8 +2,8 @@
 
 ## Starting a game level
 
-`WelcomeScreen` routes a returning learner to Home and a new learner to
-Onboarding. Home opens `GameSelectScreen`; selecting one of the 12 games opens
+After the launch animation the app opens Home for a returning learner or
+Onboarding for a new learner. Home opens `GameSelectScreen`; selecting a game opens
 its `LearningPathScreen`. Only the next unlocked level is playable. The learner
 continues through `InstructionScreen`, which replaces itself with that game's
 screen.
@@ -42,7 +42,7 @@ the attempt history used for mastery and points remains available.
 ## Flow summary
 
 ```text
-Launch → Welcome → (Onboarding for a new learner) → Home → GameSelect
+Launch → (Onboarding for a new learner) → Home → GameSelect
   → LearningPath → Instruction → Mini-game
   → answer → recordAnswer → DDA + attempt + points + mastery
   → next level / next tier / game complete → LearningPath or GameSelect

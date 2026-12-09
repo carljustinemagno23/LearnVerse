@@ -16,6 +16,5 @@ export const brandAssets = {
   appIcon: Platform.OS === 'web' ? '/brand/learnverse-app-icon.png' : require('../../assets/brand/learnverse-app-icon.png'),
   logo: Platform.OS === 'web' ? '/brand/learnverse-logo.png' : require('../../assets/brand/learnverse-logo.png'),
   homeLogo: Platform.OS === 'web' ? '/brand/learnverse-logo-transparent.png' : require('../../assets/brand/learnverse-logo-transparent.png'),
-  fullLogo: Platform.OS === 'web' ? '/brand/learnverse-logo-full.png' : require('../../assets/brand/learnverse-logo-full.png'),
   icons,
 };

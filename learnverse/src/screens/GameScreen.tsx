@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
@@ -8,6 +8,7 @@ import { GameButton } from '../components/GameButton';
 import { CurrencyPill } from '../components/CurrencyPill';
 import { CartoonText } from '../components/CartoonText';
 import { LexiBubble } from '../components/Lexi';
+import { GamePauseOverlay } from '../components/GamePauseOverlay';
 import { useTouchFeedback } from '../components/GloveOverlay';
 import { theme } from '../theme';
 import { createDeckPicker } from '../games/deckPicker';
@@ -155,6 +156,10 @@ export const GameScreen: React.FC<GameScreenProps> = ({ navigation, route }) => 
     setHintMessage('');
     setSeconds(stage === 'Hard' ? 20 : stage === 'Normal' ? 25 : 30);
   }, [deck, grade, level, questions, stage, tier]);
+
+  useEffect(() => () => {
+    void stopNarrator();
+  }, []);
 
   useEffect(() => {
     if (!question || busy || handled.current || paused || pauseOpen) return;
@@ -377,6 +382,18 @@ export const GameScreen: React.FC<GameScreenProps> = ({ navigation, route }) => 
       : [...current, index]);
   };
 
+  /** Leave the game cleanly: stop the clock/voice and return to the level path. */
+  const quitGame = useCallback(() => {
+    setPauseOpen(false);
+    setPaused(false);
+    setBusy(false);
+    setHintOpen(false);
+    handled.current = false;
+    answerLock.current = null;
+    void stopNarrator();
+    navigation.popTo('LearningPath', { gameId });
+  }, [gameId, navigation]);
+
   if (!payload) {
     return (
       <ScreenContainer>
@@ -391,7 +408,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ navigation, route }) => 
   return (
     <ScreenContainer>
       <View style={styles.header}>
-        <Pressable onPress={() => navigation.goBack()} style={styles.exit} accessibilityRole="button" accessibilityLabel="Quit level">
+        <Pressable onPress={quitGame} style={styles.exit} accessibilityRole="button" accessibilityLabel="Quit level">
           <CartoonText size={16} color={theme.colors.ink} mode="simple">QUIT</CartoonText>
         </Pressable>
         <CartoonText size={15} color={theme.colors.text} mode="outline" style={styles.levelLabel}>{`${tier} · L${level}`}</CartoonText>
@@ -493,20 +510,13 @@ export const GameScreen: React.FC<GameScreenProps> = ({ navigation, route }) => 
           </View>
         </View>
       </Modal>
-      <Modal visible={pauseOpen} transparent animationType="fade" onRequestClose={() => { setPauseOpen(false); setPaused(false); }}>
-        <View style={styles.modalBackdrop}>
-          <View style={styles.modalCard}>
-            <CartoonText size={22} color={theme.colors.ink} mode="outline">Paused</CartoonText>
-            <GameButton label="Resume" variant="green" height={52} onPress={() => { setPauseOpen(false); setPaused(false); }} />
-            <GameButton label={`Sound ${soundOn ? 'On' : 'Off'}`} variant="blue" height={52} onPress={() => void toggleSound()} />
-            <GameButton label="Quit" variant="red" height={52} onPress={() => {
-              setPauseOpen(false);
-              setPaused(false);
-              navigation.navigate('LearningPath', { gameId });
-            }} />
-          </View>
-        </View>
-      </Modal>
+      <GamePauseOverlay
+        visible={pauseOpen}
+        soundOn={soundOn}
+        onResume={() => { setPauseOpen(false); setPaused(false); }}
+        onToggleSound={() => void toggleSound()}
+        onQuit={quitGame}
+      />
     </ScreenContainer>
   );
 };

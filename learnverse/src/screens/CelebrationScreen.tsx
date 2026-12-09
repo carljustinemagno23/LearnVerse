@@ -28,6 +28,7 @@ type CelebrationParams = {
 type CelebrationStack = {
   Celebration: CelebrationParams | undefined;
   LearningPath: { gameId: string } | undefined;
+  GameSelect: undefined;
   Home: undefined;
   Game: { gameId: string; tier?: 'Beginner' | 'Intermediate' | 'Advanced'; level?: number } | undefined;
 };
@@ -146,7 +147,7 @@ export const CelebrationScreen: React.FC<CelebrationScreenProps> = ({ navigation
     if (handled.current) return;
     handled.current = true;
     if (route.params?.gameId) {
-      navigation.navigate('LearningPath', { gameId: route.params.gameId });
+      navigation.popTo('LearningPath', { gameId: route.params.gameId });
     } else {
       navigation.navigate('Home');
     }
@@ -167,9 +168,11 @@ export const CelebrationScreen: React.FC<CelebrationScreenProps> = ({ navigation
     }
     handled.current = true;
     navigation.reset({
-      index: 1,
+      index: 3,
       routes: [
         { name: 'Home' },
+        { name: 'GameSelect' },
+        { name: 'LearningPath', params: { gameId: currentGame } },
         {
           name: 'Game',
           params: {

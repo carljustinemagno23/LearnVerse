@@ -4,6 +4,7 @@ import { useIsFocused } from '@react-navigation/native';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { GameButton } from '../components/GameButton';
 import { CartoonText } from '../components/CartoonText';
+import { Lexi } from '../components/Lexi';
 import { getPlayer, getWalletPoints } from '../db/repositories';
 import { getLearnerProgressSummary, LearnerProgressSummary } from '../progression/repository';
 import { greetHome, stopNarrator } from '../services/speech';
@@ -17,7 +18,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
   const isFocused = useIsFocused();
   const [nickname, setNickname] = useState('friend');
   const [grade, setGrade] = useState<number | null>(null);
-  const [avatar, setAvatar] = useState('🦊');
   const [progress, setProgress] = useState<LearnerProgressSummary | null>(null);
   const [wallet, setWallet] = useState(0);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -35,7 +35,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
         if (active) {
           if (player?.nickname) setNickname(player.nickname);
           setGrade(player?.grade_level ?? null);
-          setAvatar(player?.avatar ?? '🦊');
           setProgress(summary);
           setWallet(points);
         }
@@ -155,18 +154,22 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
       <View style={styles.lexiArea} onTouchStart={resetIdle}>
         {grade ? (
           <>
-          <CartoonText size={42} color={theme.colors.text} mode="simple">{avatar}</CartoonText>
-            <CartoonText size={28} color={theme.colors.text} mode="outline" style={styles.welcome}>
-              {`Welcome back, ${nickname}!`}
-            </CartoonText>
-            <CartoonText size={14} color={theme.colors.text} mode="simple" style={styles.subWelcome}>
-              Ready to learn more today?
-            </CartoonText>
+            <Lexi pose="hello" size={112} accessibilityLabel="Lexi the fox" />
+            <View style={styles.welcomeTextWrap}>
+              <CartoonText size={28} color={theme.colors.text} mode="outline" style={styles.welcome}>
+                {`Welcome back, ${nickname}!`}
+              </CartoonText>
+              <CartoonText size={14} color={theme.colors.text} mode="simple" style={styles.subWelcome}>
+                Ready to learn more today?
+              </CartoonText>
+            </View>
           </>
         ) : (
-          <CartoonText size={22} color={theme.colors.text} mode="outline" style={styles.welcome}>
-            Start your journey!
-          </CartoonText>
+          <View style={styles.welcomeTextWrap}>
+            <CartoonText size={22} color={theme.colors.text} mode="outline" style={styles.welcome}>
+              Start your journey!
+            </CartoonText>
+          </View>
         )}
       </View>
 
@@ -200,12 +203,18 @@ const styles = StyleSheet.create({
     width: '100%',
     paddingTop: 8,
     paddingBottom: 4,
+    zIndex: 2,
   },
   statRow: {
     flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'center',
     gap: 8,
+    paddingVertical: 6,
+    paddingHorizontal: 4,
+    borderRadius: 18,
+    // Opaque so drifting stars can never show through the stat labels.
+    backgroundColor: theme.colors.bgTop,
   },
   statItem: {
     alignItems: 'center',
@@ -222,11 +231,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 20,
-    maxHeight: 200,
+    maxHeight: 220,
+    zIndex: 2,
+  },
+  welcomeTextWrap: {
+    alignItems: 'center',
+    marginTop: 4,
+    paddingHorizontal: 16,
+    paddingVertical: 6,
+    borderRadius: 18,
+    // Keeps the moving background behind the words, never between letters.
+    backgroundColor: theme.colors.bgTop,
   },
   welcome: {
     textAlign: 'center',
-    marginBottom: 4,
+    marginBottom: 2,
   },
   subWelcome: {
     textAlign: 'center',
@@ -238,6 +257,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 14,
     paddingBottom: 24,
+    zIndex: 2,
   },
   homeCardGrid: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
   homeCard: { width: '47%', minWidth: 0, minHeight: 76, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 3, borderColor: theme.colors.ink, borderRadius: 16, paddingHorizontal: 6 },

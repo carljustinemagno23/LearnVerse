@@ -59,7 +59,7 @@ export const InstructionScreen: React.FC<InstructionScreenProps> = ({ navigation
           variant="green"
           height={54}
           textSize={18}
-          onPress={() => navigation.navigate('Game', {
+          onPress={() => navigation.replace('Game', {
             gameId: game.id,
             tier: route.params?.tier,
             level: route.params?.level,

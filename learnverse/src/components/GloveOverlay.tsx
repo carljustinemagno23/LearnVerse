@@ -36,6 +36,38 @@ const TouchCaptureView = View as React.ComponentType<ViewProps & {
   onTouchStartCapture?: (event: GestureResponderEvent) => void;
 }>;
 
+interface TouchPoint {
+  pageX?: number;
+  pageY?: number;
+  clientX?: number;
+  clientY?: number;
+}
+
+interface NativeTouchEventLike {
+  touches?: ReadonlyArray<TouchPoint>;
+  changedTouches?: ReadonlyArray<TouchPoint>;
+  pageX?: number;
+  pageY?: number;
+  clientX?: number;
+  clientY?: number;
+}
+
+/**
+ * Reads the touch position from the shape React Native Web actually sends.
+ * Web browsers can omit `nativeEvent.pageX/pageY`, so we also look inside
+ * `touches`/`changedTouches` before falling back to client coordinates.
+ */
+function readTouchPoint(event: GestureResponderEvent): { x: number; y: number } | null {
+  const native = event.nativeEvent as unknown as NativeTouchEventLike;
+  const touch = native.touches?.[0] ?? native.changedTouches?.[0];
+  const x = touch?.pageX ?? native.pageX ?? touch?.clientX ?? native.clientX;
+  const y = touch?.pageY ?? native.pageY ?? touch?.clientY ?? native.clientY;
+  if (typeof x !== 'number' || typeof y !== 'number' || !Number.isFinite(x) || !Number.isFinite(y)) {
+    return null;
+  }
+  return { x, y };
+}
+
 const PointingGlove: React.FC = () => (
   <Svg width={GLOVE_SIZE} height={GLOVE_SIZE} viewBox="0 0 72 72">
     <Path
@@ -190,8 +222,9 @@ export const GloveOverlay: React.FC<GloveOverlayProps> = ({ children, reduceMoti
   const api = useMemo(() => ({ celebrate }), [celebrate]);
 
   const captureTouch = useCallback((event: GestureResponderEvent) => {
-    const { pageX, pageY } = event.nativeEvent;
-    show(pageX, pageY, 'point');
+    const point = readTouchPoint(event);
+    if (!point) return;
+    show(point.x, point.y, 'point');
   }, [show]);
 
   return (
@@ -218,10 +251,16 @@ const styles = StyleSheet.create({
     zIndex: 10000,
     width: GLOVE_SIZE,
     height: GLOVE_SIZE,
-    shadowColor: theme.ink,
-    shadowOpacity: 0.3,
-    shadowRadius: 2,
-    shadowOffset: { width: 1, height: 2 },
+    // Web paints shadow*-style props as a grey box around SVG children.
+    ...(Platform.select({
+      web: {},
+      default: {
+        shadowColor: theme.ink,
+        shadowOpacity: 0.3,
+        shadowRadius: 2,
+        shadowOffset: { width: 1, height: 2 },
+      },
+    }) ?? {}),
   },
   ripple: {
     position: 'absolute',
