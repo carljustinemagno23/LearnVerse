@@ -7,6 +7,12 @@ import { theme } from '../theme';
 
 export type MapNodeState = 'done' | 'current' | 'open' | 'locked';
 
+/** Fixed 2-decimal number so the path never contains exponent notation. */
+function fix(value: number): string {
+  const fixed = value.toFixed(2);
+  return fixed === '-0.00' ? '0.00' : fixed;
+}
+
 export interface MapNode {
   key: string;
   /** Short text inside the node, usually the level number. */
@@ -115,10 +121,10 @@ export const PathMap: React.FC<PathMapProps> = ({ nodes, mapTheme = 'planet', on
 
   let d = '';
   points.forEach((p, i) => {
-    if (i === 0) { d = `M${p.x} ${p.y}`; return; }
+    if (i === 0) { d = `M${fix(p.x)} ${fix(p.y)}`; return; }
     const prev = points[i - 1];
     const mid = (prev.y + p.y) / 2;
-    d += ` C${prev.x} ${mid} ${p.x} ${mid} ${p.x} ${p.y}`;
+    d += ` C${fix(prev.x)} ${fix(mid)} ${fix(p.x)} ${fix(mid)} ${fix(p.x)} ${fix(p.y)}`;
   });
 
   const focusIndex = Math.max(0, nodes.findIndex((n) => n.state === 'current'));

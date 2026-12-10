@@ -42,14 +42,22 @@ interface StarBackgroundProps {
 
 const ReanimatedView = Animated.View;
 
+/** Fixed 2-decimal number for SVG paths; avoids exponent notation and "-0.00". */
+function fix(value: number): string {
+  const fixed = value.toFixed(2);
+  return fixed === '-0.00' ? '0.00' : fixed;
+}
+
 function starPoints(points: number, outerRadius: number, innerRadius: number): string {
   let d = '';
   const angleStep = Math.PI / points;
   for (let i = 0; i < points * 2; i += 1) {
     const radius = i % 2 === 0 ? outerRadius : innerRadius;
     const theta = i * angleStep - Math.PI / 2;
-    const px = Math.cos(theta) * radius;
-    const py = Math.sin(theta) * radius;
+    // Raw Math.cos/sin values come out as 4.28e-16 style decimals, which
+    // react-native-svg rejects ("Invalid number formatting character").
+    const px = fix(Math.cos(theta) * radius);
+    const py = fix(Math.sin(theta) * radius);
     d += `${i === 0 ? 'M' : 'L'}${px} ${py} `;
   }
   return `${d}Z`;
@@ -132,7 +140,10 @@ const StarShape: React.FC<{
         ) : shape.type === 'star' ? (
           <Polygon points={starPoints(shape.points, shape.outerRadius, shape.innerRadius)} fill={color} />
         ) : (
-          <Path d={`M${size / 2} 0 L${size / 2} ${size} M0 ${size / 2} L${size} ${size / 2}`} stroke={color} strokeWidth={2} />
+          <>
+            <Path d={`M${fix(size / 2)} 0 L${fix(size / 2)} ${fix(size)}`} stroke={color} strokeWidth={2} />
+            <Path d={`M0 ${fix(size / 2)} L${fix(size)} ${fix(size / 2)}`} stroke={color} strokeWidth={2} />
+          </>
         )}
       </Svg>
     </ReanimatedView>
