@@ -42,8 +42,39 @@ export interface HintCatalogEntry {
 /**
  * Single content read path for every mini-game and the DDA engine.
  * The grade always comes from the saved learner, never from the UI.
+ *
+ * Every level has its own Easy / Normal / Hard pool. A pool can be empty when a
+ * dataset has a hole, and the DDA will still walk the learner into it, so the
+ * read falls back to the next lower difficulty and logs the substitution
+ * instead of handing back zero rounds.
  */
 export async function getQuestions(
+  game: string,
+  grade: number,
+  tier: Tier,
+  level: number,
+  stage: Stage
+): Promise<Question[]> {
+  const rows = await queryQuestions(game, grade, tier, level, stage);
+  if (rows.length > 0) return rows;
+
+  const fallback = LOWER_STAGE[stage];
+  if (!fallback) return [];
+
+  console.warn(
+    `[content] No ${stage} rounds for ${game} grade ${grade} ${tier} L${level}; using ${fallback} rounds instead.`
+  );
+  return queryQuestions(game, grade, tier, level, fallback);
+}
+
+/** Difficulty to try when a stage pool is empty. */
+const LOWER_STAGE: Record<Stage, Stage | null> = {
+  Easy: null,
+  Normal: 'Easy',
+  Hard: 'Normal',
+};
+
+async function queryQuestions(
   game: string,
   grade: number,
   tier: Tier,

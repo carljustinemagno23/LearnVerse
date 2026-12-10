@@ -72,6 +72,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ navigation, route }) => 
   const [comboAnswers, setComboAnswers] = useState<string[]>([]);
   const [feedback, setFeedback] = useState('Choose the best answer!');
   const [hintOpen, setHintOpen] = useState(false);
+  const [missingContent, setMissingContent] = useState(false);
   const [hintIndex, setHintIndex] = useState(0);
   const [hintMessage, setHintMessage] = useState('');
   const [removedChoices, setRemovedChoices] = useState<string[]>([]);
@@ -135,9 +136,11 @@ export const GameScreen: React.FC<GameScreenProps> = ({ navigation, route }) => 
       roundCorrect.current = 0;
       const rows = await getQuestions(gameId, learnerGrade, progress.tier, progress.level, progress.stage);
       if (!active) return;
+      setMissingContent(rows.length === 0);
       setQuestions(rows);
     })().catch((error) => {
       console.error('Unable to start game:', error);
+      setMissingContent(true);
       setFeedback('This level could not be loaded.');
     });
     return () => { active = false; };
@@ -393,6 +396,23 @@ export const GameScreen: React.FC<GameScreenProps> = ({ navigation, route }) => 
     void stopNarrator();
     navigation.popTo('LearningPath', { gameId });
   }, [gameId, navigation]);
+
+  if (missingContent) {
+    return (
+      <ScreenContainer>
+        <View style={styles.centered}>
+          <LexiBubble pose="worried" size={96} message="This level has no questions yet." textSize={14} />
+          <GameButton
+            label="Back to path"
+            variant="yellow"
+            height={52}
+            width="70%"
+            onPress={() => navigation.popTo('LearningPath', { gameId })}
+          />
+        </View>
+      </ScreenContainer>
+    );
+  }
 
   if (!payload) {
     return (
