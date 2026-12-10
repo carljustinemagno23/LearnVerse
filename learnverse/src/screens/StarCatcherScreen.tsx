@@ -785,7 +785,7 @@ const styles = StyleSheet.create({
   starContent: { alignItems: 'center', justifyContent: 'center', paddingTop: 5 },
   starCaught: { opacity: 0.35 },
   resultOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(27,27,47,0.28)',

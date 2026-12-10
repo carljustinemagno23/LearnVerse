@@ -1,5 +1,8 @@
+import type { ViewStyle } from 'react-native';
+
 const baseTheme = {
   colors: {
+    bg: '#4F5CC4',
     bgTop: '#5060BB',
     bgBottom: '#4553A6',
     panel: '#8FE3CF',
@@ -20,17 +23,21 @@ const baseTheme = {
     locked: '#8A7FB0',
     lockedDark: '#5F5585',
     lexiOrange: '#F4A950',
-    cream: '#FFF0B3',
-    ink: '#1B1B2F',
+    cream: '#FFF6D6',
+    ink: '#231660',
     white: '#C9F2E6',
-    mint: '#8FE3CF',
+    mint: '#7FE3C8',
     coral: '#F4A25C',
     violet: '#B9A6FF',
     sky: '#8EC5FF',
-    lilac: '#B9A6FF',
-    pink: '#FFB8D9',
-    yellow: '#F8EC55',
+    lilac: '#BBA6FF',
+    pink: '#FF9CC2',
+    yellow: '#FFD23F',
     yellowBorder: '#1B1B2F',
+    orange: '#FFA63D',
+    orangeShadow: '#F59A23',
+    purple: '#6B3FD1',
+    muted: '#4A3A8A',
   },
   fonts: {
     regular: 'Fredoka_500Medium',
@@ -42,8 +49,12 @@ const baseTheme = {
     button: 16,
     panel: 20,
     tile: 18,
-    pill: 24,
+    pill: 20,
+    card: 26,
+    bigButton: 28,
   },
+  /** Every chunky outline uses this width. */
+  borderWidth: 3,
   spacing: {
     xs: 4,
     sm: 8,
@@ -107,8 +118,8 @@ export const theme = {
   // Backward compatibility aliases (don't overwrite background config)
   surface: colors.panelInset,
   border: colors.ink,
-  bg: colors.bgTop,
-  muted: colors.ink,
+  bg: colors.bg,
+  muted: colors.muted,
   accent: colors.rewardStar,
 } as const;
 
@@ -122,4 +133,50 @@ export function getButtonColors(variant: ButtonVariant) {
 export function scaleSize(n: number, width: number): number {
   const scale = Math.max(baseTheme.layout.minScale, Math.min(baseTheme.layout.maxScale, width / baseTheme.layout.baseWidth));
   return n * scale;
+}
+
+/**
+ * Chunky button geometry, shared by every screen.
+ *
+ * A chunky button is two Views: a solid ink View drawn behind the face and
+ * nudged 6px down, and the face on top with a 3px ink border. No boxShadow,
+ * no elevation.
+ */
+export const chunkyButton = {
+  borderWidth: baseTheme.borderWidth,
+  shadowOffset: 6,
+  defaultRadius: baseTheme.radius.bigButton,
+} as const;
+
+export interface ChunkyButtonStyles {
+  /** Wrapper: relative, reserves the strip of ink exposed under the face. */
+  wrap: ViewStyle;
+  /** The solid ink View placed behind the face. */
+  shadow: ViewStyle;
+  /** The visible face: color fill plus the 3px ink outline. */
+  face: ViewStyle;
+}
+
+export function chunkyButtonStyles(
+  faceColor: string,
+  radius: number = chunkyButton.defaultRadius
+): ChunkyButtonStyles {
+  return {
+    wrap: { position: 'relative', paddingBottom: chunkyButton.shadowOffset },
+    shadow: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      top: chunkyButton.shadowOffset,
+      bottom: 0,
+      borderRadius: radius,
+      backgroundColor: colors.ink,
+    },
+    face: {
+      borderWidth: chunkyButton.borderWidth,
+      borderColor: colors.ink,
+      borderRadius: radius,
+      backgroundColor: faceColor,
+    },
+  };
 }

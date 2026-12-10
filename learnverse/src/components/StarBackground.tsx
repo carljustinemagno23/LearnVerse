@@ -199,7 +199,7 @@ export const StarBackground: React.FC<StarBackgroundProps> = ({ intensity = 'ful
 
 const styles = StyleSheet.create({
   container: { backgroundColor: theme.colors.bgTop },
-  base: { ...StyleSheet.absoluteFillObject, backgroundColor: theme.colors.bgTop },
-  objects: { ...StyleSheet.absoluteFillObject, overflow: 'hidden' },
+  base: { ...StyleSheet.absoluteFill, backgroundColor: theme.colors.bgTop },
+  objects: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
   starContainer: { position: 'absolute' },
 });

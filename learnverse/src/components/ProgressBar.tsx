@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     paddingRight: 6,
   },
   stripes: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(255,255,255,0.15)',
   },
   percent: {

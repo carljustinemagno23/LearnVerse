@@ -535,7 +535,7 @@ const styles = StyleSheet.create({
   passSegment: { borderLeftWidth: 3, borderLeftColor: theme.colors.ink },
   scroll: { flex: 1, width: '100%' },
   playArea: { flex: 1, width: '100%', overflow: 'hidden', borderRadius: 16 },
-  correctGlowOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(92,232,137,0.28)', borderWidth: 3, borderColor: '#5CE889', borderRadius: 16 },
+  correctGlowOverlay: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(92,232,137,0.28)', borderWidth: 3, borderColor: '#5CE889', borderRadius: 16 },
   scrollContent: { gap: 10, paddingBottom: 12 },
   card: { width: '100%', backgroundColor: theme.colors.panelInset, borderWidth: 3, borderColor: theme.colors.panelRim, borderRadius: 18, padding: 14, gap: 10 },
   stem: { textAlign: 'center' },

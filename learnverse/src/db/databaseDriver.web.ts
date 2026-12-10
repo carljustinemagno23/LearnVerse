@@ -2,16 +2,73 @@ import initSqlJs from 'sql.js';
 import type { Database as SqlJsDatabase } from 'sql.js';
 import type { SqliteBindValue, SqliteDatabase, SqliteRunResult } from './databaseTypes';
 
-const wasmUrl = require('sql.js/dist/sql-wasm.wasm') as string;
+const wasmAsset = require('sql.js/dist/sql-wasm.wasm') as string;
+const wasmAssetPath = wasmAsset.replace(/^[./]+/, '');
 const storageDatabaseName = 'learnverse-sqlite';
 const storageStoreName = 'databases';
 
 let sqlRuntime: ReturnType<typeof initSqlJs> | undefined;
 let indexedDatabase: Promise<IDBDatabase> | undefined;
 
+/**
+ * URLs the wasm file may live at: the emitted asset path first, then the same
+ * path resolved against the page so a deploy under a sub-path still works.
+ */
+function wasmUrls(): string[] {
+  const urls = [wasmAsset];
+  const base = typeof document === 'undefined' ? undefined : document.baseURI;
+  if (base) {
+    try {
+      urls.push(new URL(wasmAssetPath, base).href);
+    } catch {
+      // Keep the emitted path when the base cannot be parsed.
+    }
+  }
+  return Array.from(new Set(urls));
+}
+
+/**
+ * Fetches the wasm bytes ourselves and hands them to sql.js. Passing
+ * `wasmBinary` skips the loader's own fetch, which fails silently on hosts
+ * that serve .wasm with the wrong content type or from a different path.
+ */
+const WASM_MAGIC = [0x00, 0x61, 0x73, 0x6d];
+
+/** Hosts with a catch-all rewrite answer missing files with index.html, so check the bytes. */
+function isWasmBinary(bytes: ArrayBuffer): boolean {
+  if (bytes.byteLength < 4) return false;
+  const head = new Uint8Array(bytes, 0, 4);
+  return WASM_MAGIC.every((byte, index) => head[index] === byte);
+}
+
+async function loadWasmBinary(): Promise<ArrayBuffer> {
+  const failures: string[] = [];
+  for (const url of wasmUrls()) {
+    try {
+      const response = await fetch(url, { credentials: 'same-origin' });
+      if (!response.ok) {
+        failures.push(`${url} (HTTP ${response.status})`);
+        continue;
+      }
+      const bytes = await response.arrayBuffer();
+      if (!isWasmBinary(bytes)) {
+        failures.push(`${url} (served ${bytes.byteLength} bytes that are not wasm; check the host's rewrites)`);
+        continue;
+      }
+      return bytes;
+    } catch (error) {
+      failures.push(`${url} (${error instanceof Error ? error.message : String(error)})`);
+    }
+  }
+  throw new Error(`Unable to load the SQLite web engine: ${failures.join(', ')}.`);
+}
+
 function getSqlRuntime(): ReturnType<typeof initSqlJs> {
   if (!sqlRuntime) {
-    sqlRuntime = initSqlJs({ locateFile: () => wasmUrl });
+    sqlRuntime = loadWasmBinary().then((wasmBinary) => initSqlJs({ wasmBinary }));
+    sqlRuntime.catch(() => {
+      sqlRuntime = undefined;
+    });
   }
   return sqlRuntime;
 }

@@ -115,7 +115,7 @@ export default function App() {
     <SafeAreaProvider>
       <GloveOverlay reduceMotion={reduceMotion} enabled={showGlove}>
       <View style={styles.root}>
-        <StatusBar barStyle="light-content" backgroundColor={theme.bg} />
+        <StatusBar barStyle="light-content" />
         {initError ? (
           <SafeAreaView style={styles.loadingContainer}>
             <Text style={styles.errorTitle}>LearnVerse could not start</Text>

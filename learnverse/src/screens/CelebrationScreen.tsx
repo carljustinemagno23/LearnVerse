@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
   pointsCard: { padding: 12, width: '100%', alignItems: 'center' },
   trophyCard: { padding: 12, width: '100%', alignItems: 'center', gap: 4 },
   trophyCardWrap: { width: '100%' },
-  confettiLayer: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
+  confettiLayer: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   confetti: { position: 'absolute', fontSize: 24 },
   coin: { position: 'absolute', zIndex: 2, fontSize: 28 },
 });

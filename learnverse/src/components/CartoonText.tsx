@@ -103,7 +103,7 @@ export const CartoonText: React.FC<CartoonTextProps> = ({
 
 const styles = StyleSheet.create({
   text: { includeFontPadding: false, textAlign: 'center', fontWeight: '700' },
-  shadowText: { ...StyleSheet.absoluteFillObject, color: theme.colors.textOutline, textShadowColor: theme.colors.textOutline, textShadowRadius: 0 },
-  outlineText: { ...StyleSheet.absoluteFillObject, color: theme.colors.textOutline },
+  shadowText: { ...StyleSheet.absoluteFill, color: theme.colors.textOutline, textShadowColor: theme.colors.textOutline, textShadowRadius: 0 },
+  outlineText: { ...StyleSheet.absoluteFill, color: theme.colors.textOutline },
   fillText: { position: 'relative' },
 });

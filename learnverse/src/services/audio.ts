@@ -1,4 +1,4 @@
-import { Audio } from 'expo-av';
+import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 import { getSettings } from '../db/repositories';
 
 const correctSound = require('../../assets/audio/correct.wav');
@@ -6,16 +6,15 @@ const wrongSound = require('../../assets/audio/wrong.wav');
 const streakSound = require('../../assets/audio/streak.wav');
 const musicTrack = require('../../assets/audio/music.wav');
 
-let backgroundSound: Audio.Sound | null = null;
-const activeEffects = new Set<Audio.Sound>();
+let backgroundPlayer: AudioPlayer | null = null;
+const activeEffects = new Set<AudioPlayer>();
 let effectGeneration = 0;
 
 export async function initAudioMode(): Promise<void> {
   try {
-    await Audio.setAudioModeAsync({
-      playsInSilentModeIOS: true,
-      staysActiveInBackground: false,
-      shouldDuckAndroid: true,
+    await setAudioModeAsync({
+      playsInSilentMode: true,
+      interruptionMode: 'duckOthers',
     });
   } catch (error) {
     console.warn('Audio setup error:', error);
@@ -34,23 +33,25 @@ async function playEffect(source: number, scale = 1, volumeKey: VolumeKey = 'sfx
       : settings.sfx_volume;
   if (baseVolume <= 0.01) return;
 
-  const { sound } = await Audio.Sound.createAsync(source, {
-    shouldPlay: true,
-    volume: Math.max(0, Math.min(1, baseVolume * scale)),
-  });
+  const player = createAudioPlayer(source, { downloadFirst: true });
+  player.volume = Math.max(0, Math.min(1, baseVolume * scale));
   if (generation !== effectGeneration) {
-    await sound.unloadAsync();
+    player.remove();
     return;
   }
-  activeEffects.add(sound);
-  sound.setOnPlaybackStatusUpdate((status) => {
-    if (status.isLoaded && status.didJustFinish) {
-      activeEffects.delete(sound);
-      void sound.unloadAsync().catch((error: unknown) => {
-        console.warn('Unable to unload finished sound effect:', error);
-      });
+
+  activeEffects.add(player);
+  const subscription = player.addListener('playbackStatusUpdate', (status) => {
+    if (!status.didJustFinish) return;
+    subscription.remove();
+    activeEffects.delete(player);
+    try {
+      player.remove();
+    } catch (error) {
+      console.warn('Unable to release finished sound effect:', error);
     }
   });
+  player.play();
 }
 
 export async function playUiClick(): Promise<void> {
@@ -65,20 +66,20 @@ export async function playUiClick(): Promise<void> {
 
 export async function stopActiveSoundEffects(): Promise<void> {
   effectGeneration += 1;
-  const sounds = Array.from(activeEffects);
+  const players = Array.from(activeEffects);
   activeEffects.clear();
-  await Promise.all(sounds.map(async (sound) => {
+  for (const player of players) {
     try {
-      await sound.stopAsync();
+      player.pause();
     } catch (error) {
       console.warn('Unable to stop game sound effect:', error);
     }
     try {
-      await sound.unloadAsync();
+      player.remove();
     } catch (error) {
-      console.warn('Unable to unload game sound effect:', error);
+      console.warn('Unable to release game sound effect:', error);
     }
-  }));
+  }
 }
 
 export async function playCorrectSound(): Promise<void> {
@@ -124,35 +125,30 @@ export async function startBackgroundMusic(): Promise<void> {
       return;
     }
 
-    if (backgroundSound) {
-      const status = await backgroundSound.getStatusAsync();
-      if (status.isLoaded) {
-        await backgroundSound.setVolumeAsync(settings.music_volume);
-        if (!status.isPlaying) await backgroundSound.playAsync();
-        return;
-      }
-      backgroundSound = null;
+    if (backgroundPlayer) {
+      backgroundPlayer.volume = settings.music_volume;
+      if (!backgroundPlayer.playing) backgroundPlayer.play();
+      return;
     }
 
-    const { sound } = await Audio.Sound.createAsync(musicTrack, {
-      isLooping: true,
-      shouldPlay: true,
-      volume: settings.music_volume,
-    });
-    backgroundSound = sound;
+    const player = createAudioPlayer(musicTrack, { downloadFirst: true });
+    player.loop = true;
+    player.volume = settings.music_volume;
+    backgroundPlayer = player;
+    player.play();
   } catch (error) {
     console.warn('Background music could not start:', error);
   }
 }
 
 export async function stopBackgroundMusic(): Promise<void> {
-  const sound = backgroundSound;
-  backgroundSound = null;
-  if (!sound) return;
+  const player = backgroundPlayer;
+  backgroundPlayer = null;
+  if (!player) return;
 
   try {
-    await sound.stopAsync();
-    await sound.unloadAsync();
+    player.pause();
+    player.remove();
   } catch (error) {
     console.warn('Background music could not stop cleanly:', error);
   }
