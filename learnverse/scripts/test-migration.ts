@@ -156,7 +156,7 @@ async function main() {
     `SELECT (SELECT COUNT(*) FROM learners) + (SELECT COUNT(*) FROM trophies)
           + (SELECT COUNT(*) FROM daily_chest) + (SELECT COUNT(*) FROM scoreboard_entries)
           + (SELECT COUNT(*) FROM attempts) + (SELECT COUNT(*) FROM points_ledger)
-          + (SELECT COUNT(*) FROM hint_inventory) AS remaining;`
+          + (SELECT COUNT(*) FROM hint_inventory) + (SELECT COUNT(*) FROM seen_questions) AS remaining;`
   );
   assert(leftover?.remaining === 0, 'Reset left learner rows behind, which blocks a fresh onboarding.');
   const resetSettings = await db.getFirstAsync<{ content_grade: number | null }>(

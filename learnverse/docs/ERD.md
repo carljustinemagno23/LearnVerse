@@ -161,6 +161,11 @@ erDiagram
     text trophy_id PK
     integer unlocked_at
   }
+  seen_questions {
+    integer learner_id PK, FK
+    text question_id PK
+    integer seen_at
+  }
   scoreboard_entries {
     integer id PK
     integer learner_id FK "UNIQUE"
@@ -188,6 +193,7 @@ erDiagram
   learners ||--o{ daily_activity : starts
   learners ||--o| daily_chest : opens
   learners ||--o{ trophies : earns
+  learners ||--o{ seen_questions : has_seen
   learners ||--o{ scoreboard_entries : summarized_by
   levels ||--o{ progress : unlocks
   shop_items ||--o{ purchases : sold_as
@@ -203,8 +209,8 @@ erDiagram
 
 ## Indexes declared by migrations
 
-`idx_scoreboard_grade_points`, `idx_scoreboard_learner` (unique), `idx_questions_lookup`, `idx_questions_game`, `idx_questions_source`, `idx_attempts_learner_created`, `idx_attempts_window`, `idx_attempts_difficulty`, `idx_questions_difficulty`, `idx_attempts_difficulty_learner_time`, `idx_points_ledger_learner_time`, `idx_purchases_learner_time`, `idx_content_sources_title`, `idx_shop_items_sort`, and `idx_lexi_messages_type`.
+`idx_scoreboard_grade_points`, `idx_scoreboard_learner` (unique), `idx_questions_lookup`, `idx_questions_game`, `idx_questions_source`, `idx_attempts_learner_created`, `idx_attempts_window`, `idx_attempts_difficulty`, `idx_questions_difficulty`, `idx_attempts_difficulty_learner_time`, `idx_points_ledger_learner_time`, `idx_purchases_learner_time`, `idx_content_sources_title`, `idx_shop_items_sort`, `idx_lexi_messages_type`, and `idx_seen_questions_learner`.
 
 ## Version history
 
-Versions 1–8 contain prior schema and migration stages. Version 9 rebuilds the normalized level, progress, DDA, attempt, and question tables with tier/difficulty checks and adds the `questions.game` foreign key while copying all existing rows in the migration transaction. Version 10 migrates the local learner and scoreboard entry to Grade 3 and clears stale content-seed metadata without removing gameplay or points history. Version 11 adds DDA bar segments. Version 12 adds learner avatar selection and persistent daily chest and trophy state. `PRAGMA foreign_keys` is enabled during normal database initialization and restored after migrations; migration validation runs `PRAGMA foreign_key_check`.
+Versions 1–8 contain prior schema and migration stages. Version 9 rebuilds the normalized level, progress, DDA, attempt, and question tables with tier/difficulty checks and adds the `questions.game` foreign key while copying all existing rows in the migration transaction. Version 10 migrates the local learner and scoreboard entry to Grade 3 and clears stale content-seed metadata without removing gameplay or points history. Version 11 adds DDA bar segments. Version 12 adds learner avatar selection and persistent daily chest and trophy state. Version 13 adds the glove-overlay setting. Version 14 adds `seen_questions` so a level stops repeating a question until its pool is used up. `PRAGMA foreign_keys` is enabled during normal database initialization and restored after migrations; migration validation runs `PRAGMA foreign_key_check`.

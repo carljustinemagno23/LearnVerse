@@ -24,7 +24,7 @@ import { rimeClip, wordImage } from '../assets/media';
 import { playVoiceClip } from '../services/audio';
 import { createDeckPicker } from '../games/deckPicker';
 import { getPlayer, getWalletPoints } from '../db/repositories';
-import { getQuestions, Question } from '../db/repositories/contentRepository';
+import { getUnseenQuestions, markQuestionSeen, Question } from '../db/repositories/contentRepository';
 import {
   ensureTierUnlocked,
   getConsecutiveCorrectAnswers,
@@ -302,9 +302,19 @@ export const StarCatcherScreen: React.FC<StarCatcherProps> = ({ navigation, rout
     cost: hintCatalog.find((hint) => hint.key === key)?.cost ?? 0,
   }));
   const fallMs = Math.max(2000, (payload?.fallSeconds ?? 9) * 1000);
+  // The dataset ships a fixed star order; reshuffle every round so a replay
+  // does not look identical.
+  const roundStars = useMemo(() => {
+    const stars = [...(payload?.stars ?? [])];
+    for (let index = stars.length - 1; index > 0; index -= 1) {
+      const swap = Math.floor(Math.random() * (index + 1));
+      [stars[index], stars[swap]] = [stars[swap], stars[index]];
+    }
+    return stars;
+  }, [payload, roundNonce]);
   const scheduledStars = useMemo(
-    () => scheduleStars(payload?.stars ?? [], LANE_COUNT, fallMs),
-    [fallMs, payload],
+    () => scheduleStars(roundStars, LANE_COUNT, fallMs),
+    [fallMs, roundStars],
   );
   const maxWave = useMemo(
     () => scheduledStars.reduce((highest, item) => Math.max(highest, item.wave), 0),
@@ -336,7 +346,7 @@ export const StarCatcherScreen: React.FC<StarCatcherProps> = ({ navigation, rout
         setBar(progress.barSegments);
         setWallet(points);
         setSoundOn(settings.voice_enabled === 1);
-        const rows = await getQuestions(GAME_ID, learnerGrade, progress.tier, progress.level, progress.stage);
+        const rows = await getUnseenQuestions(GAME_ID, learnerGrade, progress.tier, progress.level, progress.stage);
         if (!active) return;
         if (rows.length === 0) {
           setLoadError(true);
@@ -371,6 +381,7 @@ export const StarCatcherScreen: React.FC<StarCatcherProps> = ({ navigation, rout
     const row = questions[index];
     const data = row?.payload as StarPayload | undefined;
     if (!data) return;
+    void markQuestionSeen(row.id);
     setRoundIndex(index);
     setCaught([]);
     setRoundResult(null);
@@ -486,7 +497,7 @@ export const StarCatcherScreen: React.FC<StarCatcherProps> = ({ navigation, rout
       const nextStage = outcome.state.stage;
       const rows = nextStage === stage
         ? questions
-        : await getQuestions(GAME_ID, grade, tier, level, nextStage);
+        : await getUnseenQuestions(GAME_ID, grade, tier, level, nextStage);
       roundTimer.current = setTimeout(() => {
         setQuestions(rows.length > 0 ? rows : questions);
         setRoundNonce((value) => value + 1);

@@ -3,7 +3,7 @@ import { LEXI_MESSAGES } from '../data/lexiMessages';
 import { MINI_GAME_REGISTRY } from '../games/registry';
 import type { SqliteDatabase } from './databaseTypes';
 
-export const SCHEMA_VERSION = 13;
+export const SCHEMA_VERSION = 14;
 export const NORMALIZED_SCHEMA_VERSION = 4;
 
 const TIERS = ['Beginner', 'Intermediate', 'Advanced'] as const;
@@ -258,6 +258,14 @@ CREATE TABLE IF NOT EXISTS daily_chest (
   FOREIGN KEY (learner_id) REFERENCES learners(id)
 );
 
+CREATE TABLE IF NOT EXISTS seen_questions (
+  learner_id INTEGER NOT NULL,
+  question_id TEXT NOT NULL,
+  seen_at INTEGER NOT NULL,
+  PRIMARY KEY (learner_id, question_id),
+  FOREIGN KEY (learner_id) REFERENCES learners(id)
+);
+
 CREATE TABLE IF NOT EXISTS trophies (
   learner_id INTEGER NOT NULL,
   trophy_id TEXT NOT NULL,
@@ -311,6 +319,8 @@ CREATE INDEX IF NOT EXISTS idx_shop_items_sort
   ON shop_items(sort_order);
 CREATE INDEX IF NOT EXISTS idx_lexi_messages_type
   ON lexi_messages(type, active, sort_order);
+CREATE INDEX IF NOT EXISTS idx_seen_questions_learner
+  ON seen_questions(learner_id, seen_at DESC);
 `;
 
 async function createTargetSchema(db: SqliteDatabase): Promise<void> {

@@ -74,6 +74,49 @@ const LOWER_STAGE: Record<Stage, Stage | null> = {
   Hard: 'Normal',
 };
 
+/**
+ * Same pool as `getQuestions`, minus questions this learner already met for
+ * that level. When every question has been seen the level starts over, so the
+ * learner always gets a round but never the same one twice in a row.
+ */
+export async function getUnseenQuestions(
+  game: string,
+  grade: number,
+  tier: Tier,
+  level: number,
+  stage: Stage
+): Promise<Question[]> {
+  const rows = await getQuestions(game, grade, tier, level, stage);
+  if (rows.length === 0) return rows;
+
+  const db = await getDatabase();
+  const ids = rows.map((row) => row.id);
+  const placeholders = ids.map(() => '?').join(', ');
+  const seenRows = await db.getAllAsync<{ question_id: string }>(
+    `SELECT question_id FROM seen_questions
+     WHERE learner_id = 1 AND question_id IN (${placeholders});`,
+    ids
+  );
+  const seen = new Set(seenRows.map((row) => row.question_id));
+  const unseen = rows.filter((row) => !seen.has(row.id));
+  if (unseen.length > 0) return unseen;
+
+  await db.runAsync(
+    `DELETE FROM seen_questions WHERE learner_id = 1 AND question_id IN (${placeholders});`,
+    ids
+  );
+  return rows;
+}
+
+/** Records that the learner has now met this question. */
+export async function markQuestionSeen(questionId: string): Promise<void> {
+  const db = await getDatabase();
+  await db.runAsync(
+    `INSERT OR IGNORE INTO seen_questions (learner_id, question_id, seen_at) VALUES (1, ?, ?);`,
+    [questionId, Date.now()]
+  );
+}
+
 async function queryQuestions(
   game: string,
   grade: number,

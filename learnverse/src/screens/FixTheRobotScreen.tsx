@@ -20,7 +20,7 @@ import { useTouchFeedback } from '../components/GloveOverlay';
 import { theme } from '../theme';
 import { createDeckPicker } from '../games/deckPicker';
 import { getPlayer, getWalletPoints } from '../db/repositories';
-import { getQuestions, Question } from '../db/repositories/contentRepository';
+import { getUnseenQuestions, markQuestionSeen, Question } from '../db/repositories/contentRepository';
 import {
   ensureTierUnlocked,
   getConsecutiveCorrectAnswers,
@@ -165,6 +165,19 @@ export const FixTheRobotScreen: React.FC<FixTheRobotProps> = ({ navigation, rout
     cost: hintCatalog[index]?.cost ?? 0,
   }));
 
+  // Fixes are reshuffled for every word that is selected, so the right answer
+  // is not always the first button.
+  const choiceOrder = useMemo(() => {
+    const current = selected === null ? null : payload?.errors.find((item) => item.tokenIndex === selected) ?? null;
+    if (!current) return [] as number[];
+    const order = current.choices.map((_, index) => index);
+    for (let index = order.length - 1; index > 0; index -= 1) {
+      const swap = Math.floor(Math.random() * (index + 1));
+      [order[index], order[swap]] = [order[swap], order[index]];
+    }
+    return order;
+  }, [payload, selected, roundNonce]);
+
   useEffect(() => {
     let active = true;
     void (async () => {
@@ -188,7 +201,7 @@ export const FixTheRobotScreen: React.FC<FixTheRobotProps> = ({ navigation, rout
         setWallet(points);
         setStreak(winsInARow);
         setSoundOn(settings.voice_enabled === 1);
-        const rows = await getQuestions(GAME_ID, learnerGrade, progress.tier, progress.level, progress.stage);
+        const rows = await getUnseenQuestions(GAME_ID, learnerGrade, progress.tier, progress.level, progress.stage);
         if (!active) return;
         if (rows.length === 0) {
           setLoadError(true);
@@ -220,6 +233,7 @@ export const FixTheRobotScreen: React.FC<FixTheRobotProps> = ({ navigation, rout
     const row = questions[index];
     const data = row?.payload as FixPayload | undefined;
     if (!data) return;
+    void markQuestionSeen(row.id);
     setRoundIndex(index);
     setDisplayTokens(data.tokens);
     setFixed([]);
@@ -315,7 +329,7 @@ export const FixTheRobotScreen: React.FC<FixTheRobotProps> = ({ navigation, rout
       const nextStage = outcome.state.stage;
       const rows = nextStage === stage
         ? questions
-        : await getQuestions(GAME_ID, grade, tier, level, nextStage);
+        : await getUnseenQuestions(GAME_ID, grade, tier, level, nextStage);
       nextRoundTimer.current = setTimeout(() => {
         setQuestions(rows.length > 0 ? rows : questions);
         setRoundNonce((value) => value + 1);
@@ -606,7 +620,8 @@ export const FixTheRobotScreen: React.FC<FixTheRobotProps> = ({ navigation, rout
                 {`Fix the word "${displayTokens[error.tokenIndex]}"`}
               </CartoonText>
               <View style={styles.choiceRow}>
-                {error.choices.map((choice, index) => {
+                {choiceOrder.map((index) => {
+                  const choice = error.choices[index];
                   const gone = removed.includes(index);
                   return (
                     <Pressable

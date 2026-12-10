@@ -13,7 +13,7 @@ import { useTouchFeedback } from '../components/GloveOverlay';
 import { theme } from '../theme';
 import { createDeckPicker } from '../games/deckPicker';
 import { getPlayer, getWalletPoints } from '../db/repositories';
-import { getQuestions, Question } from '../db/repositories/contentRepository';
+import { getUnseenQuestions, markQuestionSeen, Question } from '../db/repositories/contentRepository';
 import {
   getConsecutiveCorrectAnswers,
   markLevelCompleted,
@@ -134,7 +134,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ navigation, route }) => 
       hadWrongAnswer.current = false;
       roundAttempts.current = 0;
       roundCorrect.current = 0;
-      const rows = await getQuestions(gameId, learnerGrade, progress.tier, progress.level, progress.stage);
+      const rows = await getUnseenQuestions(gameId, learnerGrade, progress.tier, progress.level, progress.stage);
       if (!active) return;
       setMissingContent(rows.length === 0);
       setQuestions(rows);
@@ -150,7 +150,9 @@ export const GameScreen: React.FC<GameScreenProps> = ({ navigation, route }) => 
     if (questions.length === 0) return;
     const key = `${grade}/${tier}/${level}/${stage}`;
     const index = deck(key, questions.length);
-    setQuestion(questions[index]);
+    const row = questions[index];
+    setQuestion(row);
+    if (row) void markQuestionSeen(row.id);
     answerLock.current = null;
     usedHints.current.clear();
     setSelected([]);
@@ -182,6 +184,28 @@ export const GameScreen: React.FC<GameScreenProps> = ({ navigation, route }) => 
   const payload = question?.payload as Payload | undefined;
   const bossNames = ['Typo Monster', 'Grammar Goblin', 'Silent-E Ghost'];
   const bossName = bossNames[(level - 1) % bossNames.length];
+
+  // Choices and letter tiles are shuffled for each question, so the answer is
+  // not always in the same slot. `selected` keeps the original indexes.
+  const choiceOrder = useMemo(() => {
+    const choices = payload?.type === 'mcq' ? payload.choices ?? [] : [];
+    const order = choices.map((_, index) => index);
+    for (let index = order.length - 1; index > 0; index -= 1) {
+      const swap = Math.floor(Math.random() * (index + 1));
+      [order[index], order[swap]] = [order[swap], order[index]];
+    }
+    return order;
+  }, [payload]);
+
+  const tokenOrder = useMemo(() => {
+    const tokens = payload?.type === 'spell' || payload?.type === 'order' ? payload.tokens ?? [] : [];
+    const order = tokens.map((_, index) => index);
+    for (let index = order.length - 1; index > 0; index -= 1) {
+      const swap = Math.floor(Math.random() * (index + 1));
+      [order[index], order[swap]] = [order[swap], order[index]];
+    }
+    return order;
+  }, [payload]);
 
   const submitAnswer = async (timedOut = false) => {
     if (!question || !payload || busy || handled.current || answerLock.current === question.id) return;
@@ -286,7 +310,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ navigation, route }) => 
         return;
       }
 
-      const nextRows = await getQuestions(gameId, grade, tier, level, outcome.state.stage);
+      const nextRows = await getUnseenQuestions(gameId, grade, tier, level, outcome.state.stage);
       setQuestions(nextRows);
     } catch (error) {
       console.error('Unable to save answer:', error);
@@ -459,9 +483,9 @@ export const GameScreen: React.FC<GameScreenProps> = ({ navigation, route }) => 
           <CartoonText size={20} color={theme.colors.ink} mode="simple" style={styles.stem}>{payload.stem}</CartoonText>
         </View>
 
-        {payload.type === 'mcq' && payload.choices?.map((choice, index) => !removedChoices.includes(choice) ? (
-          <GameButton key={`${choice}-${index}`} label={choice} width="100%" height={56} variant={selected[0] === index ? 'yellow' : 'green'} uppercase={false}
-            onPress={() => setSelected([index])} />
+        {payload.type === 'mcq' && choiceOrder.map((choiceIndex) => !removedChoices.includes(payload.choices?.[choiceIndex] ?? '') ? (
+          <GameButton key={`${choiceIndex}`} label={payload.choices?.[choiceIndex] ?? ''} width="100%" height={56} variant={selected[0] === choiceIndex ? 'yellow' : 'green'} uppercase={false}
+            onPress={() => setSelected([choiceIndex])} />
         ) : null)}
 
         {(payload.type === 'order' || payload.type === 'spell') && (
@@ -474,11 +498,14 @@ export const GameScreen: React.FC<GameScreenProps> = ({ navigation, route }) => 
               ))}
             </View>
             <View style={styles.tokenGrid}>
-              {payload.tokens?.map((token, index) => (
-                <Pressable key={`${token}-${index}`} onPress={() => toggleToken(index)} style={[styles.answerTile, selected.includes(index) && styles.selectedTile]}>
-                  <CartoonText size={16} color={theme.colors.ink} mode="simple">{token}</CartoonText>
-                </Pressable>
-              ))}
+              {tokenOrder.map((index) => {
+                const token = payload.tokens?.[index] ?? '';
+                return (
+                  <Pressable key={`${token}-${index}`} onPress={() => toggleToken(index)} style={[styles.answerTile, selected.includes(index) && styles.selectedTile]}>
+                    <CartoonText size={16} color={theme.colors.ink} mode="simple">{token}</CartoonText>
+                  </Pressable>
+                );
+              })}
             </View>
           </>
         )}

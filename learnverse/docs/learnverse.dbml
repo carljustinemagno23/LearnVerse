@@ -233,6 +233,12 @@ Table trophies {
   unlocked_at integer [not null]
 }
 
+Table seen_questions {
+  learner_id integer [pk, not null]
+  question_id text [pk, not null]
+  seen_at integer [not null]
+}
+
 Table scoreboard_entries {
   id integer [pk, increment]
   learner_id integer [not null]
