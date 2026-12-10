@@ -1,6 +1,9 @@
 import { getDatabase } from '../sqlite';
+import { resetLearnerData } from './resetCore';
 import { setSettingsReduceMotion } from '../../services/reduceMotionPreference';
 import { setSettingsShowGlove } from '../../services/glovePreference';
+
+export { resetLearnerData };
 
 export interface AppSettings {
   music_volume: number;
@@ -113,21 +116,5 @@ export async function setContentMeta(
  */
 export async function resetAllData(): Promise<void> {
   const db = await getDatabase();
-  await db.withTransactionAsync(async () => {
-    await db.runAsync(`DELETE FROM active_game_session;`);
-    await db.runAsync(`DELETE FROM attempts;`);
-    await db.runAsync(`DELETE FROM progress;`);
-    await db.runAsync(`DELETE FROM dda_state;`);
-    await db.runAsync(`DELETE FROM points_ledger;`);
-    await db.runAsync(`DELETE FROM purchases;`);
-    await db.runAsync(`DELETE FROM hint_inventory;`);
-    await db.runAsync(`DELETE FROM daily_activity;`);
-    await db.runAsync(`DELETE FROM questions;`);
-    await db.runAsync(`DELETE FROM learners;`);
-    await db.runAsync(
-      `UPDATE settings
-       SET content_grade = NULL, content_version = NULL, content_seeded_at = NULL
-       WHERE id = 1;`
-    );
-  });
+  await resetLearnerData(db);
 }

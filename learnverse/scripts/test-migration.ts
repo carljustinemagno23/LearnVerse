@@ -3,6 +3,7 @@ import path from 'node:path';
 import { initSchema, SCHEMA_VERSION } from '../src/db/migrations';
 import type { SqliteBindValue, SqliteDatabase, SqliteRunResult } from '../src/db/databaseTypes';
 import { claimDailyChest, getDailyChestStatus, listTrophies, payForHint, unlockTrophies } from '../src/db/repositories/trophyRepositoryCore';
+import { resetLearnerData } from '../src/db/repositories/resetCore';
 
 function createAdapter(database: import('sql.js').Database): SqliteDatabase {
   const getRows = <T>(sql: string, params: SqliteBindValue[] = []): T[] => {
@@ -149,6 +150,19 @@ async function main() {
   assert(unlocked.length === 1 && repeatedUnlock.length === 0, 'Trophy unlock was not idempotent.');
   const firstWin = (await listTrophies(db)).find((trophy) => trophy.id === 'first_win');
   assert(firstWin !== undefined && firstWin.unlockedAt !== null, 'Unlocked trophy was not listed.');
+
+  await resetLearnerData(db);
+  const leftover = await db.getFirstAsync<{ remaining: number }>(
+    `SELECT (SELECT COUNT(*) FROM learners) + (SELECT COUNT(*) FROM trophies)
+          + (SELECT COUNT(*) FROM daily_chest) + (SELECT COUNT(*) FROM scoreboard_entries)
+          + (SELECT COUNT(*) FROM attempts) + (SELECT COUNT(*) FROM points_ledger)
+          + (SELECT COUNT(*) FROM hint_inventory) AS remaining;`
+  );
+  assert(leftover?.remaining === 0, 'Reset left learner rows behind, which blocks a fresh onboarding.');
+  const resetSettings = await db.getFirstAsync<{ content_grade: number | null }>(
+    `SELECT content_grade FROM settings WHERE id = 1;`
+  );
+  assert(resetSettings?.content_grade === null, 'Reset did not clear the seeded content metadata.');
 
   database.close();
   console.log('PASS - v8 upgrade preserves learner progress and v12 chest, hint, and trophy persistence works.');
