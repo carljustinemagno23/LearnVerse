@@ -690,6 +690,7 @@ async function mergeLegacyProgress(db: SqliteDatabase): Promise<void> {
       await db.runAsync(
         `INSERT INTO hint_inventory (learner_id, hint_id, "count")
          SELECT 1, hint_id, ${countColumn} FROM owned_hints
+         WHERE hint_id IS NOT NULL
          ON CONFLICT(learner_id, hint_id) DO UPDATE SET "count" = MAX("count", excluded."count");`
       );
     }

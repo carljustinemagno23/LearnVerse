@@ -171,6 +171,34 @@ async function main() {
   assert(resetSettings?.content_grade === null, 'Reset did not clear the seeded content metadata.');
 
   database.close();
+
+  // A device that still carries the pre-v6 `owned_hints` table upgrades through
+  // a merge that once produced "near DO: syntax error" and blocked startup.
+  const legacyDatabase = new SQL.Database();
+  const legacyDb = createAdapter(legacyDatabase);
+  legacyDatabase.run(`
+    CREATE TABLE player (id INTEGER PRIMARY KEY, nickname TEXT, grade_level INTEGER, created_at INTEGER);
+    INSERT INTO player VALUES (1, 'Ana', 3, 10);
+    CREATE TABLE owned_hints (hint_id TEXT, "count" INTEGER);
+    INSERT INTO owned_hints VALUES ('hear_it', 3);
+    INSERT INTO owned_hints VALUES ('peek', 1);
+    PRAGMA user_version = 5;
+  `);
+
+  await initSchema(legacyDb, { backup: false });
+
+  const mergedHints = await legacyDb.getFirstAsync<{ count: number }>(
+    `SELECT "count" FROM hint_inventory WHERE learner_id = 1 AND hint_id = 'hear_it';`
+  );
+  const mergedLearner = await legacyDb.getFirstAsync<{ nickname: string }>(
+    `SELECT nickname FROM learners WHERE id = 1;`
+  );
+  const mergedVersion = await legacyDb.getFirstAsync<{ user_version: number }>(`PRAGMA user_version;`);
+  assert(mergedHints?.count === 3, 'Legacy owned hints were not merged into the hint inventory.');
+  assert(mergedLearner?.nickname === 'Ana', 'Legacy player row was not merged into the learner row.');
+  assert(mergedVersion?.user_version === SCHEMA_VERSION, 'Legacy database did not reach the current schema version.');
+  legacyDatabase.close();
+
   console.log('PASS - v8 upgrade preserves learner progress and v12 chest, hint, and trophy persistence works.');
 }
 
