@@ -161,6 +161,12 @@ erDiagram
     text trophy_id PK
     integer unlocked_at
   }
+  trophy_stats {
+    integer learner_id PK, FK
+    integer hard_perfects
+    integer hint_free_levels
+    integer best_streak
+  }
   seen_questions {
     integer learner_id PK, FK
     text question_id PK
@@ -193,6 +199,7 @@ erDiagram
   learners ||--o{ daily_activity : starts
   learners ||--o| daily_chest : opens
   learners ||--o{ trophies : earns
+  learners ||--o| trophy_stats : curates
   learners ||--o{ seen_questions : has_seen
   learners ||--o{ scoreboard_entries : summarized_by
   levels ||--o{ progress : unlocks

@@ -3,21 +3,51 @@ import type { SqliteDatabase } from '../databaseTypes';
 const CHEST_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
 export type TrophyId =
-  | 'first_win'
-  | 'perfect_round'
-  | 'no_hint_hero'
-  | 'five_day_streak'
-  | 'hundred_stars'
-  | 'beginner_cleared'
-  | 'intermediate_cleared'
-  | 'advanced_cleared';
+  | 'welcome'
+  | 'words_100'
+  | 'words_500'
+  | 'words_2000'
+  | 'hard_perfect_5'
+  | 'hard_perfect_25'
+  | 'hard_perfect_100'
+  | 'streak_3'
+  | 'streak_7'
+  | 'streak_30'
+  | 'hint_free_10'
+  | 'boss_slayer'
+  | 'night_owl';
+
+/** What a trophy counts. Everything is lifetime, never per session. */
+export type TrophyMetric =
+  | 'welcome'
+  | 'words'
+  | 'hard_perfect'
+  | 'streak'
+  | 'hint_free'
+  | 'boss'
+  | 'night_owl';
+
+export interface TrophyDefinition {
+  id: TrophyId;
+  name: string;
+  description: string;
+  avatar: string;
+  metric: TrophyMetric;
+  target: number;
+  /** Rare trophies stay a mystery until they are earned. */
+  hidden?: boolean;
+}
 
 export interface Trophy {
   id: TrophyId;
   name: string;
   description: string;
-  unlockedAt: number | null;
   avatar: string;
+  unlockedAt: number | null;
+  /** Lifetime count so far, capped at `target` for the progress bar. */
+  progress: number;
+  target: number;
+  hidden: boolean;
 }
 
 export interface DailyChestStatus {
@@ -56,22 +86,6 @@ async function unlockInTransaction(transaction: SqliteDatabase, id: TrophyId, no
     [id, now]
   );
   return result.changes > 0;
-}
-
-async function checkHundredStars(transaction: SqliteDatabase, now: number): Promise<boolean> {
-  const row = await transaction.getFirstAsync<{ total: number }>(
-    `SELECT COALESCE(SUM(amount), 0) AS total FROM points_ledger WHERE learner_id = 1 AND amount > 0;`
-  );
-  if ((row?.total ?? 0) < 100) return false;
-  return unlockInTransaction(transaction, 'hundred_stars', now);
-}
-
-export async function checkHundredStarTrophy(database: SqliteDatabase): Promise<boolean> {
-  let unlocked = false;
-  await database.withExclusiveTransactionAsync(async (transaction) => {
-    unlocked = await checkHundredStars(transaction, Date.now());
-  });
-  return unlocked;
 }
 
 export async function getDailyChestStatus(database: SqliteDatabase): Promise<DailyChestStatus> {
@@ -134,10 +148,14 @@ export async function claimDailyChest(database: SqliteDatabase, now = Date.now()
     }
 
     const newlyUnlocked: TrophyId[] = [];
-    if (streak >= 5 && await unlockInTransaction(transaction, 'five_day_streak', now)) {
-      newlyUnlocked.push('five_day_streak');
+    await transaction.runAsync(`INSERT OR IGNORE INTO trophy_stats (learner_id) VALUES (1);`);
+    if (streak > 0) {
+      await transaction.runAsync(
+        `UPDATE trophy_stats SET best_streak = MAX(best_streak, ?) WHERE learner_id = 1;`,
+        [streak]
+      );
     }
-    if (await checkHundredStars(transaction, now)) newlyUnlocked.push('hundred_stars');
+    newlyUnlocked.push(...await evaluateTrophiesInTransaction(transaction, now));
     reward = {
       claimed: true,
       stars,
@@ -185,26 +203,145 @@ export async function payForHint(database: SqliteDatabase, cost: number): Promis
   return payment;
 }
 
-export const TROPHY_CATALOG: readonly Omit<Trophy, 'unlockedAt'>[] = [
-  { id: 'first_win', name: 'First Win', description: 'Pass your first level.', avatar: '🐰' },
-  { id: 'perfect_round', name: 'Perfect Round', description: 'Finish a level with all 12 segments.', avatar: '🐻' },
-  { id: 'no_hint_hero', name: 'No-Hint Hero', description: 'Pass a level without using a hint.', avatar: '🐼' },
-  { id: 'five_day_streak', name: '5-Day Streak', description: 'Open your Daily Chest five days in a row.', avatar: '🦁' },
-  { id: 'hundred_stars', name: '100 Stars', description: 'Earn 100 stars.', avatar: '🦄' },
-  { id: 'beginner_cleared', name: 'Beginner Cleared', description: 'Complete all Beginner levels in a game.', avatar: '🐉' },
-  { id: 'intermediate_cleared', name: 'Intermediate Cleared', description: 'Complete all Intermediate levels in a game.', avatar: '🦉' },
-  { id: 'advanced_cleared', name: 'Advanced Cleared', description: 'Complete all Advanced levels in a game.', avatar: '🐲' },
+/**
+ * Lifetime trophy ladder. Each metric climbs through three tiers, so a learner
+ * keeps earning while they play instead of earning one trophy and stopping.
+ * Three rare trophies stay hidden until they happen.
+ */
+export const TROPHY_CATALOG: readonly TrophyDefinition[] = [
+  { id: 'welcome', name: 'Welcome Aboard', description: 'Join LearnVerse with Lexi.', avatar: '🦊', metric: 'welcome', target: 1 },
+
+  { id: 'words_100', name: 'Word Catcher', description: 'Answer 100 questions correctly.', avatar: '🐰', metric: 'words', target: 100 },
+  { id: 'words_500', name: 'Word Collector', description: 'Answer 500 questions correctly.', avatar: '🐻', metric: 'words', target: 500 },
+  { id: 'words_2000', name: 'Word Master', description: 'Answer 2,000 questions correctly.', avatar: '🦁', metric: 'words', target: 2000 },
+
+  { id: 'hard_perfect_5', name: 'Hard Worker', description: 'Finish 5 Hard rounds without a mistake.', avatar: '🐼', metric: 'hard_perfect', target: 5 },
+  { id: 'hard_perfect_25', name: 'Hard Hero', description: 'Finish 25 Hard rounds without a mistake.', avatar: '🐨', metric: 'hard_perfect', target: 25 },
+  { id: 'hard_perfect_100', name: 'Hard Legend', description: 'Finish 100 Hard rounds without a mistake.', avatar: '🐲', metric: 'hard_perfect', target: 100 },
+
+  { id: 'streak_3', name: 'Three in a Row', description: 'Open the Daily Chest 3 days in a row.', avatar: '🐣', metric: 'streak', target: 3 },
+  { id: 'streak_7', name: 'Week of Stars', description: 'Open the Daily Chest 7 days in a row.', avatar: '🦉', metric: 'streak', target: 7 },
+  { id: 'streak_30', name: 'Month of Stars', description: 'Open the Daily Chest 30 days in a row.', avatar: '🦄', metric: 'streak', target: 30 },
+
+  { id: 'hint_free_10', name: 'All on My Own', description: 'Pass 10 levels without using a hint.', avatar: '🐢', metric: 'hint_free', target: 10, hidden: true },
+  { id: 'boss_slayer', name: 'Boss Slayer', description: 'Win a Boss Battle round.', avatar: '🦖', metric: 'boss', target: 1, hidden: true },
+  { id: 'night_owl', name: 'Night Owl', description: 'Practise late in the evening.', avatar: '🦇', metric: 'night_owl', target: 1, hidden: true },
 ];
+
+interface TrophyCounters {
+  words: number;
+  hardPerfects: number;
+  bestStreak: number;
+  hintFreeLevels: number;
+  bossWins: number;
+  nightOwl: number;
+}
+
+async function readCounters(transaction: SqliteDatabase): Promise<TrophyCounters> {
+  const words = await transaction.getFirstAsync<{ total: number }>(
+    `SELECT COUNT(*) AS total FROM attempts WHERE learner_id = 1 AND is_correct = 1;`
+  );
+  const stats = await transaction.getFirstAsync<{
+    hard_perfects: number;
+    best_streak: number;
+    hint_free_levels: number;
+  }>(`SELECT hard_perfects, best_streak, hint_free_levels FROM trophy_stats WHERE learner_id = 1;`);
+  const boss = await transaction.getFirstAsync<{ found: number }>(
+    `SELECT 1 AS found FROM attempts
+     WHERE learner_id = 1 AND game_id = 'boss_battle' AND is_correct = 1 LIMIT 1;`
+  );
+  const night = await transaction.getFirstAsync<{ found: number }>(
+    `SELECT 1 AS found FROM attempts
+     WHERE learner_id = 1
+       AND CAST(strftime('%H', created_at / 1000, 'unixepoch', 'localtime') AS INTEGER) IN (21, 22, 23, 0, 1, 2, 3, 4)
+     LIMIT 1;`
+  );
+  return {
+    words: words?.total ?? 0,
+    hardPerfects: stats?.hard_perfects ?? 0,
+    bestStreak: stats?.best_streak ?? 0,
+    hintFreeLevels: stats?.hint_free_levels ?? 0,
+    bossWins: boss?.found === 1 ? 1 : 0,
+    nightOwl: night?.found === 1 ? 1 : 0,
+  };
+}
+
+function progressFor(metric: TrophyMetric, counters: TrophyCounters): number {
+  switch (metric) {
+    case 'welcome': return 1;
+    case 'words': return counters.words;
+    case 'hard_perfect': return counters.hardPerfects;
+    case 'streak': return counters.bestStreak;
+    case 'hint_free': return counters.hintFreeLevels;
+    case 'boss': return counters.bossWins;
+    case 'night_owl': return counters.nightOwl;
+  }
+}
+
+async function evaluateTrophiesInTransaction(transaction: SqliteDatabase, now: number): Promise<TrophyId[]> {
+  const counters = await readCounters(transaction);
+  const newlyUnlocked: TrophyId[] = [];
+  for (const trophy of TROPHY_CATALOG) {
+    if (progressFor(trophy.metric, counters) < trophy.target) continue;
+    if (await unlockInTransaction(transaction, trophy.id, now)) newlyUnlocked.push(trophy.id);
+  }
+  return newlyUnlocked;
+}
+
+/** Re-checks every trophy. Safe to call after any answer or chest opening. */
+export async function evaluateTrophies(database: SqliteDatabase): Promise<TrophyId[]> {
+  let newlyUnlocked: TrophyId[] = [];
+  await database.withExclusiveTransactionAsync(async (transaction) => {
+    newlyUnlocked = await evaluateTrophiesInTransaction(transaction, Date.now());
+  });
+  return newlyUnlocked;
+}
+
+/**
+ * Records the lifetime counters that cannot be read back from `attempts`:
+ * a flawless Hard round and a level passed with no hints.
+ */
+export async function recordLevelOutcome(
+  database: SqliteDatabase,
+  outcome: { hardPerfect: boolean; noHintsUsed: boolean }
+): Promise<TrophyId[]> {
+  let newlyUnlocked: TrophyId[] = [];
+  await database.withExclusiveTransactionAsync(async (transaction) => {
+    await transaction.runAsync(`INSERT OR IGNORE INTO trophy_stats (learner_id) VALUES (1);`);
+    if (outcome.hardPerfect) {
+      await transaction.runAsync(
+        `UPDATE trophy_stats SET hard_perfects = hard_perfects + 1 WHERE learner_id = 1;`
+      );
+    }
+    if (outcome.noHintsUsed) {
+      await transaction.runAsync(
+        `UPDATE trophy_stats SET hint_free_levels = hint_free_levels + 1 WHERE learner_id = 1;`
+      );
+    }
+    newlyUnlocked = await evaluateTrophiesInTransaction(transaction, Date.now());
+  });
+  return newlyUnlocked;
+}
 
 export async function listTrophies(database: SqliteDatabase): Promise<Trophy[]> {
   const rows = await database.getAllAsync<{ trophy_id: TrophyId; unlocked_at: number }>(
     `SELECT trophy_id, unlocked_at FROM trophies WHERE learner_id = 1;`
   );
+  const counters = await readCounters(database);
   const unlocked = new Map(rows.map((row) => [row.trophy_id, row.unlocked_at]));
-  return TROPHY_CATALOG.map((trophy) => ({
-    ...trophy,
-    unlockedAt: unlocked.get(trophy.id) ?? null,
-  }));
+  return TROPHY_CATALOG.map((trophy) => {
+    const progress = progressFor(trophy.metric, counters);
+    return {
+      id: trophy.id,
+      name: trophy.name,
+      description: trophy.description,
+      avatar: trophy.avatar,
+      unlockedAt: unlocked.get(trophy.id) ?? null,
+      progress: Math.min(progress, trophy.target),
+      target: trophy.target,
+      hidden: trophy.hidden === true,
+    };
+  });
 }
 
 export async function unlockTrophies(database: SqliteDatabase, ids: readonly TrophyId[]): Promise<TrophyId[]> {

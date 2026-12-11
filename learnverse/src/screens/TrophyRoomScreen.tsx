@@ -3,6 +3,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { GameButton } from '../components/GameButton';
 import { CartoonText } from '../components/CartoonText';
+import { ProgressBar } from '../components/ProgressBar';
 import { Trophy, listTrophies } from '../db/repositories/trophyRepository';
 import { theme } from '../theme';
 
@@ -41,13 +42,27 @@ export const TrophyRoomScreen: React.FC<TrophyRoomScreenProps> = ({ navigation }
         <ScrollView style={styles.scroll} contentContainerStyle={styles.grid} showsVerticalScrollIndicator={false}>
           {trophies.map((trophy) => {
             const unlocked = trophy.unlockedAt !== null;
+            // A rare trophy keeps its name and picture a surprise until it is earned.
+            const secret = trophy.hidden && !unlocked;
             return (
               <View key={trophy.id} style={[styles.trophy, !unlocked && styles.locked]}>
-                <CartoonText size={32} color={theme.colors.ink} mode="simple">{unlocked ? '🏆' : '🔒'}</CartoonText>
-                <CartoonText size={14} color={theme.colors.ink} mode="outline" style={styles.name}>{trophy.name}</CartoonText>
-                <CartoonText size={11} color={theme.colors.ink} mode="simple" style={styles.description}>{trophy.description}</CartoonText>
-                <CartoonText size={25} color={theme.colors.ink} mode="simple">{trophy.avatar}</CartoonText>
-                <CartoonText size={10} color={theme.colors.ink} mode="simple">{unlocked ? 'Avatar unlocked' : 'Earn trophy to unlock'}</CartoonText>
+                <CartoonText size={14} color={theme.colors.ink} mode="outline" numberOfLines={2} style={styles.name}>
+                  {secret ? '???' : trophy.name}
+                </CartoonText>
+                <CartoonText size={11} color={theme.colors.ink} mode="simple" numberOfLines={3} style={styles.description}>
+                  {secret ? 'A rare trophy is hiding here.' : trophy.description}
+                </CartoonText>
+                <CartoonText size={25} color={theme.colors.ink} mode="simple">{secret ? '❓' : trophy.avatar}</CartoonText>
+                {unlocked ? (
+                  <CartoonText size={10} color={theme.colors.ink} mode="simple">Avatar unlocked</CartoonText>
+                ) : (
+                  <View style={styles.progress}>
+                    <ProgressBar progress={trophy.progress} max={trophy.target} height={10} />
+                    <CartoonText size={10} color={theme.colors.ink} mode="simple">
+                      {`${trophy.progress} of ${trophy.target}`}
+                    </CartoonText>
+                  </View>
+                )}
               </View>
             );
           })}
@@ -61,9 +76,10 @@ const styles = StyleSheet.create({
   header: { width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 56 },
   scroll: { flex: 1, width: '100%' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, paddingVertical: 12 },
-  trophy: { width: '47%', minHeight: 160, alignItems: 'center', justifyContent: 'center', gap: 5, padding: 10, borderWidth: 3, borderColor: theme.colors.ink, borderRadius: 18, backgroundColor: theme.colors.yellow },
-  locked: { opacity: 0.45, backgroundColor: theme.colors.panelInset },
+  trophy: { width: '47%', minHeight: 168, alignItems: 'center', justifyContent: 'center', gap: 5, padding: 10, borderWidth: 3, borderColor: theme.colors.ink, borderRadius: 18, backgroundColor: theme.colors.yellow },
+  locked: { opacity: 0.7, backgroundColor: theme.colors.panelInset },
   name: { textAlign: 'center' },
   description: { textAlign: 'center' },
+  progress: { width: '100%', alignItems: 'center', gap: 2 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });

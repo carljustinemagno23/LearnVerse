@@ -130,8 +130,9 @@ async function main() {
     const chest = await claimDailyChest(db, chestTime);
     assert(chest.claimed && chest.streak === day, `Daily Chest streak failed on day ${day}.`);
     if (day === 1) assert(chest.stars > 0, 'Daily Chest did not grant its first reward.');
-    if (day === 5) assert(chest.newlyUnlocked.includes('five_day_streak'), 'Five-day trophy was not unlocked.');
+    if (day === 3) assert(chest.newlyUnlocked.includes('streak_3'), 'Three-day streak trophy was not unlocked.');
     if (day === 7) assert(chest.stars === 25 && chest.freeHints === 3, 'Seven-day chest did not grant the larger reward.');
+    if (day === 7) assert(chest.newlyUnlocked.includes('streak_7'), 'Seven-day streak trophy was not unlocked.');
     chestTime += 24 * 60 * 60 * 1000;
   }
   const chestStatus = await getDailyChestStatus(db);
@@ -145,15 +146,20 @@ async function main() {
   }
   const unaffordableHint = await payForHint(db, 100);
   assert(!unaffordableHint.paid, 'Hint payment spent more stars than the wallet held.');
-  const unlocked = await unlockTrophies(db, ['first_win']);
-  const repeatedUnlock = await unlockTrophies(db, ['first_win']);
+  const unlocked = await unlockTrophies(db, ['words_100']);
+  const repeatedUnlock = await unlockTrophies(db, ['words_100']);
   assert(unlocked.length === 1 && repeatedUnlock.length === 0, 'Trophy unlock was not idempotent.');
-  const firstWin = (await listTrophies(db)).find((trophy) => trophy.id === 'first_win');
-  assert(firstWin !== undefined && firstWin.unlockedAt !== null, 'Unlocked trophy was not listed.');
+  const welcome = (await listTrophies(db)).find((trophy) => trophy.id === 'welcome');
+  assert(welcome !== undefined && welcome.unlockedAt !== null, 'The welcome trophy was not unlocked with lifetime evaluation.');
+  const words100 = (await listTrophies(db)).find((trophy) => trophy.id === 'words_100');
+  assert(words100 !== undefined && words100.unlockedAt !== null, 'Unlocked trophy was not listed.');
+  const locked = (await listTrophies(db)).find((trophy) => trophy.id === 'words_500');
+  assert(locked !== undefined && locked.unlockedAt === null && locked.progress <= locked.target && locked.target === 500, 'A locked trophy did not report its lifetime progress.');
 
   await resetLearnerData(db);
   const leftover = await db.getFirstAsync<{ remaining: number }>(
     `SELECT (SELECT COUNT(*) FROM learners) + (SELECT COUNT(*) FROM trophies)
+          + (SELECT COUNT(*) FROM trophy_stats)
           + (SELECT COUNT(*) FROM daily_chest) + (SELECT COUNT(*) FROM scoreboard_entries)
           + (SELECT COUNT(*) FROM attempts) + (SELECT COUNT(*) FROM points_ledger)
           + (SELECT COUNT(*) FROM hint_inventory) + (SELECT COUNT(*) FROM seen_questions) AS remaining;`

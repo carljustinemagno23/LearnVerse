@@ -34,7 +34,7 @@ import { pointsAwardForAnswer } from '../progression/points';
 import { Stage, Tier } from '../progression/types';
 import { speakTeacher, stopNarrator } from '../services/speech';
 import { getSettings, saveSettings } from '../db/repositories/settingsRepository';
-import { checkHundredStarTrophy, getDailyChestStatus, unlockTrophies, TrophyId } from '../db/repositories/trophyRepository';
+import { getDailyChestStatus, recordLevelOutcome } from '../db/repositories/trophyRepository';
 import type { GameParamList } from './gameParamList';
 
 type GameScreenProps = NativeStackScreenProps<GameParamList, 'Game'>;
@@ -156,6 +156,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({ navigation, route }) => 
     setSelected([]);
     setComboAnswers([]);
     setRemovedChoices([]);
+    // Clear last round's praise so the new question never looks already answered.
+    setFeedback('Choose the best answer!');
     setSeconds(stage === 'Hard' ? 20 : stage === 'Normal' ? 25 : 30);
   }, [deck, grade, level, questions, stage, tier]);
 
@@ -276,24 +278,16 @@ export const GameScreen: React.FC<GameScreenProps> = ({ navigation, route }) => 
           await ensureTierUnlocked(gameId, advance.unlockedTier);
         }
         await saveProgress(gameId, advance.state);
-        const trophyCandidates: TrophyId[] = ['first_win'];
-        if (outcome.state.barSegments === 12 && !hadWrongAnswer.current) trophyCandidates.push('perfect_round');
-        if (!usedAnyHint.current) trophyCandidates.push('no_hint_hero');
-        if (level === 10) {
-          trophyCandidates.push(
-            tier === 'Beginner' ? 'beginner_cleared'
-              : tier === 'Intermediate' ? 'intermediate_cleared'
-                : 'advanced_cleared'
-          );
-        }
-        const newlyUnlocked = await unlockTrophies(trophyCandidates);
+        const newlyUnlocked = await recordLevelOutcome({
+          hardPerfect: stage === 'Hard' && !hadWrongAnswer.current,
+          noHintsUsed: !usedAnyHint.current,
+        });
         const bossBonus = gameId === 'boss_battle' ? 25 : 0;
         if (bossBonus > 0) {
           await addWalletPoints(bossBonus, 'boss_reward');
           setWallet((current) => current + bossBonus);
           setPointsEarned((current) => current + bossBonus);
         }
-        if (await checkHundredStarTrophy()) newlyUnlocked.push('hundred_stars');
         navigation.navigate('Celebration', {
           gameTitle: gameId,
           level,

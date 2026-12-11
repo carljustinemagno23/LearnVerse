@@ -19,6 +19,7 @@ export async function resetLearnerData(db: SqliteDatabase): Promise<void> {
     await db.runAsync(`DELETE FROM daily_activity;`);
     await db.runAsync(`DELETE FROM daily_chest;`);
     await db.runAsync(`DELETE FROM trophies;`);
+    await db.runAsync(`DELETE FROM trophy_stats;`);
     await db.runAsync(`DELETE FROM seen_questions;`);
     await db.runAsync(`DELETE FROM scoreboard_entries;`);
     await db.runAsync(`DELETE FROM questions;`);

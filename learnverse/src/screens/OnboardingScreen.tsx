@@ -14,7 +14,7 @@ import { ScreenContainer } from '../components/ScreenContainer';
 import { GameButton } from '../components/GameButton';
 import { CartoonText } from '../components/CartoonText';
 import { LexiBubble } from '../components/Lexi';
-import { listTrophies, savePlayer, TrophyId } from '../db/repositories';
+import { evaluateTrophies, listTrophies, savePlayer, TrophyId } from '../db/repositories';
 import { seedGradeContent } from '../data/seed';
 import { speakTeacher, stopNarrator } from '../services/speech';
 import { theme } from '../theme';
@@ -25,10 +25,10 @@ interface OnboardingScreenProps {
 
 const AVATARS: readonly { emoji: string; unlock?: TrophyId }[] = [
   { emoji: '🦊' }, { emoji: '🐱' }, { emoji: '🐶' },
-  { emoji: '🐰', unlock: 'first_win' }, { emoji: '🐻', unlock: 'perfect_round' },
-  { emoji: '🐼', unlock: 'no_hint_hero' }, { emoji: '🦁', unlock: 'five_day_streak' },
-  { emoji: '🦄', unlock: 'hundred_stars' }, { emoji: '🐉', unlock: 'beginner_cleared' },
-  { emoji: '🦉', unlock: 'intermediate_cleared' }, { emoji: '🐲', unlock: 'advanced_cleared' },
+  { emoji: '🐰', unlock: 'words_100' }, { emoji: '🐻', unlock: 'words_500' },
+  { emoji: '🐼', unlock: 'hard_perfect_5' }, { emoji: '🦁', unlock: 'words_2000' },
+  { emoji: '🦄', unlock: 'streak_30' }, { emoji: '🐉', unlock: 'hard_perfect_100' },
+  { emoji: '🦉', unlock: 'streak_7' }, { emoji: '🐲', unlock: 'boss_slayer' },
 ];
 
 export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ navigation }) => {
@@ -66,6 +66,8 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ navigation }
       setStatus('Saving your profile...');
       await savePlayer(trimmed, grade, avatar);
       await seedGradeContent(grade);
+      // The one first-time trophy: joining. Everything else counts lifetime play.
+      await evaluateTrophies();
       setStatus('Ready!');
       navigation.reset({ index: 0, routes: [{ name: 'Home' }] });
     } catch (err) {

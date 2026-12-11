@@ -3,7 +3,7 @@ import { LEXI_MESSAGES } from '../data/lexiMessages';
 import { MINI_GAME_REGISTRY } from '../games/registry';
 import type { SqliteDatabase } from './databaseTypes';
 
-export const SCHEMA_VERSION = 14;
+export const SCHEMA_VERSION = 15;
 export const NORMALIZED_SCHEMA_VERSION = 4;
 
 const TIERS = ['Beginner', 'Intermediate', 'Advanced'] as const;
@@ -271,6 +271,14 @@ CREATE TABLE IF NOT EXISTS trophies (
   trophy_id TEXT NOT NULL,
   unlocked_at INTEGER NOT NULL,
   PRIMARY KEY (learner_id, trophy_id),
+  FOREIGN KEY (learner_id) REFERENCES learners(id)
+);
+
+CREATE TABLE IF NOT EXISTS trophy_stats (
+  learner_id INTEGER PRIMARY KEY,
+  hard_perfects INTEGER NOT NULL DEFAULT 0,
+  hint_free_levels INTEGER NOT NULL DEFAULT 0,
+  best_streak INTEGER NOT NULL DEFAULT 0,
   FOREIGN KEY (learner_id) REFERENCES learners(id)
 );
 

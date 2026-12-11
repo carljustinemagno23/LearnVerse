@@ -43,12 +43,7 @@ import { speakTeacher, stopNarrator } from '../services/speech';
 import { getSettings, saveSettings } from '../db/repositories/settingsRepository';
 import { useReduceMotion } from '../hooks/useReduceMotion';
 import type { GameParamList } from './gameParamList';
-import {
-  checkHundredStarTrophy,
-  getDailyChestStatus,
-  unlockTrophies,
-  TrophyId,
-} from '../db/repositories/trophyRepository';
+import { getDailyChestStatus, recordLevelOutcome } from '../db/repositories/trophyRepository';
 
 type FixTheRobotProps = NativeStackScreenProps<GameParamList, 'Game'>;
 
@@ -273,20 +268,10 @@ export const FixTheRobotScreen: React.FC<FixTheRobotProps> = ({ navigation, rout
         const advance = advanceAfterMastery(outcome.state);
         if (advance.unlockedTier) await ensureTierUnlocked(GAME_ID, advance.unlockedTier);
         await saveProgress(GAME_ID, advance.state);
-        const trophyCandidates: TrophyId[] = ['first_win'];
-        if (outcome.state.barSegments === 12 && !hadWrong.current && !usedAnyHint.current) {
-          trophyCandidates.push('perfect_round');
-        }
-        if (!usedAnyHint.current) trophyCandidates.push('no_hint_hero');
-        if (level === 10) {
-          trophyCandidates.push(
-            tier === 'Beginner' ? 'beginner_cleared'
-              : tier === 'Intermediate' ? 'intermediate_cleared'
-                : 'advanced_cleared'
-          );
-        }
-        const newlyUnlocked = await unlockTrophies(trophyCandidates);
-        if (await checkHundredStarTrophy()) newlyUnlocked.push('hundred_stars');
+        const newlyUnlocked = await recordLevelOutcome({
+          hardPerfect: stage === 'Hard' && !hadWrong.current,
+          noHintsUsed: !usedAnyHint.current,
+        });
         navigation.navigate('Celebration', {
           gameTitle: 'Fix the Robot',
           level,
@@ -541,14 +526,10 @@ export const FixTheRobotScreen: React.FC<FixTheRobotProps> = ({ navigation, rout
         </View>
         <View style={styles.bar}>
           {Array.from({ length: BAR_SEGMENTS }, (_, index) => (
-            <View
-              key={index}
-              style={[
-                styles.segment,
-                { backgroundColor: segmentColor(index, index < bar) },
-                index === PASS_MARK_SEGMENT && styles.passSegment,
-              ]}
-            />
+            <React.Fragment key={index}>
+              {index === PASS_MARK_SEGMENT ? <View style={styles.passLine} /> : null}
+              <View style={[styles.segment, { backgroundColor: segmentColor(index, index < bar) }]} />
+            </React.Fragment>
           ))}
         </View>
       </View>
@@ -714,7 +695,7 @@ const styles = StyleSheet.create({
   stagePillHard: { backgroundColor: theme.colors.settingsSecondary },
   bar: { flex: 1, height: 22, flexDirection: 'row', gap: 2, padding: 3, borderWidth: 2, borderColor: theme.colors.ink, borderRadius: 11, backgroundColor: theme.colors.panelInset },
   segment: { flex: 1, borderRadius: 5 },
-  passSegment: { borderLeftWidth: 3, borderLeftColor: theme.colors.ink },
+  passLine: { width: 2, borderRadius: 1, backgroundColor: theme.colors.ink },
   scroll: { flex: 1, width: '100%' },
   scrollContent: { paddingTop: 2, paddingBottom: 8, gap: 8 },
   sceneCard: { flexDirection: 'row', alignItems: 'center', gap: 10, width: '100%', padding: 10, borderRadius: 20, borderWidth: 3, borderBottomWidth: 5, borderColor: theme.colors.panelRim, backgroundColor: theme.colors.panel },

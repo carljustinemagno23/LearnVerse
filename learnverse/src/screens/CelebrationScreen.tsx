@@ -67,14 +67,19 @@ export const CelebrationScreen: React.FC<CelebrationScreenProps> = ({ navigation
 
   const celebrationMessage = customMessage ?? CELEBRATION_MESSAGES[messageIndex.current % CELEBRATION_MESSAGES.length];
   const trophyNames: Record<string, string> = {
-    first_win: 'First Win',
-    perfect_round: 'Perfect Round',
-    no_hint_hero: 'No-Hint Hero',
-    five_day_streak: '5-Day Streak',
-    hundred_stars: '100 Stars',
-    beginner_cleared: 'Beginner Cleared',
-    intermediate_cleared: 'Intermediate Cleared',
-    advanced_cleared: 'Advanced Cleared',
+    welcome: 'Welcome Aboard',
+    words_100: 'Word Catcher',
+    words_500: 'Word Collector',
+    words_2000: 'Word Master',
+    hard_perfect_5: 'Hard Worker',
+    hard_perfect_25: 'Hard Hero',
+    hard_perfect_100: 'Hard Legend',
+    streak_3: 'Three in a Row',
+    streak_7: 'Week of Stars',
+    streak_30: 'Month of Stars',
+    hint_free_10: 'All on My Own',
+    boss_slayer: 'Boss Slayer',
+    night_owl: 'Night Owl',
   };
 
   useEffect(() => {

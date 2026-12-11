@@ -40,16 +40,12 @@ import {
 } from '../db/repositories/progressRepository';
 import { addWalletPoints } from '../db/repositories/walletRepository';
 import { advanceAfterMastery, applyAnswer, isLevelPassed } from '../progression/dda';
+import { PROGRESSION_CONFIG } from '../progression/config';
 import { pointsAwardForAnswer } from '../progression/points';
 import { STAGE_LABELS, Stage, Tier } from '../progression/types';
 import { speakTeacher, stopNarrator } from '../services/speech';
 import { getSettings, saveSettings } from '../db/repositories/settingsRepository';
-import {
-  checkHundredStarTrophy,
-  getDailyChestStatus,
-  unlockTrophies,
-  TrophyId,
-} from '../db/repositories/trophyRepository';
+import { getDailyChestStatus, recordLevelOutcome } from '../db/repositories/trophyRepository';
 import { useReduceMotion } from '../hooks/useReduceMotion';
 import type { GameParamList } from './gameParamList';
 
@@ -80,6 +76,8 @@ const MIN_LANE_GAP_RATIO = 0.3;
 const ROUND_RESULT_DELAY = 900;
 /** Hear the rime, freeze the stars to look, then reveal the word to catch. */
 const STAR_HINTS: HintSet = ['hear_it', 'peek', 'reveal_one'];
+const BAR_SEGMENTS = PROGRESSION_CONFIG.dda.barMax;
+const PASS_MARK_SEGMENT = PROGRESSION_CONFIG.dda.passSegments - 1;
 const STAR_FILLS = [theme.colors.yellow, theme.colors.lexiOrange, theme.colors.white];
 
 /** Five-point star centered in a 100x100 viewBox. */
@@ -177,9 +175,11 @@ const FallingStar: React.FC<FallingStarProps> = ({
   const animatedStyle = useAnimatedStyle(() => {
     const elapsed = progress.value * fallMs;
     const travelled = Math.min(1, Math.max(0, (elapsed - delayMs) / Math.max(1, fallMs - delayMs)));
+    // Keep the star fully inside the play area for the whole fall. Starting one
+    // star-height above it left the board looking empty and untappable.
     return {
       transform: [
-        { translateY: interpolate(travelled, [0, 1], [-starSize - 2, fieldHeight + starSize]) },
+        { translateY: interpolate(travelled, [0, 1], [0, Math.max(0, fieldHeight - starSize)]) },
       ],
     };
   });
@@ -450,20 +450,10 @@ export const StarCatcherScreen: React.FC<StarCatcherProps> = ({ navigation, rout
         const advance = advanceAfterMastery(outcome.state);
         if (advance.unlockedTier) await ensureTierUnlocked(GAME_ID, advance.unlockedTier);
         await saveProgress(GAME_ID, advance.state);
-        const trophyCandidates: TrophyId[] = ['first_win'];
-        if (outcome.state.barSegments === 12 && !hadWrong.current && !usedAnyHint.current) {
-          trophyCandidates.push('perfect_round');
-        }
-        if (!usedAnyHint.current) trophyCandidates.push('no_hint_hero');
-        if (level === 10) {
-          trophyCandidates.push(
-            tier === 'Beginner' ? 'beginner_cleared'
-              : tier === 'Intermediate' ? 'intermediate_cleared'
-                : 'advanced_cleared'
-          );
-        }
-        const newlyUnlocked = await unlockTrophies(trophyCandidates);
-        if (await checkHundredStarTrophy()) newlyUnlocked.push('hundred_stars');
+        const newlyUnlocked = await recordLevelOutcome({
+          hardPerfect: stage === 'Hard' && !hadWrong.current,
+          noHintsUsed: !usedAnyHint.current,
+        });
         navigation.navigate('Celebration', {
           gameTitle: 'Star Catcher',
           level,
@@ -652,8 +642,11 @@ export const StarCatcherScreen: React.FC<StarCatcherProps> = ({ navigation, rout
           <CartoonText size={16} color={theme.colors.ink} mode="simple">{`${secondsLeft}s`}</CartoonText>
         </View>
         <View style={styles.bar}>
-          {Array.from({ length: 12 }, (_, index) => (
-            <View key={index} style={[styles.segment, index < bar && styles.segmentActive, index === 8 && styles.passSegment]} />
+          {Array.from({ length: BAR_SEGMENTS }, (_, index) => (
+            <React.Fragment key={index}>
+              {index === PASS_MARK_SEGMENT ? <View style={styles.passLine} /> : null}
+              <View style={[styles.segment, index < bar && styles.segmentActive]} />
+            </React.Fragment>
           ))}
         </View>
       </View>
@@ -768,7 +761,7 @@ const styles = StyleSheet.create({
   bar: { flex: 1, height: 22, flexDirection: 'row', gap: 2, padding: 3, borderWidth: 2, borderColor: theme.colors.ink, borderRadius: 12, backgroundColor: theme.colors.panelInset },
   segment: { flex: 1, borderRadius: 5, backgroundColor: theme.colors.locked },
   segmentActive: { backgroundColor: theme.colors.yellow },
-  passSegment: { borderLeftWidth: 3, borderLeftColor: theme.colors.ink },
+  passLine: { width: 2, borderRadius: 1, backgroundColor: theme.colors.ink },
   targetCard: {
     width: '100%',
     alignItems: 'center',
