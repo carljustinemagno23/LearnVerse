@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useFocusEffect } from '@react-navigation/native';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
@@ -18,12 +19,14 @@ import { CurrencyPill } from '../components/CurrencyPill';
 import { CartoonText } from '../components/CartoonText';
 import { LexiBubble } from '../components/Lexi';
 import { GamePauseOverlay } from '../components/GamePauseOverlay';
+import { HintBar } from '../components/HintBar';
+import { HintId, HintSet } from '../hints/hintConfig';
 import { useTouchFeedback } from '../components/GloveOverlay';
 import { theme } from '../theme';
 import { rimeClip, wordImage } from '../assets/media';
 import { playVoiceClip } from '../services/audio';
 import { createDeckPicker } from '../games/deckPicker';
-import { getPlayer, getWalletPoints } from '../db/repositories';
+import { getPlayer, getOwnedHints, getWalletPoints, useHint as spendHint } from '../db/repositories';
 import { getUnseenQuestions, markQuestionSeen, Question } from '../db/repositories/contentRepository';
 import {
   ensureTierUnlocked,
@@ -40,33 +43,19 @@ import { advanceAfterMastery, applyAnswer, isLevelPassed } from '../progression/
 import { pointsAwardForAnswer } from '../progression/points';
 import { STAGE_LABELS, Stage, Tier } from '../progression/types';
 import { speakTeacher, stopNarrator } from '../services/speech';
-import HINTS_CONFIG from '../config/hints.json';
 import { getSettings, saveSettings } from '../db/repositories/settingsRepository';
 import {
   checkHundredStarTrophy,
-  payForHint,
+  getDailyChestStatus,
   unlockTrophies,
   TrophyId,
 } from '../db/repositories/trophyRepository';
 import { useReduceMotion } from '../hooks/useReduceMotion';
+import type { GameParamList } from './gameParamList';
 
-export type StarGameParamList = {
-  Game: { gameId: string; tier?: Tier; level?: number } | undefined;
-  Celebration: {
-    gameTitle?: string;
-    level?: number;
-    pointsAwarded?: number;
-    message?: string;
-    gameId?: string;
-    tier?: Tier;
-    nextTier?: Tier;
-    nextLevel?: number;
-    trophyIds?: string[];
-  } | undefined;
-  LearningPath: { gameId: string } | undefined;
-};
+export type StarGameParamList = GameParamList;
 
-type StarCatcherProps = NativeStackScreenProps<StarGameParamList, 'Game'>;
+type StarCatcherProps = NativeStackScreenProps<GameParamList, 'Game'>;
 
 type Star = { word: string; match: boolean; emoji?: string };
 
@@ -89,12 +78,8 @@ const LANE_COUNT = 4;
 /** Same-lane stars wait this share of the fall before the next one spawns. */
 const MIN_LANE_GAP_RATIO = 0.3;
 const ROUND_RESULT_DELAY = 900;
-const HINT_KEYS = ['hear_it', 'reading_note', 'star_clue'] as const;
-const HINT_LABELS: Record<(typeof HINT_KEYS)[number], string> = {
-  hear_it: 'Hear It',
-  reading_note: 'Freeze',
-  star_clue: 'Star Clue',
-};
+/** Hear the rime, freeze the stars to look, then reveal the word to catch. */
+const STAR_HINTS: HintSet = ['hear_it', 'peek', 'reveal_one'];
 const STAR_FILLS = [theme.colors.yellow, theme.colors.lexiOrange, theme.colors.white];
 
 /** Five-point star centered in a 100x100 viewBox. */
@@ -265,7 +250,9 @@ export const StarCatcherScreen: React.FC<StarCatcherProps> = ({ navigation, rout
   const [roundResult, setRoundResult] = useState<'win' | 'fail' | null>(null);
   const [feedback, setFeedback] = useState('Catch the stars that rhyme!');
   const [hintMessage, setHintMessage] = useState('');
-  const [usedHints, setUsedHints] = useState<string[]>([]);
+  const [usedHints, setUsedHints] = useState<HintId[]>([]);
+  const [ownedHints, setOwnedHints] = useState<Partial<Record<HintId, number>>>({});
+  const [freeHints, setFreeHints] = useState(0);
   const [clueWord, setClueWord] = useState<string | null>(null);
   const [frozen, setFrozen] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -289,18 +276,14 @@ export const StarCatcherScreen: React.FC<StarCatcherProps> = ({ navigation, rout
   const levelUpTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const soundRef = useRef(true);
   const reduceMotionRef = useRef(reduceMotion);
+  /** True when the round was paused only to visit the hint shop. */
+  const shopReturn = useRef(false);
 
   useEffect(() => { soundRef.current = soundOn; }, [soundOn]);
   useEffect(() => { reduceMotionRef.current = reduceMotion; }, [reduceMotion]);
 
   const payload = questions[roundIndex]?.payload as StarPayload | undefined;
   const question = questions[roundIndex];
-  const hintCatalog = grade === 2 ? HINTS_CONFIG.grade2.hints : HINTS_CONFIG.grade3.hints;
-  const hintCosts = HINT_KEYS.map((key) => ({
-    key,
-    label: HINT_LABELS[key],
-    cost: hintCatalog.find((hint) => hint.key === key)?.cost ?? 0,
-  }));
   const fallMs = Math.max(2000, (payload?.fallSeconds ?? 9) * 1000);
   // The dataset ships a fixed star order; reshuffle every round so a replay
   // does not look identical.
@@ -541,26 +524,35 @@ export const StarCatcherScreen: React.FC<StarCatcherProps> = ({ navigation, rout
     }
   };
 
-  const useHint = async (key: (typeof HINT_KEYS)[number]) => {
-    if (!payload || roundResult || usedHints.includes(key)) return;
-    const cost = hintCosts.find((hint) => hint.key === key)?.cost ?? 0;
+  const refreshHints = useCallback(async () => {
     try {
-      const payment = await payForHint(cost);
-      if (!payment.paid) {
-        setHintMessage(`You need ${cost} stars for ${HINT_LABELS[key]}.`);
+      const [owned, chest] = await Promise.all([getOwnedHints(), getDailyChestStatus()]);
+      setOwnedHints(owned);
+      setFreeHints(chest.freeHints);
+    } catch (error) {
+      console.error('Unable to read the hint inventory:', error);
+    }
+  }, []);
+
+  const useHint = async (id: HintId) => {
+    if (!payload || roundResult || usedHints.includes(id)) return;
+    try {
+      const result = await spendHint(id);
+      if (result === 'none') {
+        setHintMessage('No hints left. Buy more in the Hint Shop.');
+        await refreshHints();
         return;
       }
-      setWallet(payment.balance);
-      setUsedHints((current) => [...current, key]);
+      setUsedHints((current) => [...current, id]);
       usedAnyHint.current = true;
       setHintMessage('');
-      if (key === 'hear_it') {
+      if (id === 'hear_it') {
         const rime = payload.rime.replace('-', '');
         setFeedback(`Words that rhyme with ${rime} end in ${rime}.`);
         const clip = rimeClip(payload.rime);
         if (clip) void playVoiceClip(clip);
         else void speakTeacher(`Catch words that end with ${rime}.`, { pitch: 1.1, rate: 0.85 });
-      } else if (key === 'reading_note') {
+      } else if (id === 'peek') {
         setFrozen(true);
         setFeedback('Freeze! The stars are still for 3 seconds.');
         cancelAnimation(fall);
@@ -575,11 +567,29 @@ export const StarCatcherScreen: React.FC<StarCatcherProps> = ({ navigation, rout
         setClueWord(payload.starClueWord);
         setFeedback(`Star Clue: ${payload.starClueWord} ends like ${payload.rime.replace('-', '')}.`);
       }
+      await refreshHints();
     } catch (error) {
       console.error('Unable to use Star Catcher hint:', error);
       setHintMessage('That hint could not be used. Please try again.');
     }
   };
+
+  /** Hints come from the shop, so an empty badge sends the learner there. */
+  const openHintShop = () => {
+    setPaused(true);
+    shopReturn.current = true;
+    navigation.navigate('HintShop');
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      void refreshHints();
+      if (shopReturn.current) {
+        shopReturn.current = false;
+        setPaused(false);
+      }
+    }, [refreshHints])
+  );
 
   const openPause = () => { setPaused(true); setPauseOpen(true); };
   const closePause = () => { setPauseOpen(false); setPaused(false); };
@@ -709,26 +719,15 @@ export const StarCatcherScreen: React.FC<StarCatcherProps> = ({ navigation, rout
             textSize={11}
           />
         </View>
-        <View style={styles.hintRow}>
-          {hintCosts.map((hint) => {
-            const used = usedHints.includes(hint.key);
-            return (
-              <Pressable
-                key={hint.key}
-                onPress={() => void useHint(hint.key)}
-                disabled={used || Boolean(roundResult)}
-                style={[styles.hintButton, used && styles.hintUsed]}
-                accessibilityRole="button"
-                accessibilityLabel={`${hint.label}, ${hint.cost} stars`}
-              >
-                <CartoonText size={11} color={theme.colors.ink} mode="simple" numberOfLines={1}>{hint.label}</CartoonText>
-                <View style={styles.hintBadge}>
-                  <CartoonText size={10} color={theme.colors.cream} mode="simple">{`${hint.cost}`}</CartoonText>
-                </View>
-              </Pressable>
-            );
-          })}
-        </View>
+        <HintBar
+          hints={STAR_HINTS}
+          owned={ownedHints}
+          freeHints={freeHints}
+          used={usedHints}
+          disabled={Boolean(roundResult) || paused}
+          onUse={(id) => void useHint(id)}
+          onNeedHints={openHintShop}
+        />
       </View>
 
       <GamePauseOverlay
@@ -818,32 +817,5 @@ const styles = StyleSheet.create({
   },
   footer: { width: '100%', paddingTop: 8, gap: 6 },
   feedbackRow: { width: '100%' },
-  hintRow: { width: '100%', flexDirection: 'row', gap: 6 },
-  hintButton: {
-    flex: 1,
-    minHeight: 48,
-    borderRadius: 14,
-    borderWidth: 2,
-    borderColor: theme.colors.ink,
-    backgroundColor: theme.colors.panelInset,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 4,
-  },
-  hintUsed: { opacity: 0.45 },
-  hintBadge: {
-    position: 'absolute',
-    top: -7,
-    right: -5,
-    minWidth: 20,
-    height: 20,
-    paddingHorizontal: 4,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: theme.colors.ink,
-    backgroundColor: theme.colors.closeError,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, width: '100%' },
 });

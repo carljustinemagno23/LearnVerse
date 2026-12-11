@@ -321,6 +321,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
                 color={theme.colors.lilac}
                 onPress={() => navigation.navigate('Scoreboard')}
               />
+              <Tile
+                label="Hint Shop"
+                icon="🛒"
+                color={theme.colors.mint}
+                onPress={() => navigation.navigate('HintShop')}
+              />
             </View>
 
             <ChunkyButton

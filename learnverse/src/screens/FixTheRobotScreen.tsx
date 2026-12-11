@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useFocusEffect } from '@react-navigation/native';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -16,10 +17,12 @@ import { GameButton } from '../components/GameButton';
 import { CartoonText } from '../components/CartoonText';
 import { LexiBubble } from '../components/Lexi';
 import { GamePauseOverlay } from '../components/GamePauseOverlay';
+import { HintBar } from '../components/HintBar';
+import { HintId, HintSet } from '../hints/hintConfig';
 import { useTouchFeedback } from '../components/GloveOverlay';
 import { theme } from '../theme';
 import { createDeckPicker } from '../games/deckPicker';
-import { getPlayer, getWalletPoints } from '../db/repositories';
+import { getPlayer, getOwnedHints, getWalletPoints, useHint as spendHint } from '../db/repositories';
 import { getUnseenQuestions, markQuestionSeen, Question } from '../db/repositories/contentRepository';
 import {
   ensureTierUnlocked,
@@ -37,33 +40,17 @@ import { advanceAfterMastery, applyAnswer, isLevelPassed } from '../progression/
 import { pointsAwardForAnswer } from '../progression/points';
 import { STAGE_LABELS, Stage, Tier } from '../progression/types';
 import { speakTeacher, stopNarrator } from '../services/speech';
-import HINTS_CONFIG from '../config/hints.json';
 import { getSettings, saveSettings } from '../db/repositories/settingsRepository';
 import { useReduceMotion } from '../hooks/useReduceMotion';
+import type { GameParamList } from './gameParamList';
 import {
   checkHundredStarTrophy,
-  payForHint,
+  getDailyChestStatus,
   unlockTrophies,
   TrophyId,
 } from '../db/repositories/trophyRepository';
 
-type RobotParamList = {
-  Game: { gameId: string; tier?: Tier; level?: number } | undefined;
-  Celebration: {
-    gameTitle?: string;
-    level?: number;
-    pointsAwarded?: number;
-    message?: string;
-    gameId?: string;
-    tier?: Tier;
-    nextTier?: Tier;
-    nextLevel?: number;
-    trophyIds?: string[];
-  } | undefined;
-  LearningPath: { gameId: string } | undefined;
-};
-
-type FixTheRobotProps = NativeStackScreenProps<RobotParamList, 'Game'>;
+type FixTheRobotProps = NativeStackScreenProps<GameParamList, 'Game'>;
 
 type FixError = { type: string; tokenIndex: number; choices: string[]; correctChoice: number };
 
@@ -83,12 +70,8 @@ type FixPayload = {
 
 const GAME_ID = 'fix_the_robot';
 const ROUND_RESULT_DELAY = 900;
-const HINT_KEYS = ['hear_it', 'reading_note', 'star_clue'] as const;
-const HINT_LABELS: Record<(typeof HINT_KEYS)[number], string> = {
-  hear_it: 'Hear It',
-  reading_note: 'Spot',
-  star_clue: 'Star Clue',
-};
+/** Hear the sentence, cross out one wrong fix, then cross out two. */
+const ROBOT_HINTS: HintSet = ['hear_it', 'remove_wrong', 'remove_two'];
 const STAGE_STARS: Record<Stage, string> = { Easy: '★', Normal: '★★', Hard: '★★★' };
 const DDA = PROGRESSION_CONFIG.dda;
 const BAR_SEGMENTS = DDA.barMax;
@@ -127,11 +110,12 @@ export const FixTheRobotScreen: React.FC<FixTheRobotProps> = ({ navigation, rout
   const [selected, setSelected] = useState<number | null>(null);
   const [chosen, setChosen] = useState<number | null>(null);
   const [removed, setRemoved] = useState<number[]>([]);
-  const [spotIndex, setSpotIndex] = useState<number | null>(null);
   const [roundResult, setRoundResult] = useState<'win' | 'fail' | null>(null);
   const [feedback, setFeedback] = useState('Tap the word that needs a fix.');
   const [hintMessage, setHintMessage] = useState('');
-  const [usedHints, setUsedHints] = useState<string[]>([]);
+  const [usedHints, setUsedHints] = useState<HintId[]>([]);
+  const [ownedHints, setOwnedHints] = useState<Partial<Record<HintId, number>>>({});
+  const [freeHints, setFreeHints] = useState(0);
   const [spark, setSpark] = useState(false);
   const [paused, setPaused] = useState(false);
   const [pauseOpen, setPauseOpen] = useState(false);
@@ -150,20 +134,11 @@ export const FixTheRobotScreen: React.FC<FixTheRobotProps> = ({ navigation, rout
   const sparkTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const shake = useSharedValue(0);
   const shakeStyle = useAnimatedStyle(() => ({ transform: [{ translateX: shake.value }] }));
+  /** True when the round was paused only to visit the hint shop. */
+  const shopReturn = useRef(false);
 
   const payload = questions[roundIndex]?.payload as FixPayload | undefined;
   const question = questions[roundIndex];
-  const hintCatalog = grade === 2 ? HINTS_CONFIG.grade2.hints : HINTS_CONFIG.grade3.hints;
-  /**
-   * The robot's three hints keep the supplied Hear It / Spot / Star Clue
-   * effects. Their prices come from this grade's hint catalog by tier
-   * (weak, medium, strong), so the cost still lives only in hints.json.
-   */
-  const hintCosts = HINT_KEYS.map((key, index) => ({
-    key,
-    label: HINT_LABELS[key],
-    cost: hintCatalog[index]?.cost ?? 0,
-  }));
 
   // Fixes are reshuffled for every word that is selected, so the right answer
   // is not always the first button.
@@ -240,7 +215,6 @@ export const FixTheRobotScreen: React.FC<FixTheRobotProps> = ({ navigation, rout
     setSelected(null);
     setChosen(null);
     setRemoved([]);
-    setSpotIndex(null);
     setRoundResult(null);
     setUsedHints([]);
     setHintMessage('');
@@ -392,7 +366,6 @@ export const FixTheRobotScreen: React.FC<FixTheRobotProps> = ({ navigation, rout
       setSelected(null);
       setChosen(null);
       setRemoved([]);
-      setSpotIndex(null);
       sparkOnce();
       celebrate();
       if (next.length >= payload.mustFix) {
@@ -412,49 +385,83 @@ export const FixTheRobotScreen: React.FC<FixTheRobotProps> = ({ navigation, rout
     }
   };
 
-  const useHint = async (key: (typeof HINT_KEYS)[number]) => {
-    if (!payload || roundResult || usedHints.includes(key)) return;
-    if (key === 'star_clue' && selected === null) {
-      setHintMessage('Tap a word first, then use Star Clue.');
+  const useHint = async (id: HintId) => {
+    if (!payload || roundResult || usedHints.includes(id)) return;
+    if (id === 'remove_wrong' && selected === null) {
+      setHintMessage('Tap a word first, then use Remove Wrong.');
       return;
     }
-    const cost = hintCosts.find((hint) => hint.key === key)?.cost ?? 0;
     try {
-      const payment = await payForHint(cost);
-      if (!payment.paid) {
-        setHintMessage(`You need ${cost} stars for ${HINT_LABELS[key]}.`);
+      const result = await spendHint(id);
+      if (result === 'none') {
+        setHintMessage('No hints left. Buy more in the Hint Shop.');
+        await refreshHints();
         return;
       }
-      setWallet(payment.balance);
-      setUsedHints((current) => [...current, key]);
+      setUsedHints((current) => [...current, id]);
       usedAnyHint.current = true;
       setHintMessage('');
-      if (key === 'hear_it') {
+      if (id === 'hear_it') {
         setFeedback('Listen to the robot read the sentence.');
         void speakTeacher(payload.tts_sentence, { pitch: 1.15, rate: 0.85 });
-      } else if (key === 'reading_note') {
-        const firstWrong = payload.errors.find((error) => !fixed.includes(error.tokenIndex));
-        if (firstWrong) {
-          setSpotIndex(firstWrong.tokenIndex);
-          setFeedback('Spot shows a word that needs a fix.');
+      } else if (id === 'remove_wrong') {
+        const error = payload.errors.find((item) => item.tokenIndex === selected);
+        const wrongChoice = error?.choices.findIndex(
+          (choice, index) => index !== error.correctChoice && !removed.includes(index)
+        ) ?? -1;
+        if (error && wrongChoice >= 0) {
+          setRemoved((current) => [...current, wrongChoice]);
+          setFeedback('Remove Wrong took away one wrong fix.');
+        } else {
+          setFeedback('Tap another word, then try Remove Wrong again.');
         }
       } else {
         const error = payload.errors.find((item) => item.tokenIndex === selected);
-        if (error) {
-          const wrongChoice = error.choices.findIndex(
-            (choice, index) => index !== error.correctChoice && !removed.includes(index)
-          );
-          if (wrongChoice >= 0) {
-            setRemoved((current) => [...current, wrongChoice]);
-            setFeedback('Star Clue removed one wrong fix.');
-          }
+        const wrongChoices = (error?.choices ?? [])
+          .map((choice, index) => index)
+          .filter((index) => index !== error?.correctChoice && !removed.includes(index))
+          .slice(0, 2);
+        if (wrongChoices.length > 0) {
+          setRemoved((current) => [...current, ...wrongChoices]);
+          setFeedback(`Remove Two took away ${wrongChoices.length} wrong fix${wrongChoices.length > 1 ? 'es' : ''}.`);
+        } else {
+          setFeedback('Tap another word, then try Remove Two again.');
         }
       }
+      await refreshHints();
     } catch (error) {
       console.error('Unable to use Fix the Robot hint:', error);
       setHintMessage('That hint could not be used. Please try again.');
     }
   };
+
+  const refreshHints = useCallback(async () => {
+    try {
+      const [owned, chest] = await Promise.all([getOwnedHints(), getDailyChestStatus()]);
+      setOwnedHints(owned);
+      setFreeHints(chest.freeHints);
+    } catch (error) {
+      console.error('Unable to read the hint inventory:', error);
+    }
+  }, []);
+
+  /** Hints come from the shop, so an empty badge sends the learner there. */
+  const openHintShop = () => {
+    void stopNarrator();
+    setPaused(true);
+    shopReturn.current = true;
+    navigation.navigate('HintShop');
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      void refreshHints();
+      if (shopReturn.current) {
+        shopReturn.current = false;
+        setPaused(false);
+      }
+    }, [refreshHints])
+  );
 
   const openPause = () => { void stopNarrator(); setPaused(true); setPauseOpen(true); };
   const closePause = () => { setPauseOpen(false); setPaused(false); };
@@ -594,7 +601,6 @@ export const FixTheRobotScreen: React.FC<FixTheRobotProps> = ({ navigation, rout
                     isFixed && styles.tokenFixed,
                     isSelected && styles.tokenSelected,
                     glowNow && styles.tokenGlow,
-                    spotIndex === index && !isFixed && styles.tokenSpot,
                   ]}
                   accessibilityRole="button"
                   accessibilityLabel={isFixed ? `${token}, fixed` : token}
@@ -658,24 +664,15 @@ export const FixTheRobotScreen: React.FC<FixTheRobotProps> = ({ navigation, rout
           />
         </View>
 
-        <View style={styles.hintRow}>
-          {hintCosts.map((hint) => {
-            const used = usedHints.includes(hint.key);
-            return (
-              <Pressable
-                key={hint.key}
-                onPress={() => void useHint(hint.key)}
-                disabled={used || Boolean(roundResult)}
-                style={[styles.hintButton, used && styles.hintUsed]}
-                accessibilityRole="button"
-                accessibilityLabel={`${hint.label}, ${hint.cost} stars`}
-              >
-                <CartoonText size={12} color={theme.colors.ink} mode="simple" numberOfLines={1}>{hint.label}</CartoonText>
-                <CartoonText size={11} color={theme.colors.ink} mode="simple">{`★ ${hint.cost}`}</CartoonText>
-              </Pressable>
-            );
-          })}
-        </View>
+        <HintBar
+          hints={ROBOT_HINTS}
+          owned={ownedHints}
+          freeHints={freeHints}
+          used={usedHints}
+          disabled={Boolean(roundResult) || paused}
+          onUse={(id) => void useHint(id)}
+          onNeedHints={openHintShop}
+        />
 
         <GameButton
           label={roundResult === 'win' ? 'Fixed!' : roundResult === 'fail' ? 'Next sentence' : 'FIX IT'}
@@ -736,7 +733,6 @@ const styles = StyleSheet.create({
   tokenFixed: { backgroundColor: theme.colors.mint, borderColor: theme.colors.goConfirmDark },
   tokenSelected: { backgroundColor: theme.colors.closeError, borderColor: theme.colors.closeErrorDark },
   tokenGlow: { borderColor: theme.colors.yellow, borderWidth: 4 },
-  tokenSpot: { borderColor: theme.colors.rewardStar, borderWidth: 5 },
   levelUpBadge: { alignSelf: 'center', paddingHorizontal: 14, paddingVertical: 6, borderRadius: 16, borderWidth: 3, borderColor: theme.colors.ink, backgroundColor: theme.colors.rewardStar },
   fixPanel: { width: '100%', gap: 10, padding: 12, borderRadius: 20, borderWidth: 3, borderBottomWidth: 5, borderColor: theme.colors.ink, backgroundColor: theme.colors.cream },
   fixHint: { textAlign: 'center', lineHeight: 20 },
@@ -745,9 +741,6 @@ const styles = StyleSheet.create({
   choiceChosen: { borderColor: theme.colors.rewardStar, backgroundColor: theme.colors.yellow },
   choiceGone: { opacity: 0.35 },
   feedbackRow: { width: '100%' },
-  hintRow: { width: '100%', flexDirection: 'row', gap: 6 },
-  hintButton: { flex: 1, minHeight: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 14, borderWidth: 2, borderColor: theme.colors.ink, backgroundColor: theme.colors.panelInset },
-  hintUsed: { opacity: 0.45 },
   footer: { width: '100%', gap: 8, paddingTop: 8 },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, width: '100%' },
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(27,27,47,0.7)', alignItems: 'center', justifyContent: 'center', padding: 24 },

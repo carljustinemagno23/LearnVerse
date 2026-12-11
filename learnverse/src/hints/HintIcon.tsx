@@ -10,6 +10,13 @@ const CORAL = theme.colors.coral;
 const YELLOW = theme.colors.yellow;
 
 const GLYPHS: Record<HintId, React.ReactNode> = {
+  hear_it: (
+    <>
+      <Path d="M-30 -8h12l14 -14v44l-14 -14h-12Z" fill={CREAM} />
+      <Path d="M4 -12Q12 0 4 12" stroke={INK} strokeWidth={5} strokeLinecap="round" />
+      <Path d="M16 -22Q30 0 16 22" stroke={INK} strokeWidth={5} strokeLinecap="round" />
+    </>
+  ),
   extra_time: (
     <>
       <Circle cy={8} r={26} fill={CREAM} />

@@ -79,13 +79,34 @@ export async function buyHint(hintId: HintId): Promise<boolean> {
   return purchased;
 }
 
-export async function useHint(hintId: HintId): Promise<boolean> {
-  // UPDATE hint_inventory SET "count" = "count" - 1 WHERE learner_id = 1 AND hint_id = ? AND "count" > 0
+export type HintUseResult = 'free' | 'owned' | 'none';
+
+/**
+ * Spends one hint in a game. A free hint from the daily chest is always spent
+ * first so that reward never goes to waste; after that the learner's own stock
+ * for that hint is used. Stars are never taken inside a game, only in the shop.
+ */
+export async function useHint(hintId: HintId): Promise<HintUseResult> {
   const db = await getDatabase();
-  const result = await db.runAsync(
-    `UPDATE hint_inventory SET "count" = "count" - 1
-     WHERE learner_id = 1 AND hint_id = ? AND "count" > 0;`,
-    [hintId]
-  );
-  return result.changes > 0;
+  let result: HintUseResult = 'none';
+  await db.withExclusiveTransactionAsync(async (transaction) => {
+    const chest = await transaction.getFirstAsync<{ free_hints: number }>(
+      `SELECT free_hints FROM daily_chest WHERE learner_id = 1;`
+    );
+    if ((chest?.free_hints ?? 0) > 0) {
+      await transaction.runAsync(
+        `UPDATE daily_chest SET free_hints = free_hints - 1 WHERE learner_id = 1 AND free_hints > 0;`
+      );
+      result = 'free';
+      return;
+    }
+
+    const spent = await transaction.runAsync(
+      `UPDATE hint_inventory SET "count" = "count" - 1
+       WHERE learner_id = 1 AND hint_id = ? AND "count" > 0;`,
+      [hintId]
+    );
+    if (spent.changes > 0) result = 'owned';
+  });
+  return result;
 }

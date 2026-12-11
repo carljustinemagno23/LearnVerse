@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenContainer } from '../components/ScreenContainer';
@@ -9,10 +10,12 @@ import { CurrencyPill } from '../components/CurrencyPill';
 import { CartoonText } from '../components/CartoonText';
 import { LexiBubble } from '../components/Lexi';
 import { GamePauseOverlay } from '../components/GamePauseOverlay';
+import { HintBar } from '../components/HintBar';
+import { HintId, HintSet } from '../hints/hintConfig';
 import { useTouchFeedback } from '../components/GloveOverlay';
 import { theme } from '../theme';
 import { createDeckPicker } from '../games/deckPicker';
-import { getPlayer, getWalletPoints } from '../db/repositories';
+import { getPlayer, getOwnedHints, getWalletPoints, useHint as spendHint } from '../db/repositories';
 import { getUnseenQuestions, markQuestionSeen, Question } from '../db/repositories/contentRepository';
 import {
   getConsecutiveCorrectAnswers,
@@ -30,17 +33,11 @@ import { advanceAfterMastery } from '../progression/dda';
 import { pointsAwardForAnswer } from '../progression/points';
 import { Stage, Tier } from '../progression/types';
 import { speakTeacher, stopNarrator } from '../services/speech';
-import HINTS_CONFIG from '../config/hints.json';
 import { getSettings, saveSettings } from '../db/repositories/settingsRepository';
-import { checkHundredStarTrophy, payForHint, unlockTrophies, TrophyId } from '../db/repositories/trophyRepository';
+import { checkHundredStarTrophy, getDailyChestStatus, unlockTrophies, TrophyId } from '../db/repositories/trophyRepository';
+import type { GameParamList } from './gameParamList';
 
-type GameStackParamList = {
-  Game: { gameId: string; tier?: Tier; level?: number } | undefined;
-  Celebration: { gameTitle?: string; level?: number; pointsAwarded?: number; message?: string; gameId?: string; tier?: Tier; nextTier?: Tier; nextLevel?: number; trophyIds?: string[] } | undefined;
-  LearningPath: { gameId: string } | undefined;
-};
-
-type GameScreenProps = NativeStackScreenProps<GameStackParamList, 'Game'>;
+type GameScreenProps = NativeStackScreenProps<GameParamList, 'Game'>;
 
 type PayloadPart = { stem: string; choices: string[]; answer: string };
 type Payload = {
@@ -71,10 +68,9 @@ export const GameScreen: React.FC<GameScreenProps> = ({ navigation, route }) => 
   const [selected, setSelected] = useState<number[]>([]);
   const [comboAnswers, setComboAnswers] = useState<string[]>([]);
   const [feedback, setFeedback] = useState('Choose the best answer!');
-  const [hintOpen, setHintOpen] = useState(false);
   const [missingContent, setMissingContent] = useState(false);
-  const [hintIndex, setHintIndex] = useState(0);
-  const [hintMessage, setHintMessage] = useState('');
+  const [ownedHints, setOwnedHints] = useState<Partial<Record<HintId, number>>>({});
+  const [freeHints, setFreeHints] = useState(0);
   const [removedChoices, setRemovedChoices] = useState<string[]>([]);
   const [paused, setPaused] = useState(false);
   const [pauseOpen, setPauseOpen] = useState(false);
@@ -82,13 +78,15 @@ export const GameScreen: React.FC<GameScreenProps> = ({ navigation, route }) => 
   const [busy, setBusy] = useState(false);
   const handled = useRef(false);
   const answerLock = useRef<string | null>(null);
-  const usedHints = useRef<Set<string>>(new Set());
+  const usedHints = useRef<Set<HintId>>(new Set());
   const usedAnyHint = useRef(false);
   const hadWrongAnswer = useRef(false);
   const roundAttempts = useRef(0);
   const roundCorrect = useRef(0);
   const deck = useMemo(() => createDeckPicker(), []);
   const insets = useSafeAreaInsets();
+  /** True when the round was paused only to visit the hint shop. */
+  const shopReturn = useRef(false);
   const coinProgress = useSharedValue(1);
   const answerEffect = useSharedValue(0);
   const wrongShake = useSharedValue(0);
@@ -158,7 +156,6 @@ export const GameScreen: React.FC<GameScreenProps> = ({ navigation, route }) => 
     setSelected([]);
     setComboAnswers([]);
     setRemovedChoices([]);
-    setHintMessage('');
     setSeconds(stage === 'Hard' ? 20 : stage === 'Normal' ? 25 : 30);
   }, [deck, grade, level, questions, stage, tier]);
 
@@ -321,76 +318,126 @@ export const GameScreen: React.FC<GameScreenProps> = ({ navigation, route }) => 
     }
   };
 
-  const hintCatalog = grade === 2 ? HINTS_CONFIG.grade2.hints : HINTS_CONFIG.grade3.hints;
+  /** Weak / medium / strong hints, chosen for the shape of this question. */
+  const hints: HintSet = useMemo(
+    () => (payload?.type === 'spell' || payload?.type === 'order'
+      ? ['hear_it', 'extra_letter', 'reveal_half']
+      : ['hear_it', 'remove_wrong', 'reveal_one']),
+    [payload?.type]
+  );
 
-  const hintPayload = payload?.hints?.[hintCatalog[hintIndex]?.key];
+  const hintPayload = payload?.hints?.[hints[0]];
 
-  const applyHint = async () => {
-    if (!question || !payload) return;
-    const hint = hintCatalog[hintIndex];
-    if (usedHints.current.has(hint.key)) {
-      setHintMessage('You have already used this hint for this question.');
-      return;
-    }
+  const refreshHints = useCallback(async () => {
     try {
-      const payment = await payForHint(hint.cost);
-      if (!payment.paid) {
-        setHintMessage(`You need ${hint.cost} stars for this hint.`);
+      const [owned, chest] = await Promise.all([getOwnedHints(), getDailyChestStatus()]);
+      setOwnedHints(owned);
+      setFreeHints(chest.freeHints);
+    } catch (error) {
+      console.error('Unable to read the hint inventory:', error);
+    }
+  }, []);
+
+  /** Crosses out one wrong choice of the question the learner is working on. */
+  const crossOutOne = (): boolean => {
+    if (!payload) return false;
+    if (payload.type === 'mcq' && payload.choices) {
+      const choice = payload.choices.find(
+        (item) => item !== payload.answer && !removedChoices.includes(item)
+      );
+      if (!choice) return false;
+      setRemovedChoices((current) => [...current, choice]);
+      return true;
+    }
+    if (payload.type === 'combo' && payload.parts) {
+      const partIndex = payload.parts.findIndex((part, index) => !comboAnswers[index]);
+      const part = payload.parts[partIndex];
+      const choice = part?.choices.find(
+        (item) => item !== part.answer && !removedChoices.includes(`${partIndex}:${item}`)
+      );
+      if (!choice) return false;
+      setRemovedChoices((current) => [...current, `${partIndex}:${choice}`]);
+      return true;
+    }
+    return false;
+  };
+
+  /** Fills the next correct letter or word into the answer row. */
+  const revealNextToken = (): boolean => {
+    if (!payload?.tokens) return false;
+    const answerTokens = payload.type === 'spell' ? payload.answer.split('') : payload.answer.split(' ');
+    const next = answerTokens[selected.length];
+    const index = payload.tokens.findIndex(
+      (token, tokenIndex) => token === next && !selected.includes(tokenIndex)
+    );
+    if (index < 0) return false;
+    setSelected((current) => [...current, index]);
+    return true;
+  };
+
+  const applyHint = async (id: HintId) => {
+    if (!question || !payload || usedHints.current.has(id)) return;
+    try {
+      const result = await spendHint(id);
+      if (result === 'none') {
+        setFeedback('No hints left. Buy more in the Hint Shop.');
+        await refreshHints();
         return;
       }
-      setWallet(payment.balance);
-      usedHints.current.add(hint.key);
+      usedHints.current.add(id);
       usedAnyHint.current = true;
-      const hintData = hintPayload ?? {};
 
-      if (hintIndex === 0) {
-        const spoken = typeof hintData.tts === 'string' ? hintData.tts : payload.tts_prompt ?? payload.stem;
-        setHintMessage('Lexi is reading it aloud.');
+      if (id === 'hear_it') {
+        const spoken = typeof hintPayload?.tts === 'string'
+          ? hintPayload.tts
+          : payload.tts_prompt ?? payload.stem;
+        setFeedback('Lexi is reading it aloud.');
         void speakTeacher(spoken, { pitch: 1.2, rate: 0.85 });
-      } else if (hintIndex === 1) {
-        const note = typeof hintData.text === 'string'
-          ? hintData.text
-          : typeof hintData.first_two_letters === 'string'
-            ? `The first letters are ${hintData.first_two_letters}.`
-            : 'Look for the rule that helps you solve this.';
-        setHintMessage(note);
+      } else if (id === 'remove_wrong') {
+        setFeedback(crossOutOne()
+          ? 'One wrong choice is gone.'
+          : 'There is nothing to cross out here. Try another hint.');
+      } else if (id === 'reveal_one') {
+        let removed = 0;
+        while (crossOutOne()) removed += 1;
+        setFeedback(removed > 0
+          ? 'Only the correct choice is left.'
+          : 'There is nothing to cross out here. Try another hint.');
+      } else if (id === 'extra_letter') {
+        setFeedback(revealNextToken()
+          ? 'One correct part is in place.'
+          : 'Everything is already in place. Tap Check.');
       } else {
-        const crossOut = Array.isArray(hintData.cross_out) ? hintData.cross_out : [];
-        const crossOutParts = Array.isArray(hintData.cross_out_parts) ? hintData.cross_out_parts : [];
-        if (payload.type === 'mcq' && payload.choices) {
-          const choices = payload.choices;
-          const removed = crossOut.find((choice): choice is string =>
-            typeof choice === 'string' && choice !== payload.answer && choices.includes(choice)
-          );
-          const fallback = choices.find((choice) => choice !== payload.answer && !removedChoices.includes(choice));
-          if (removed ?? fallback) setRemovedChoices((current) => [...current, removed ?? fallback ?? '']);
-          setHintMessage('Star Clue crossed out one wrong choice.');
-        } else if (payload.type === 'combo' && payload.parts) {
-          const partIndex = payload.parts.findIndex((part, index) => !comboAnswers[index]);
-          const options = Array.isArray(crossOutParts[partIndex]) ? crossOutParts[partIndex] as unknown[] : [];
-          const part = payload.parts[partIndex];
-          const removed = options.find((choice): choice is string =>
-            typeof choice === 'string' && choice !== part?.answer && part?.choices.includes(choice)
-          );
-          if (removed) setRemovedChoices((current) => [...current, `${partIndex}:${removed}`]);
-          setHintMessage('Star Clue crossed out one wrong choice.');
-        } else if (payload.tokens) {
-          const firstAnswerToken = payload.type === 'spell'
-            ? payload.answer[0]
-            : payload.answer.split(' ')[0];
-          const index = payload.tokens.findIndex((token) => token === firstAnswerToken);
-          if (index >= 0 && !selected.includes(index)) setSelected((current) => [...current, index]);
-          setHintMessage('Star Clue revealed the first part.');
-        } else {
-          setHintMessage('Read the clue carefully and try again.');
-        }
+        let filled = 0;
+        const half = Math.ceil((payload.answer.split(payload.type === 'spell' ? '' : ' ').length) / 2);
+        while (filled < half && revealNextToken()) filled += 1;
+        setFeedback(filled > 0
+          ? 'Half of the answer is in place.'
+          : 'Everything is already in place. Tap Check.');
       }
-      setFeedback(hintIndex === 1 && typeof hintPayload?.text === 'string' ? hintPayload.text : 'Lexi has a clue for you!');
+      await refreshHints();
     } catch (error) {
       console.error('Unable to use hint:', error);
-      setHintMessage('The hint could not be used. Please try again.');
+      setFeedback('The hint could not be used. Please try again.');
     }
   };
+
+  /** Hints come from the shop, so an empty badge sends the learner there. */
+  const openHintShop = () => {
+    setPaused(true);
+    shopReturn.current = true;
+    navigation.navigate('HintShop');
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      void refreshHints();
+      if (shopReturn.current) {
+        shopReturn.current = false;
+        setPaused(false);
+      }
+    }, [refreshHints])
+  );
 
   const toggleSound = async () => {
     try {
@@ -414,7 +461,6 @@ export const GameScreen: React.FC<GameScreenProps> = ({ navigation, route }) => 
     setPauseOpen(false);
     setPaused(false);
     setBusy(false);
-    setHintOpen(false);
     handled.current = false;
     answerLock.current = null;
     void stopNarrator();
@@ -531,32 +577,20 @@ export const GameScreen: React.FC<GameScreenProps> = ({ navigation, route }) => 
 
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 8) }]}>
         <View style={styles.feedbackRow}><LexiBubble pose={feedback.includes('Great') ? 'cheer' : feedback.includes('not') || feedback.includes('Time') ? 'worried' : 'thinking'} size={48} message={feedback} textSize={11} /></View>
-        <View style={styles.actionRow}>
-          <Pressable onPress={() => setHintOpen(true)} style={styles.hintButton} accessibilityRole="button" accessibilityLabel="Show hint">
-            <CartoonText size={15} color={theme.colors.ink} mode="simple">HINT</CartoonText>
-          </Pressable>
-          <View style={styles.actionButton}>
-            <GameButton label="Check" width="100%" height={52} variant="yellow" onPress={() => void submitAnswer()} disabled={busy} />
-          </View>
+        <HintBar
+          hints={hints}
+          owned={ownedHints}
+          freeHints={freeHints}
+          used={[...usedHints.current]}
+          disabled={busy || paused}
+          onUse={(id) => void applyHint(id)}
+          onNeedHints={openHintShop}
+        />
+        <View style={styles.actionButton}>
+          <GameButton label="Check" width="100%" height={52} variant="yellow" onPress={() => void submitAnswer()} disabled={busy} />
         </View>
       </View>
 
-      <Modal visible={hintOpen} transparent animationType="fade" onRequestClose={() => setHintOpen(false)}>
-        <View style={styles.modalBackdrop}>
-          <View style={styles.modalCard}>
-            {hintCatalog.map((hint, index) => (
-              <Pressable key={hint.key} onPress={() => setHintIndex(index)} style={[styles.hintRow, hintIndex === index && styles.selectedHint]}>
-                <CartoonText size={15} color={theme.colors.ink} mode="simple">{`${hint.name} · ${hint.cost}`}</CartoonText>
-              </Pressable>
-            ))}
-            {hintMessage ? (
-              <View style={styles.card}><LexiBubble pose="thinking" size={48} message={hintMessage} textSize={13} /></View>
-            ) : null}
-            <GameButton label={`Use hint · ${hintCatalog[hintIndex]?.cost ?? 0} stars`} variant="yellow" height={48} onPress={() => void applyHint()} />
-            <GameButton label="Close" variant="green" height={48} onPress={() => setHintOpen(false)} />
-          </View>
-        </View>
-      </Modal>
       <GamePauseOverlay
         visible={pauseOpen}
         soundOn={soundOn}
@@ -593,16 +627,10 @@ const styles = StyleSheet.create({
   selectedTile: { backgroundColor: theme.colors.yellow },
   footer: { width: '100%', paddingTop: 4, paddingHorizontal: 2, gap: 4 },
   feedbackRow: { width: '100%', minWidth: 0, minHeight: 46, justifyContent: 'center' },
-  actionRow: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 8 },
-  hintButton: { flex: 1, minWidth: 0, height: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 12, borderWidth: 3, borderColor: theme.colors.ink, backgroundColor: theme.colors.coral },
-  actionButton: { flex: 1, minWidth: 0 },
+  actionButton: { width: '100%' },
   bossBar: { width: '100%', alignItems: 'center', gap: 4, marginBottom: 8 },
   bossTrack: { width: '100%', height: 16, borderWidth: 2, borderColor: theme.colors.ink, borderRadius: 10, overflow: 'hidden', backgroundColor: theme.colors.panelInset },
   bossFill: { height: '100%', backgroundColor: theme.colors.coral },
   answerCoin: { position: 'absolute', zIndex: 50, top: '55%', left: '50%', fontSize: 30 },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(27,27,47,0.75)', alignItems: 'center', justifyContent: 'center', padding: 20 },
-  modalCard: { width: '100%', maxWidth: 480, backgroundColor: theme.colors.panel, borderWidth: 3, borderColor: theme.colors.ink, borderRadius: 20, padding: 16, gap: 10 },
-  hintRow: { minHeight: 48, justifyContent: 'center', borderRadius: 12, borderWidth: 2, borderColor: theme.colors.ink, backgroundColor: theme.colors.cream, paddingHorizontal: 10 },
-  selectedHint: { backgroundColor: theme.colors.yellow },
 });

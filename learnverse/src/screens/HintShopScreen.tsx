@@ -7,7 +7,7 @@ import { CurrencyPill } from '../components/CurrencyPill';
 import { CartoonText } from '../components/CartoonText';
 import { LexiBubble } from '../components/Lexi';
 import HintIcon from '../hints/HintIcon';
-import { HintId, HINT_META, TIER_PRICE, Tier } from '../hints/hintConfig';
+import { HintId, HINT_META, SHOP_HINT_IDS, TIER_PRICE, Tier } from '../hints/hintConfig';
 import {
   buyHint,
   getActiveGameSession,
@@ -117,10 +117,11 @@ export const HintShopScreen: React.FC<HintShopScreenProps> = ({ navigation }) =>
           >
             {(Object.keys(TIER_PRICE) as Tier[]).map((tier) => (
               <Panel key={tier} title={tier[0].toUpperCase() + tier.slice(1)} style={styles.group}>
-                {Object.entries(HINT_META)
-                  .filter(([, hint]) => hint.tier === tier)
-                  .map(([id, hint]) => {
-                    const hintId = id as HintId;
+                {SHOP_HINT_IDS
+                  .filter((id) => HINT_META[id].tier === tier)
+                  .map((id) => {
+                    const hintId = id;
+                    const hint = HINT_META[hintId];
                     const owned = inventory[hintId] ?? 0;
                     const price = TIER_PRICE[tier];
                     return (
