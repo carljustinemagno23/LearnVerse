@@ -158,17 +158,6 @@ function buildGrade(grade) {
   console.log(`Wrote ${output.length} items to ${path.relative(root, outputPath)}`);
 }
 
-function buildHints() {
-  const hintOutput = {};
-  for (const grade of [2, 3]) {
-    const sourcePath = path.join(sourceDir, `grade${grade}_hints.json`);
-    const source = JSON.parse(fs.readFileSync(sourcePath, 'utf8'));
-    hintOutput[`grade${grade}`] = source;
-  }
-  const outputPath = path.join(root, 'src', 'config', 'hints.json');
-  fs.writeFileSync(outputPath, `${JSON.stringify(hintOutput, null, 2)}\n`, 'utf8');
-  console.log(`Wrote grade hints to ${path.relative(root, outputPath)}`);
-}
 
 /* ------------------------------------------------------------------ *
  * Star Catcher (Grade 2 phonics).
@@ -785,4 +774,3 @@ buildGrade(2);
 buildGrade(3);
 buildStarCatcher();
 buildFixTheRobot();
-buildHints();
