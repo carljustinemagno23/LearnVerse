@@ -1,12 +1,5 @@
 import { getDatabase } from '../sqlite';
-import HINTS_CONFIG from '../../config/hints.json';
-import {
-  DEFAULT_STAGE_PARAMS,
-  STAGE_PARAMS_FALLBACK,
-  Stage,
-  StageParams,
-  Tier,
-} from '../../progression/types';
+import { Stage, Tier } from '../../progression/types';
 
 export interface Question {
   id: string;
@@ -20,23 +13,6 @@ export interface Question {
   source: string | null;
   teacherReviewed: boolean;
   payload: Record<string, unknown>;
-}
-
-export interface ContentSource {
-  id: string;
-  title: string;
-  author_or_person: string | null;
-  publisher_or_org: string | null;
-  year: number | null;
-  type: string;
-  notes: string | null;
-}
-
-export interface HintCatalogEntry {
-  id: string;
-  label: string;
-  reliability: 'weak' | 'medium' | 'strong';
-  price: number;
 }
 
 /**
@@ -173,34 +149,3 @@ async function queryQuestions(
   return questions;
 }
 
-/**
- * Stage parameters are fixed code config. They used to live in a 36-row table
- * whose values were identical to `STAGE_PARAMS_FALLBACK` on every install.
- */
-export async function getStageParams(_game: string, stage: Stage): Promise<StageParams> {
-  return STAGE_PARAMS_FALLBACK[stage] ?? DEFAULT_STAGE_PARAMS;
-}
-
-export function getHintCatalog(game: string): HintCatalogEntry[] {
-  void game;
-  return [];
-}
-
-export async function isGradeSeeded(grade: number): Promise<boolean> {
-  // SELECT COUNT(*) FROM questions WHERE grade = ?
-  const db = await getDatabase();
-  const row = await db.getFirstAsync<{ count: number }>(
-    `SELECT COUNT(*) AS count FROM questions WHERE grade = ?;`,
-    [grade]
-  );
-  return (row?.count ?? 0) > 0;
-}
-
-export async function getContentSources(): Promise<ContentSource[]> {
-  // SELECT id, title, author_or_person, publisher_or_org, year, type, notes FROM content_sources ORDER BY title
-  const db = await getDatabase();
-  return db.getAllAsync<ContentSource>(
-    `SELECT id, title, author_or_person, publisher_or_org, year, type, notes
-     FROM content_sources ORDER BY title;`
-  );
-}

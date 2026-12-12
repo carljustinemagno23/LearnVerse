@@ -4,7 +4,6 @@ import { MINI_GAME_REGISTRY } from '../games/registry';
 import type { SqliteDatabase } from './databaseTypes';
 
 export const SCHEMA_VERSION = 15;
-export const NORMALIZED_SCHEMA_VERSION = 4;
 
 const TIERS = ['Beginner', 'Intermediate', 'Advanced'] as const;
 

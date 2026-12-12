@@ -41,11 +41,3 @@ export async function savePlayer(nickname: string, gradeLevel: number, avatar?: 
   if (!player) throw new Error('Learner profile could not be saved.');
   return player;
 }
-
-export async function updateNickname(nickname: string): Promise<void> {
-  // UPDATE learners SET nickname = ? WHERE id = 1
-  const trimmed = nickname.trim().slice(0, 12);
-  if (!trimmed) throw new Error('A nickname is required.');
-  const db = await getDatabase();
-  await db.runAsync(`UPDATE learners SET nickname = ? WHERE id = 1;`, [trimmed]);
-}

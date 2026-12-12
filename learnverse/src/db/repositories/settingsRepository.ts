@@ -25,12 +25,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   show_glove: 1,
 };
 
-export interface ContentMeta {
-  grade: number | null;
-  content_version: string | null;
-  seeded_at: number | null;
-}
-
 export async function getSettings(): Promise<AppSettings> {
   // SELECT music_volume, sfx_volume, voice_enabled, voice_volume, lexi_voice_enabled, reduce_motion, show_glove FROM settings WHERE id = 1
   const db = await getDatabase();
@@ -75,38 +69,6 @@ export async function saveSettings(settings: Partial<AppSettings>): Promise<void
   if (settings.show_glove !== undefined) {
     setSettingsShowGlove(updated.show_glove === 1);
   }
-}
-
-export async function getContentMeta(): Promise<ContentMeta> {
-  // SELECT content_grade, content_version, content_seeded_at FROM settings WHERE id = 1
-  const db = await getDatabase();
-  const row = await db.getFirstAsync<{
-    content_grade: number | null;
-    content_version: string | null;
-    content_seeded_at: number | null;
-  }>(
-    `SELECT content_grade, content_version, content_seeded_at FROM settings WHERE id = 1;`
-  );
-  return {
-    grade: row?.content_grade ?? null,
-    content_version: row?.content_version ?? null,
-    seeded_at: row?.content_seeded_at ?? null,
-  };
-}
-
-export async function setContentMeta(
-  grade: number,
-  contentVersion: string,
-  seededAt = Date.now()
-): Promise<void> {
-  // UPDATE settings SET content_grade=?, content_version=?, content_seeded_at=? WHERE id = 1
-  const db = await getDatabase();
-  await db.runAsync(
-    `UPDATE settings
-     SET content_grade = ?, content_version = ?, content_seeded_at = ?
-     WHERE id = 1;`,
-    [grade, contentVersion, seededAt]
-  );
 }
 
 /**

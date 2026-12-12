@@ -99,7 +99,6 @@ const baseTheme = {
 
 export const FREDOKA_BOLD_FONT_FAMILY = 'Fredoka_700Bold';
 export const FREDOKA_MEDIUM_FONT_FAMILY = 'Fredoka_500Medium';
-export const FREDOKA_REGULAR_FONT_FAMILY = 'Fredoka_400Regular';
 
 export const cartoonTextStyles = {
   outline: {
@@ -123,7 +122,6 @@ export const theme = {
   accent: colors.rewardStar,
 } as const;
 
-export type Theme = typeof theme;
 export type ButtonVariant = keyof typeof baseTheme.buttonVariants;
 
 export function getButtonColors(variant: ButtonVariant) {

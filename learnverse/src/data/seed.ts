@@ -12,42 +12,6 @@ export interface SeedResult {
 
 type Cell = string | number | null;
 
-function canonicalTier(value: string): 'Beginner' | 'Intermediate' | 'Advanced' {
-  const tier = value.toLowerCase();
-  if (tier === 'beginner') return 'Beginner';
-  if (tier === 'intermediate') return 'Intermediate';
-  if (tier === 'advanced') return 'Advanced';
-  throw new Error(`Unsupported question tier: ${value}`);
-}
-
-function canonicalStage(value: string): 'Easy' | 'Normal' | 'Hard' {
-  const stage = value.toLowerCase();
-  if (stage === 'easy') return 'Easy';
-  if (stage === 'normal') return 'Normal';
-  if (stage === 'hard') return 'Hard';
-  throw new Error(`Unsupported question difficulty: ${value}`);
-}
-
-interface SeedQuestion {
-  id: string;
-  grade: number;
-  gameId: string;
-  competencyId: string | null;
-  tier: string;
-  level: number;
-  difficulty: string;
-  lesson: string | null;
-  prompt: string;
-  choices: string[];
-  correctAnswer: string;
-  hint: string;
-  source: string | null;
-  teacherReviewed: boolean;
-  reviewedBy: string | null;
-  reviewedAt: string | null;
-  payload: Record<string, unknown>;
-}
-
 export async function seedQuestionRows(
   db: SqliteDatabase,
   grade: number

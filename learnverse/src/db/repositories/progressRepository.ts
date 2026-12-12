@@ -2,9 +2,7 @@ import { getDatabase } from '../sqlite';
 import type { SqliteDatabase } from '../databaseTypes';
 import {
   ProgressState,
-  STAGES,
   Stage,
-  StageStat,
   TIERS,
   Tier,
 } from '../../progression/types';
@@ -340,51 +338,6 @@ export async function recordAttempt(
   else await db.withExclusiveTransactionAsync(persist);
 }
 
-export async function getStageStats(
-  game: string,
-  tier: Tier,
-  level: number,
-  transaction?: SqliteDatabase
-): Promise<StageStat[]> {
-  // SELECT difficulty AS stage, COUNT(*) AS attempted, SUM(is_correct) AS correct FROM attempts WHERE learner_id=? AND game_id=? AND tier=? AND level=? GROUP BY difficulty
-  const db = transaction ?? await getDatabase();
-  const rows = await db.getAllAsync<{ stage: Stage; attempted: number; correct: number }>(
-    `SELECT difficulty AS stage, COUNT(*) AS attempted, SUM(is_correct) AS correct
-     FROM attempts
-     WHERE learner_id = ? AND game_id = ? AND tier = ? AND level = ?
-     GROUP BY difficulty;`,
-    [PLAYER_ID, game, tier, level]
-  );
-
-  const map: Record<Stage, StageStat> = {
-    Easy: { stage: 'Easy', attempted: 0, correct: 0 },
-    Normal: { stage: 'Normal', attempted: 0, correct: 0 },
-    Hard: { stage: 'Hard', attempted: 0, correct: 0 },
-  };
-  for (const row of rows) {
-    map[row.stage] = { stage: row.stage, attempted: row.attempted, correct: row.correct };
-  }
-  return STAGES.map((stage) => map[stage]);
-}
-
-/** Returns the last `limit` answers for a level, oldest first. */
-export async function getRecentResults(
-  game: string,
-  tier: Tier,
-  level: number,
-  limit: number,
-  transaction?: SqliteDatabase
-): Promise<boolean[]> {
-  const db = transaction ?? await getDatabase();
-  const rows = await db.getAllAsync<{ is_correct: number }>(
-    `SELECT is_correct FROM attempts
-     WHERE learner_id = ? AND game_id = ? AND tier = ? AND level = ?
-     ORDER BY id DESC LIMIT ?;`,
-    [PLAYER_ID, game, tier, level, limit]
-  );
-  return rows.reverse().map((row) => row.is_correct === 1);
-}
-
 /** Consecutive learner wins across games; derived from the durable attempt log. */
 export async function getConsecutiveCorrectAnswers(transaction?: SqliteDatabase): Promise<number> {
   const db = transaction ?? await getDatabase();
@@ -454,22 +407,6 @@ export async function getRecentMistakes(grade: number, limit = 30): Promise<Mist
   return mistakes;
 }
 
-export async function getLevelState(
-  game: string,
-  tier: Tier,
-  level: number
-): Promise<{ completed: boolean; bestAccuracy: number }> {
-  // SELECT completed, best_accuracy FROM progress WHERE learner_id=? AND game_id=? AND tier=? AND level=?
-  const db = await getDatabase();
-  await ensureGameProgressRows(db, game);
-  const row = await db.getFirstAsync<{ completed: number; best_accuracy: number }>(
-    `SELECT completed, best_accuracy FROM progress
-     WHERE learner_id = ? AND game_id = ? AND tier = ? AND level = ?;`,
-    [PLAYER_ID, game, tier, level]
-  );
-  return { completed: (row?.completed ?? 0) === 1, bestAccuracy: row?.best_accuracy ?? 0 };
-}
-
 export async function markLevelCompleted(
   game: string,
   tier: Tier,
@@ -493,17 +430,6 @@ export async function markLevelCompleted(
       [PLAYER_ID, game, tier, level + 1]
     );
   }
-}
-
-export async function countCompletedLevels(game: string, tier: Tier): Promise<number> {
-  // SELECT COUNT(*) AS count FROM progress WHERE learner_id=? AND game_id=? AND tier=? AND completed=1
-  const db = await getDatabase();
-  const row = await db.getFirstAsync<{ count: number }>(
-    `SELECT COUNT(*) AS count FROM progress
-     WHERE learner_id = ? AND game_id = ? AND tier = ? AND completed = 1;`,
-    [PLAYER_ID, game, tier]
-  );
-  return row?.count ?? 0;
 }
 
 export async function getLevelProgressMap(
@@ -559,18 +485,6 @@ export async function getLevelStageReach(
   return reach;
 }
 
-/** First unfinished level for a tier (used by the level map). */export async function getNextLevelForTier(game: string, tier: Tier): Promise<number> {
-  const db = await getDatabase();
-  await ensureGameProgressRows(db, game);
-  const row = await db.getFirstAsync<{ max_level: number | null }>(
-    `SELECT MAX(level) AS max_level FROM progress
-     WHERE learner_id = ? AND game_id = ? AND tier = ? AND completed = 1;`,
-    [PLAYER_ID, game, tier]
-  );
-  const maxCompleted = row?.max_level ?? 0;
-  return Math.min(Math.max(maxCompleted + 1, 1), 10);
-}
-
 export async function getTierStates(game: string): Promise<TierState[]> {
   // SELECT tier, MAX(unlocked) AS unlocked, MIN(completed) AS completed, COUNT(*) AS level_count, SUM(completed) AS completed_count FROM progress WHERE learner_id=? AND game_id=? GROUP BY tier
   const db = await getDatabase();
@@ -608,16 +522,5 @@ export async function ensureTierUnlocked(game: string, tier: Tier, transaction?:
   await db.runAsync(
     `UPDATE progress SET unlocked = 1 WHERE learner_id = ? AND game_id = ? AND tier = ?;`,
     [PLAYER_ID, game, tier]
-  );
-}
-
-export async function markTierCompleted(game: string, tier: Tier, transaction?: SqliteDatabase): Promise<void> {
-  // UPDATE progress SET completed=1, unlocked=1, completed_at=? WHERE learner_id=? AND game_id=? AND tier=?
-  const db = transaction ?? await getDatabase();
-  await ensureGameProgressRows(db, game);
-  await db.runAsync(
-    `UPDATE progress SET completed = 1, unlocked = 1, completed_at = ?
-     WHERE learner_id = ? AND game_id = ? AND tier = ?;`,
-    [Date.now(), PLAYER_ID, game, tier]
   );
 }

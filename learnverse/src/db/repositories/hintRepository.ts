@@ -2,24 +2,6 @@ import { getDatabase } from '../sqlite';
 import { HINT_META, HintId, TIER_PRICE } from '../../hints/hintConfig';
 import { PurchaseBlockedByActiveGameError } from './errors';
 
-export interface ShopItem {
-  id: string;
-  hint_id: HintId;
-  label: string;
-  tier: 'weak' | 'medium' | 'strong';
-  price: number;
-  sort_order: number;
-}
-
-/** Active hint products, in display order. */
-export async function getShopItems(): Promise<ShopItem[]> {
-  const db = await getDatabase();
-  return db.getAllAsync<ShopItem>(
-    `SELECT id, hint_id, label, tier, price, sort_order
-     FROM shop_items WHERE active = 1 ORDER BY sort_order;`
-  );
-}
-
 export async function getOwnedHints(): Promise<Partial<Record<HintId, number>>> {
   // SELECT hint_id, "count" AS count FROM hint_inventory WHERE learner_id = 1
   const db = await getDatabase();
