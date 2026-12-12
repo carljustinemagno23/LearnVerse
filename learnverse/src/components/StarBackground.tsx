@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import Animated, {
   cancelAnimation,

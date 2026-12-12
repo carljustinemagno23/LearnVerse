@@ -3,7 +3,6 @@ import { Platform, StyleProp, StyleSheet, Text, TextStyle, useWindowDimensions, 
 import {
   FREDOKA_BOLD_FONT_FAMILY,
   FREDOKA_MEDIUM_FONT_FAMILY,
-  FREDOKA_REGULAR_FONT_FAMILY,
   cartoonTextStyles,
 } from '../theme';
 import { theme, scaleSize } from '../theme';

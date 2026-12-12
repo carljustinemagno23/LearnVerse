@@ -344,7 +344,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({ navigation, route }) => 
       return true;
     }
     if (payload.type === 'combo' && payload.parts) {
-      const partIndex = payload.parts.findIndex((part, index) => !comboAnswers[index]);
+      const partIndex = payload.parts.findIndex((_part, index) => !comboAnswers[index]);
       const part = payload.parts[partIndex];
       const choice = part?.choices.find(
         (item) => item !== part.answer && !removedChoices.includes(`${partIndex}:${item}`)
@@ -614,7 +614,6 @@ const styles = StyleSheet.create({
   scrollContent: { gap: 10, paddingBottom: 12 },
   card: { width: '100%', backgroundColor: theme.colors.panelInset, borderWidth: 3, borderColor: theme.colors.panelRim, borderRadius: 18, padding: 14, gap: 10 },
   stem: { textAlign: 'center' },
-  review: { textAlign: 'center', backgroundColor: theme.colors.coral, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3, alignSelf: 'center' },
   answerRow: { minHeight: 52, width: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: 6, backgroundColor: theme.colors.cream, borderRadius: 14, borderWidth: 2, borderColor: theme.colors.ink, padding: 6 },
   tokenGrid: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
   answerTile: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 12, borderWidth: 3, borderColor: theme.colors.ink, backgroundColor: theme.colors.sky, paddingHorizontal: 10 },

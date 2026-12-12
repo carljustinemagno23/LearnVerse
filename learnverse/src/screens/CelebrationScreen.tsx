@@ -139,15 +139,6 @@ export const CelebrationScreen: React.FC<CelebrationScreenProps> = ({ navigation
     };
   }, [isFocused, gameTitle, level, celebrationMessage]);
 
-  const nextMessage = useCallback(async () => {
-    if (speakRequested.current) return;
-    speakRequested.current = true;
-    messageIndex.current += 1;
-    const next = CELEBRATION_MESSAGES[messageIndex.current % CELEBRATION_MESSAGES.length];
-    await speakTeacher(next, { pitch: 1.15, rate: 0.94 });
-    speakRequested.current = false;
-  }, []);
-
   const returnToMap = useCallback(() => {
     if (handled.current) return;
     handled.current = true;

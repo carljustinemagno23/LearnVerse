@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, StatusBar, View } from 'react-native';
 import { DefaultTheme, NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -8,7 +8,6 @@ import { Fredoka_400Regular, Fredoka_500Medium, Fredoka_700Bold } from '@expo-go
 import { getDatabase } from './src/db/sqlite';
 import { getPlayer } from './src/db/repositories';
 import { initAudioMode, startBackgroundMusic } from './src/services/audio';
-import { brandAssets } from './src/assets/brandAssets';
 import { BrandText as Text } from './src/components/BrandText';
 import { CartoonFontProvider } from './src/components/CartoonText';
 import { LaunchScreen } from './src/components/LaunchScreen';

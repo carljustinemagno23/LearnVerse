@@ -49,7 +49,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
 
   return (
     <View style={[styles.container, { height }, style]}>
-      <View style={styles.track}>
+      <View style={[styles.track, { backgroundColor: trackColor }]}>
         <Animated.View style={[styles.fill, { backgroundColor: fillColor, height: '100%' }, fillStyle]} />
         {striped && <View style={styles.stripes} />}
       </View>

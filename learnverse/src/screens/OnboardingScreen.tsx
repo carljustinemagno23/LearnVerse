@@ -231,7 +231,6 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ navigation }
 };
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: 'transparent' },
   flex: { flex: 1 },
   content: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 34, gap: 16, alignItems: 'center', width: '100%' },
   card: {
@@ -267,19 +266,6 @@ const styles = StyleSheet.create({
   gradeCardSelected: { backgroundColor: theme.colors.yellow, borderColor: theme.colors.yellowBorder },
   gradeHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   gradeCaption: { textAlign: 'left', opacity: 0.85 },
-  radio: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    borderWidth: 3,
-    borderColor: theme.colors.ink,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: theme.colors.cream,
-  },
-  radioSelected: { backgroundColor: theme.colors.goConfirm },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: theme.colors.ink },
-  note: { textAlign: 'left', opacity: 0.75 },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   pressed: { opacity: 0.82, transform: [{ scale: 0.98 }] },
   avatarButton: {

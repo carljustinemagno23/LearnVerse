@@ -3,11 +3,9 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useFocusEffect } from '@react-navigation/native';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {
-  cancelAnimation,
   useAnimatedStyle,
   useSharedValue,
   withSequence,
-  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -392,7 +390,7 @@ export const FixTheRobotScreen: React.FC<FixTheRobotProps> = ({ navigation, rout
       } else if (id === 'remove_wrong') {
         const error = payload.errors.find((item) => item.tokenIndex === selected);
         const wrongChoice = error?.choices.findIndex(
-          (choice, index) => index !== error.correctChoice && !removed.includes(index)
+          (_choice, index) => index !== error.correctChoice && !removed.includes(index)
         ) ?? -1;
         if (error && wrongChoice >= 0) {
           setRemoved((current) => [...current, wrongChoice]);
@@ -403,7 +401,7 @@ export const FixTheRobotScreen: React.FC<FixTheRobotProps> = ({ navigation, rout
       } else {
         const error = payload.errors.find((item) => item.tokenIndex === selected);
         const wrongChoices = (error?.choices ?? [])
-          .map((choice, index) => index)
+          .map((_choice, index) => index)
           .filter((index) => index !== error?.correctChoice && !removed.includes(index))
           .slice(0, 2);
         if (wrongChoices.length > 0) {
@@ -724,6 +722,4 @@ const styles = StyleSheet.create({
   feedbackRow: { width: '100%' },
   footer: { width: '100%', gap: 8, paddingTop: 8 },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, width: '100%' },
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(27,27,47,0.7)', alignItems: 'center', justifyContent: 'center', padding: 24 },
-  modalCard: { width: '100%', maxWidth: 340, gap: 12, backgroundColor: theme.colors.panel, borderRadius: 22, borderWidth: 3, borderColor: theme.colors.panelRim, padding: 20 },
 });
