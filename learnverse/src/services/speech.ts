@@ -71,22 +71,3 @@ export async function greetHome(isReturn = false) {
 export async function speakGameInstruction(instruction: string) {
   await speakTeacher(instruction, { pitch: 1.2, rate: 0.85 });
 }
-
-export async function speakStreakMilestone() {
-  const phrases = [
-    'Incredible! Five correct answers in a row! Your next questions may be a little harder, and you earned three points!',
-    'Superstar! Five in a row earns three points, and your next question may be a little trickier!',
-  ];
-  const phrase = phrases[Math.floor(Math.random() * phrases.length)];
-  await speakTeacher(phrase, { pitch: 1.2, rate: 0.85 });
-}
-
-export async function speakMistakeEncouragement() {
-  const phrases = [
-    'Almost there! Keep trying!',
-    'That was tricky! Let us try another one!',
-    'Do not worry! You can do it!',
-  ];
-  const phrase = phrases[Math.floor(Math.random() * phrases.length)];
-  await speakTeacher(phrase, { pitch: 1.2, rate: 0.85 });
-}

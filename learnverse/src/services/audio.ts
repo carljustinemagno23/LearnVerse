@@ -2,13 +2,9 @@ import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-aud
 import { getSettings } from '../db/repositories';
 
 const correctSound = require('../../assets/audio/correct.wav');
-const wrongSound = require('../../assets/audio/wrong.wav');
-const streakSound = require('../../assets/audio/streak.wav');
 const musicTrack = require('../../assets/audio/music.wav');
 
 let backgroundPlayer: AudioPlayer | null = null;
-const activeEffects = new Set<AudioPlayer>();
-let effectGeneration = 0;
 
 export async function initAudioMode(): Promise<void> {
   try {
@@ -24,7 +20,6 @@ export async function initAudioMode(): Promise<void> {
 type VolumeKey = 'music' | 'sfx' | 'voice';
 
 async function playEffect(source: number, scale = 1, volumeKey: VolumeKey = 'sfx'): Promise<void> {
-  const generation = effectGeneration;
   const settings = await getSettings();
   const baseVolume = volumeKey === 'music'
     ? settings.music_volume
@@ -35,16 +30,9 @@ async function playEffect(source: number, scale = 1, volumeKey: VolumeKey = 'sfx
 
   const player = createAudioPlayer(source, { downloadFirst: true });
   player.volume = Math.max(0, Math.min(1, baseVolume * scale));
-  if (generation !== effectGeneration) {
-    player.remove();
-    return;
-  }
-
-  activeEffects.add(player);
   const subscription = player.addListener('playbackStatusUpdate', (status) => {
     if (!status.didJustFinish) return;
     subscription.remove();
-    activeEffects.delete(player);
     try {
       player.remove();
     } catch (error) {
@@ -64,40 +52,6 @@ export async function playUiClick(): Promise<void> {
   }
 }
 
-export async function stopActiveSoundEffects(): Promise<void> {
-  effectGeneration += 1;
-  const players = Array.from(activeEffects);
-  activeEffects.clear();
-  for (const player of players) {
-    try {
-      player.pause();
-    } catch (error) {
-      console.warn('Unable to stop game sound effect:', error);
-    }
-    try {
-      player.remove();
-    } catch (error) {
-      console.warn('Unable to release game sound effect:', error);
-    }
-  }
-}
-
-export async function playCorrectSound(): Promise<void> {
-  try {
-    await playEffect(correctSound);
-  } catch (error) {
-    console.warn('Correct-answer sound failed:', error);
-  }
-}
-
-export async function playWrongSound(): Promise<void> {
-  try {
-    await playEffect(wrongSound, 0.8);
-  } catch (error) {
-    console.warn('Incorrect-answer sound failed:', error);
-  }
-}
-
 /** Plays a bundled voice clip (for example a rime recording). */
 export async function playVoiceClip(source: number): Promise<void> {
   try {
@@ -106,14 +60,6 @@ export async function playVoiceClip(source: number): Promise<void> {
     await playEffect(source, 1, 'voice');
   } catch (error) {
     console.warn('Voice clip failed:', error);
-  }
-}
-
-export async function playStreakMilestoneSound(): Promise<void> {
-  try {
-    await playEffect(streakSound);
-  } catch (error) {
-    console.warn('Streak sound failed:', error);
   }
 }
 
