@@ -17,14 +17,23 @@ interface GameSelectScreenProps {
 const CARD_HEIGHT = 84;
 const BACK_SIZE = 52;
 
-/** Card colors in registry order: Pick It, Sentence Builder, Spell It, Boss Battle, Star Catcher. */
-const CARD_COLORS = [
-  theme.colors.mint,
-  theme.colors.yellow,
-  theme.colors.lilac,
-  theme.colors.orange,
-  theme.colors.pink,
-] as const;
+/** One card color per game, so reordering the list never changes a card color. */
+const CARD_COLORS: Record<string, string> = {
+  pick_it: theme.colors.mint,
+  sentence_builder: theme.colors.yellow,
+  spell_it: theme.colors.lilac,
+  boss_battle: theme.colors.orange,
+  star_catcher: theme.colors.pink,
+  fix_the_robot: theme.colors.pink,
+};
+
+/** Boss Battle always sits at the bottom of Choose a Game. */
+function orderGames(games: readonly MiniGameRegistryEntry[]): MiniGameRegistryEntry[] {
+  return [
+    ...games.filter((game) => game.id !== 'boss_battle'),
+    ...games.filter((game) => game.id === 'boss_battle'),
+  ];
+}
 
 const GAME_GLYPHS: Record<string, string> = {
   check: '✓',
@@ -176,12 +185,12 @@ export const GameSelectScreen: React.FC<GameSelectScreenProps> = ({ navigation }
         </View>
       ) : (
         <View style={styles.cardColumn}>
-          {getGameRegistry(grade).map((game, index) => (
+          {orderGames(getGameRegistry(grade)).map((game, index) => (
             <GameCard
               key={game.id}
               game={game}
               index={index}
-              color={CARD_COLORS[index % CARD_COLORS.length]}
+              color={CARD_COLORS[game.id] ?? theme.colors.pink}
               onPress={() => navigation.navigate('LearningPath', { gameId: game.id })}
             />
           ))}
