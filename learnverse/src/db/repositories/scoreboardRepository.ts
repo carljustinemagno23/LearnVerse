@@ -1,5 +1,5 @@
 import { getDatabase } from '../sqlite';
-import { GRADE3_GAME_REGISTRY } from '../../games/registry';
+import { GAME_IDS, getGameRegistry } from '../../games/registry';
 
 export interface ScoreboardEntry {
   id: number;
@@ -31,7 +31,9 @@ export async function getScoreboardEntries(grade?: number): Promise<ScoreboardEn
 
 export async function getPerGameAccuracy(grade?: number): Promise<Record<string, { correct: number; attempts: number; accuracy: number }>> {
   const db = await getDatabase();
-  const gameIds = GRADE3_GAME_REGISTRY.map((game) => game.id);
+  const gameIds = grade === 2 || grade === 3
+    ? getGameRegistry(grade).map((game) => game.id)
+    : [...GAME_IDS];
   const placeholders = gameIds.map(() => '?').join(', ');
   const rows = await db.getAllAsync<{ game_id: string; correct: number; attempts: number }>(
     `SELECT a.game_id, SUM(a.is_correct) AS correct, COUNT(*) AS attempts

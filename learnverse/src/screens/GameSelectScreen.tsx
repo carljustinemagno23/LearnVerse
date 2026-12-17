@@ -25,6 +25,10 @@ const CARD_COLORS: Record<string, string> = {
   boss_battle: theme.colors.orange,
   star_catcher: theme.colors.pink,
   fix_the_robot: theme.colors.pink,
+  word_twins: theme.colors.sky,
+  punctuation_patrol: theme.colors.coral,
+  letter_sound_match: theme.colors.sky,
+  picture_pick: theme.colors.coral,
 };
 
 /** Boss Battle always sits at the bottom of Choose a Game. */
@@ -41,6 +45,10 @@ const GAME_GLYPHS: Record<string, string> = {
   letters: 'Aa',
   boss: '🛡',
   star: '★',
+  twins: '⇄',
+  punctuation: '?!',
+  sound: '♪',
+  picture: '🖼',
 };
 
 const STATUS_LABELS: Record<MiniGameRegistryEntry['status'], string> = {

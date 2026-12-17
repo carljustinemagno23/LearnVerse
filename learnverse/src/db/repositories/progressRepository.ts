@@ -7,7 +7,7 @@ import {
   Tier,
 } from '../../progression/types';
 import { startLevelState } from '../../progression/dda';
-import { GRADE3_GAME_REGISTRY } from '../../games/registry';
+import { getGameRegistry } from '../../games/registry';
 
 const PLAYER_ID = 1;
 
@@ -91,7 +91,7 @@ export async function getLocalScoreboardSummary(): Promise<LocalScoreboardSummar
   );
   if (!learner) return null;
 
-  const gameIds = GRADE3_GAME_REGISTRY.map((game) => game.id);
+  const gameIds = getGameRegistry(learner.grade === 2 ? 2 : 3).map((game) => game.id);
   const gamePlaceholders = gameIds.map(() => '?').join(', ');
   const rows = await db.getAllAsync<{
     game_id: string;

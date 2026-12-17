@@ -50,10 +50,11 @@ function group(transform, children) {
 
 /**
  * Draw an orange offset shadow, then the real shape with a thick navy outline.
- * `shadow` and `real` are already-built element strings.
+ * `shadow` and `real` are already-built element strings. Entries may pass just
+ * one string (shadow and shape built together), so every part is kept.
  */
-function sticker(shadow, real) {
-  return shadow + real;
+function sticker(...parts) {
+  return parts.filter((part) => part !== undefined && part !== null).join('');
 }
 
 async function make(entry) {
@@ -878,6 +879,269 @@ entries.push({
       rect(240, 220, 32, 40, '#FFF1BF', 10) +
       line(256, 230, 256, 410, '#1E1B3A', 6) +
       circle(240, 240, 14, '#1E1B3A')
+    ) +
+    closeSvg()
+});
+
+/* ============================================================
+   WORD STICKERS (g2) - Word Sort food and animal words
+   ============================================================ */
+
+// apple
+entries.push({
+  path: 'images/g2/apple.png',
+  svg: openSvg() +
+    sticker(
+      group(`translate(${SHADOW},${SHADOW})`,
+        ellipse(256, 300, 112, 102, ORANGE) +
+        line(256, 210, 256, 160, ORANGE, 12) +
+        ellipse(300, 176, 42, 22, ORANGE)
+      ) +
+      ellipse(256, 300, 112, 102, '#FF4444') +
+      line(256, 210, 256, 160, NAVY, 12) +
+      ellipse(300, 176, 42, 22, '#8EE3D0') +
+      ellipse(206, 268, 24, 34, '#FFF1BF')
+    ) +
+    closeSvg()
+});
+
+// bean
+entries.push({
+  path: 'images/g2/bean.png',
+  svg: openSvg() +
+    sticker(
+      group(`translate(${SHADOW},${SHADOW})`,
+        ellipse(222, 310, 74, 92, ORANGE) +
+        ellipse(292, 286, 66, 82, ORANGE)
+      ) +
+      ellipse(222, 310, 74, 92, '#8EE3D0') +
+      ellipse(292, 286, 66, 82, '#8EE3D0') +
+      ellipse(200, 262, 30, 20, '#FFF1BF') +
+      line(256, 246, 268, 300, NAVY, 6) +
+      line(268, 300, 256, 360, NAVY, 6)
+    ) +
+    closeSvg()
+});
+
+// bear
+entries.push({
+  path: 'images/g2/bear.png',
+  svg: openSvg() +
+    sticker(
+      group(`translate(${SHADOW},${SHADOW})`,
+        circle(180, 200, 42, ORANGE) +
+        circle(332, 200, 42, ORANGE) +
+        circle(256, 300, 120, ORANGE)
+      ) +
+      circle(180, 200, 42, '#CDA34D') +
+      circle(332, 200, 42, '#CDA34D') +
+      circle(256, 300, 120, '#CDA34D') +
+      ellipse(256, 330, 64, 48, '#FFF1BF') +
+      circle(216, 286, 12, NAVY) +
+      circle(296, 286, 12, NAVY) +
+      ellipse(256, 318, 20, 14, NAVY) +
+      svgPath('M238,344 Q256,362 274,344 Q256,352 238,344', NAVY)
+    ) +
+    closeSvg()
+});
+
+// bird
+entries.push({
+  path: 'images/g2/bird.png',
+  svg: openSvg() +
+    sticker(
+      group(`translate(${SHADOW},${SHADOW})`,
+        svgPath('M150,320 L96,280 L140,270 Z', ORANGE) +
+        ellipse(240, 300, 110, 80, ORANGE) +
+        circle(330, 226, 54, ORANGE)
+      ) +
+      ellipse(240, 300, 110, 80, '#8EE3D0') +
+      circle(330, 226, 54, '#8EE3D0') +
+      svgPath('M382,226 L432,246 L382,262 Z', '#FFE066') +
+      circle(342, 212, 11, NAVY) +
+      ellipse(232, 302, 52, 32, '#FFF1BF') +
+      line(216, 378, 216, 402, NAVY, 8) +
+      line(264, 376, 264, 400, NAVY, 8)
+    ) +
+    closeSvg()
+});
+
+// cake
+entries.push({
+  path: 'images/g2/cake.png',
+  svg: openSvg() +
+    sticker(
+      group(`translate(${SHADOW},${SHADOW})`,
+        rect(140, 250, 232, 150, ORANGE, 16) +
+        rect(140, 220, 232, 50, ORANGE, 14) +
+        circle(180, 262, 18, ORANGE) +
+        circle(256, 266, 18, ORANGE) +
+        circle(332, 262, 18, ORANGE) +
+        rect(246, 160, 20, 60, ORANGE, 6) +
+        circle(256, 146, 14, ORANGE)
+      ) +
+      rect(140, 250, 232, 150, '#FFB8DA', 16) +
+      rect(140, 220, 232, 50, '#FFF1BF', 14) +
+      circle(180, 262, 18, '#FFF1BF') +
+      circle(256, 266, 18, '#FFF1BF') +
+      circle(332, 262, 18, '#FFF1BF') +
+      rect(246, 160, 20, 60, '#8EE3D0', 6) +
+      circle(256, 146, 14, '#FFE066') +
+      line(180, 332, 332, 332, '#FFF1BF', 8)
+    ) +
+    closeSvg()
+});
+
+// duck
+entries.push({
+  path: 'images/g2/duck.png',
+  svg: openSvg() +
+    sticker(
+      group(`translate(${SHADOW},${SHADOW})`,
+        ellipse(236, 326, 122, 76, ORANGE) +
+        circle(330, 230, 60, ORANGE) +
+        svgPath('M386,230 L432,216 L432,250 Z', ORANGE)
+      ) +
+      ellipse(236, 326, 122, 76, '#FFE066') +
+      circle(330, 230, 60, '#FFE066') +
+      svgPath('M386,230 L432,216 L432,250 Z', '#FFB8DA') +
+      circle(342, 214, 11, NAVY) +
+      ellipse(226, 330, 58, 34, '#FFF1BF') +
+      line(202, 398, 198, 418, NAVY, 8) +
+      line(264, 398, 268, 418, NAVY, 8)
+    ) +
+    closeSvg()
+});
+
+// kiwi
+entries.push({
+  path: 'images/g2/kiwi.png',
+  svg: openSvg() +
+    sticker(
+      group(`translate(${SHADOW},${SHADOW})`,
+        circle(256, 290, 122, ORANGE)
+      ) +
+      circle(256, 290, 122, '#8EE3D0') +
+      circle(256, 290, 84, '#FFF1BF') +
+      circle(256, 290, 24, '#FFE066') +
+      circle(256, 200, 10, NAVY) +
+      circle(320, 236, 10, NAVY) +
+      circle(320, 344, 10, NAVY) +
+      circle(256, 380, 10, NAVY) +
+      circle(192, 344, 10, NAVY) +
+      circle(192, 236, 10, NAVY)
+    ) +
+    closeSvg()
+});
+
+// lime
+entries.push({
+  path: 'images/g2/lime.png',
+  svg: openSvg() +
+    sticker(
+      group(`translate(${SHADOW},${SHADOW})`,
+        circle(256, 300, 112, ORANGE) +
+        ellipse(310, 196, 44, 22, ORANGE)
+      ) +
+      circle(256, 300, 112, '#8EE3D0') +
+      circle(256, 300, 78, '#FFF1BF') +
+      line(256, 222, 256, 378, '#8EE3D0', 6) +
+      line(178, 300, 334, 300, '#8EE3D0', 6) +
+      ellipse(310, 196, 44, 22, '#8EE3D0')
+    ) +
+    closeSvg()
+});
+
+// milk
+entries.push({
+  path: 'images/g2/milk.png',
+  svg: openSvg() +
+    sticker(
+      group(`translate(${SHADOW},${SHADOW})`,
+        svgPath('M180,200 L256,146 L332,200 Z', ORANGE) +
+        rect(180, 200, 152, 212, ORANGE, 12)
+      ) +
+      svgPath('M180,200 L256,146 L332,200 Z', '#8EE3D0') +
+      rect(180, 200, 152, 212, '#FFF1BF', 12) +
+      rect(202, 274, 108, 64, '#FFB8DA', 10) +
+      circle(256, 306, 18, '#FFF1BF')
+    ) +
+    closeSvg()
+});
+
+// pea
+entries.push({
+  path: 'images/g2/pea.png',
+  svg: openSvg() +
+    sticker(
+      group(`translate(${SHADOW},${SHADOW})`,
+        svgPath('M132,296 Q256,190 380,296 Q256,384 132,296', ORANGE) +
+        circle(188, 300, 24, ORANGE) +
+        circle(256, 290, 24, ORANGE) +
+        circle(324, 300, 24, ORANGE)
+      ) +
+      svgPath('M132,296 Q256,190 380,296 Q256,384 132,296', '#8EE3D0') +
+      circle(188, 300, 24, '#FFE066') +
+      circle(256, 290, 24, '#FFE066') +
+      circle(324, 300, 24, '#FFE066')
+    ) +
+    closeSvg()
+});
+
+// pear
+entries.push({
+  path: 'images/g2/pear.png',
+  svg: openSvg() +
+    sticker(
+      group(`translate(${SHADOW},${SHADOW})`,
+        svgPath('M256,196 C300,196 308,248 322,274 C350,318 322,394 256,394 C190,394 162,318 190,274 C204,248 212,196 256,196', ORANGE) +
+        line(256, 196, 256, 152, ORANGE, 12) +
+        ellipse(304, 174, 40, 20, ORANGE)
+      ) +
+      svgPath('M256,196 C300,196 308,248 322,274 C350,318 322,394 256,394 C190,394 162,318 190,274 C204,248 212,196 256,196', '#FFE066') +
+      line(256, 196, 256, 152, NAVY, 12) +
+      ellipse(304, 174, 40, 20, '#8EE3D0') +
+      ellipse(210, 330, 18, 26, '#FFF1BF')
+    ) +
+    closeSvg()
+});
+
+// pie
+entries.push({
+  path: 'images/g2/pie.png',
+  svg: openSvg() +
+    sticker(
+      group(`translate(${SHADOW},${SHADOW})`,
+        svgPath('M150,306 L362,306 L336,396 L176,396 Z', ORANGE) +
+        ellipse(256, 306, 116, 26, ORANGE)
+      ) +
+      svgPath('M150,306 L362,306 L336,396 L176,396 Z', '#CDA34D') +
+      ellipse(256, 306, 116, 26, '#FFF1BF') +
+      ellipse(256, 302, 86, 18, '#FFE066') +
+      line(180, 302, 332, 302, '#CDA34D', 6) +
+      line(212, 288, 212, 316, '#CDA34D', 6) +
+      line(256, 284, 256, 320, '#CDA34D', 6) +
+      line(300, 288, 300, 316, '#CDA34D', 6)
+    ) +
+    closeSvg()
+});
+
+// rice
+entries.push({
+  path: 'images/g2/rice.png',
+  svg: openSvg() +
+    sticker(
+      group(`translate(${SHADOW},${SHADOW})`,
+        svgPath('M140,290 L372,290 Q372,400 256,400 Q140,400 140,290', ORANGE) +
+        ellipse(256, 288, 106, 48, ORANGE)
+      ) +
+      svgPath('M140,290 L372,290 Q372,400 256,400 Q140,400 140,290', '#FFB8DA') +
+      ellipse(256, 288, 106, 48, '#FFF1BF') +
+      circle(212, 280, 8, NAVY) +
+      circle(256, 268, 8, NAVY) +
+      circle(300, 282, 8, NAVY) +
+      line(256, 220, 268, 196, NAVY, 6) +
+      line(300, 224, 312, 200, NAVY, 6)
     ) +
     closeSvg()
 });

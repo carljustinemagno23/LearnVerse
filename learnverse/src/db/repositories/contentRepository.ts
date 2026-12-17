@@ -16,6 +16,19 @@ export interface Question {
 }
 
 /**
+ * Games that replay an existing item pool instead of owning rows of their own.
+ * Word Twins and Punctuation Patrol read the synonym/antonym and the
+ * capitalization/punctuation multiple-choice items in the Grade 3 bank.
+ * Letter Sound Match reads the Grade 2 phoneme, onset, and rime items. Progress,
+ * hints, seen questions and points stay separate because the game id is different.
+ */
+const CONTENT_ALIAS: Record<string, { game: string; lesson: RegExp }> = {
+  word_twins: { game: 'pick_it', lesson: /synonym|antonym/i },
+  punctuation_patrol: { game: 'pick_it', lesson: /capitalization|punctuation/i },
+  letter_sound_match: { game: 'pick_it', lesson: /phonemes|onset/i },
+};
+
+/**
  * Single content read path for every mini-game and the DDA engine.
  * The grade always comes from the saved learner, never from the UI.
  *
@@ -23,6 +36,10 @@ export interface Question {
  * dataset has a hole, and the DDA will still walk the learner into it, so the
  * read falls back to the next lower difficulty and logs the substitution
  * instead of handing back zero rounds.
+ *
+ * Aliased games (Word Twins) draw from another game's rows and may only have
+ * content on some levels. When the level pool is empty they fall back to the
+ * whole grade pool for that game, so the learner never meets a dead level.
  */
 export async function getQuestions(
   game: string,
@@ -35,12 +52,25 @@ export async function getQuestions(
   if (rows.length > 0) return rows;
 
   const fallback = LOWER_STAGE[stage];
-  if (!fallback) return [];
+  if (fallback) {
+    console.warn(
+      `[content] No ${stage} rounds for ${game} grade ${grade} ${tier} L${level}; using ${fallback} rounds instead.`
+    );
+    const lower = await queryQuestions(game, grade, tier, level, fallback);
+    if (lower.length > 0) return lower;
+  }
 
-  console.warn(
-    `[content] No ${stage} rounds for ${game} grade ${grade} ${tier} L${level}; using ${fallback} rounds instead.`
-  );
-  return queryQuestions(game, grade, tier, level, fallback);
+  if (CONTENT_ALIAS[game]) {
+    const pool = await queryAliasPool(game, grade);
+    if (pool.length > 0) {
+      console.warn(
+        `[content] No rounds for ${game} grade ${grade} ${tier} L${level}; using the whole grade pool instead.`
+      );
+      return pool;
+    }
+  }
+
+  return [];
 }
 
 /** Difficulty to try when a stage pool is empty. */
@@ -93,37 +123,28 @@ export async function markQuestionSeen(questionId: string): Promise<void> {
   );
 }
 
-async function queryQuestions(
-  game: string,
-  grade: number,
-  tier: Tier,
-  level: number,
-  stage: Stage
-): Promise<Question[]> {
-  const db = await getDatabase();
-  const bossReview = game === 'boss_battle';
-  const rows = await db.getAllAsync<{
-    id: string;
-    game: string;
-    grade: number;
-    tier: Tier;
-    level: number;
-    stage: Stage;
-    lesson: string | null;
-    competency_id: string | null;
-    source: string | null;
-    teacher_reviewed: number;
-    payload: string;
-  }>(
-    `SELECT id, game, grade, tier, level, stage, lesson, competency_id, source, teacher_reviewed, payload
-     FROM questions
-     WHERE ${bossReview ? "game != 'boss_battle'" : 'game = ?'} AND grade = ? AND tier = ? AND level = ? AND stage = ?
-     ORDER BY id;`,
-    bossReview ? [grade, tier, level, stage] : [game, grade, tier, level, stage]
-  );
+interface QuestionRow {
+  id: string;
+  game: string;
+  grade: number;
+  tier: Tier;
+  level: number;
+  stage: Stage;
+  lesson: string | null;
+  competency_id: string | null;
+  source: string | null;
+  teacher_reviewed: number;
+  payload: string;
+}
 
+const QUESTION_COLUMNS =
+  'id, game, grade, tier, level, stage, lesson, competency_id, source, teacher_reviewed, payload';
+
+/** Parses rows and drops malformed payloads instead of failing the level. */
+function toQuestions(rows: QuestionRow[], lessonFilter?: RegExp): Question[] {
   const questions: Question[] = [];
   for (const row of rows) {
+    if (lessonFilter && !lessonFilter.test(row.lesson ?? '')) continue;
     try {
       const payload = JSON.parse(row.payload) as Record<string, unknown>;
       if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
@@ -147,5 +168,41 @@ async function queryQuestions(
     }
   }
   return questions;
+}
+
+async function queryQuestions(
+  game: string,
+  grade: number,
+  tier: Tier,
+  level: number,
+  stage: Stage
+): Promise<Question[]> {
+  const db = await getDatabase();
+  const alias = CONTENT_ALIAS[game] ?? null;
+  const sourceGame = alias?.game ?? game;
+  const bossReview = sourceGame === 'boss_battle';
+  const rows = await db.getAllAsync<QuestionRow>(
+    `SELECT ${QUESTION_COLUMNS}
+     FROM questions
+     WHERE ${bossReview ? "game != 'boss_battle'" : 'game = ?'} AND grade = ? AND tier = ? AND level = ? AND stage = ?
+     ORDER BY id;`,
+    bossReview ? [grade, tier, level, stage] : [sourceGame, grade, tier, level, stage]
+  );
+  return toQuestions(rows, alias?.lesson);
+}
+
+/** Whole-grade pool for an aliased game, used when a level has no items. */
+async function queryAliasPool(game: string, grade: number): Promise<Question[]> {
+  const alias = CONTENT_ALIAS[game];
+  if (!alias) return [];
+  const db = await getDatabase();
+  const rows = await db.getAllAsync<QuestionRow>(
+    `SELECT ${QUESTION_COLUMNS}
+     FROM questions
+     WHERE game = ? AND grade = ?
+     ORDER BY id;`,
+    [alias.game, grade]
+  );
+  return toQuestions(rows, alias.lesson);
 }
 

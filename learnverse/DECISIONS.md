@@ -18,6 +18,53 @@
 - Level 2-10 Beginner plus all Intermediate and Advanced rounds still need teacher review. They must not be described as validated curriculum.
 - The child view does not show a "needs teacher review" label; review state stays in the database for the teacher/admin view only.
 
+## Board lineup per grade
+
+- `BOARD_GAME_IDS` in `src/games/registry.ts` now fixes the Choose a Game cards to the
+  supplied design boards: Grade 2 shows Star Catcher, Letter Sound Match, Spell It,
+  Picture Pick, and Boss Battle; Grade 3 shows Fix the Robot, Sentence Builder,
+  Word Twins, Punctuation Patrol, and Boss Battle.
+- Pick It is no longer on either board. It stays in `MINI_GAME_REGISTRY` because it
+  still supplies the alias pools and Boss Battle content and is seeded to the `games`
+  table. Sentence Builder is hidden from Grade 2 and Spell It is hidden from Grade 3.
+- Progress and Scoreboard summaries now read the learner's board lineup instead of the
+  old shared four, so the new games get a row on both screens.
+
+## Picture Pick content (Grade 2 only)
+
+- Picture Pick (`picture_pick`) owns 360 generated rounds in
+  `src/data/generated/picture_pick.json`, built by `scripts/build-seed.mjs` from
+  `data/source/picture_pick_words.json`. Every source word already had a Grade 2
+  picture under `assets/images/g2/`; no new art, seed bank, or schema change was
+  needed. The ERD is unchanged and `DATASET_VERSION` moved to `grade2-grade3-v4`
+  so existing installs pick up the new rows.
+- Easy rounds use 3 choices from other word groups, Normal uses 3 choices with one
+  same-group distractor, and Hard uses 4 choices. Each round renders its picture
+  through `wordImage()` in `GameScreen`. Progress, DDA, hints, points, and the
+  12-segment bar use `game_id = 'picture_pick'`. Every round stays
+  `teacher_reviewed = 0`.
+- Open item for the teacher: the 52-word list covers Grade 2 CVC and vocabulary
+  words only. More picture rounds need art and a reviewed word list.
+
+## Aliased content: Letter Sound Match, Word Twins, Punctuation Patrol
+
+- Three games reuse `mcq` items already in the grade banks: Letter Sound Match
+  (Grade 2, phonemes/onset/rime), Word Twins (Grade 3, synonyms/antonyms), and
+  Punctuation Patrol (Grade 3, capitalization/punctuation). No new questions, no seed
+  edit, and no schema change were needed; the ERD is unchanged.
+- `contentRepository` maps each game id to the `pick_it` rows whose lesson matches
+  that game's regex: `/phonemes|onset/i`, `/synonym|antonym/i`, and
+  `/capitalization|punctuation/i`. Each covers 27 supplied questions.
+- The banks put one curriculum topic per level (phonemes at Grade 2 Level 1, synonyms
+  at Grade 3 Level 6, capitalization and punctuation at Grade 3 Level 9). When a
+  tier/level/stage pool is empty, the read falls back to the whole grade pool for that
+  game instead of showing an empty level. The no-repeat deck restarts once all 27
+  questions have been seen.
+- Progress and DDA are tracked under each game's own `game_id`, so Pick It progress is
+  untouched. Every item stays `teacher_reviewed = 0`.
+- Open item for the teacher: a full 10-level progression for any of these games needs
+  authored items on every level. Until then each game repeats its single-level set.
+
 ## Fix the Robot content (Grade 3 only)
 
 - Rounds are stored in the existing `questions` table (`game='fix_the_robot'`,

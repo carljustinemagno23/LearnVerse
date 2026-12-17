@@ -1,0 +1,385 @@
+id,verb,past,type,pattern,tier,sentence_with_blank,correct,distractor_1,distractor_2,distractor_3,rule_note,needs_validation
+G3-VT-0001,walk,walked,regular,add -ed,beginner,"Yesterday, I ___ to school.",walked,walk,walking,walks,Regular verb: add -ed.,true
+G3-VT-0002,walk,walked,regular,add -ed,beginner,"Last week, we ___ to school.",walked,walk,walking,walks,Regular verb: add -ed.,true
+G3-VT-0003,walk,walked,regular,add -ed,beginner,"This morning, she ___ to school.",walked,walk,walking,walks,Regular verb: add -ed.,true
+G3-VT-0004,jump,jumped,regular,add -ed,beginner,"Yesterday, I ___ over the rope.",jumped,jump,jumping,jumps,Regular verb: add -ed.,true
+G3-VT-0005,jump,jumped,regular,add -ed,beginner,"Last week, we ___ over the rope.",jumped,jump,jumping,jumps,Regular verb: add -ed.,true
+G3-VT-0006,jump,jumped,regular,add -ed,beginner,"This morning, she ___ over the rope.",jumped,jump,jumping,jumps,Regular verb: add -ed.,true
+G3-VT-0007,play,played,regular,add -ed,beginner,"Yesterday, I ___ in the park.",played,play,playing,plays,Regular verb: add -ed.,true
+G3-VT-0008,play,played,regular,add -ed,beginner,"Last week, we ___ in the park.",played,play,playing,plays,Regular verb: add -ed.,true
+G3-VT-0009,play,played,regular,add -ed,beginner,"This morning, she ___ in the park.",played,play,playing,plays,Regular verb: add -ed.,true
+G3-VT-0010,cook,cooked,regular,add -ed,beginner,"Yesterday, I ___ rice for dinner.",cooked,cook,cooking,cooks,Regular verb: add -ed.,true
+G3-VT-0011,cook,cooked,regular,add -ed,beginner,"Last week, we ___ rice for dinner.",cooked,cook,cooking,cooks,Regular verb: add -ed.,true
+G3-VT-0012,cook,cooked,regular,add -ed,beginner,"This morning, she ___ rice for dinner.",cooked,cook,cooking,cooks,Regular verb: add -ed.,true
+G3-VT-0013,clean,cleaned,regular,add -ed,beginner,"Yesterday, I ___ the whole room.",cleaned,clean,cleaning,cleans,Regular verb: add -ed.,true
+G3-VT-0014,clean,cleaned,regular,add -ed,beginner,"Last week, we ___ the whole room.",cleaned,clean,cleaning,cleans,Regular verb: add -ed.,true
+G3-VT-0015,clean,cleaned,regular,add -ed,beginner,"This morning, she ___ the whole room.",cleaned,clean,cleaning,cleans,Regular verb: add -ed.,true
+G3-VT-0016,paint,painted,regular,add -ed,beginner,"Yesterday, I ___ a bright rainbow.",painted,paint,painting,paints,Regular verb: add -ed.,true
+G3-VT-0017,paint,painted,regular,add -ed,beginner,"Last week, we ___ a bright rainbow.",painted,paint,painting,paints,Regular verb: add -ed.,true
+G3-VT-0018,paint,painted,regular,add -ed,beginner,"This morning, she ___ a bright rainbow.",painted,paint,painting,paints,Regular verb: add -ed.,true
+G3-VT-0019,help,helped,regular,add -ed,beginner,"Yesterday, I ___ my mother.",helped,help,helping,helps,Regular verb: add -ed.,true
+G3-VT-0020,help,helped,regular,add -ed,beginner,"Last week, we ___ my mother.",helped,help,helping,helps,Regular verb: add -ed.,true
+G3-VT-0021,help,helped,regular,add -ed,beginner,"This morning, she ___ my mother.",helped,help,helping,helps,Regular verb: add -ed.,true
+G3-VT-0022,open,opened,regular,add -ed,beginner,"Yesterday, I ___ the window.",opened,open,opening,opens,Regular verb: add -ed.,true
+G3-VT-0023,open,opened,regular,add -ed,beginner,"Last week, we ___ the window.",opened,open,opening,opens,Regular verb: add -ed.,true
+G3-VT-0024,open,opened,regular,add -ed,beginner,"This morning, she ___ the window.",opened,open,opening,opens,Regular verb: add -ed.,true
+G3-VT-0025,wash,washed,regular,add -ed,beginner,"Yesterday, I ___ the dishes.",washed,wash,washing,washs,Regular verb: add -ed.,true
+G3-VT-0026,wash,washed,regular,add -ed,beginner,"Last week, we ___ the dishes.",washed,wash,washing,washs,Regular verb: add -ed.,true
+G3-VT-0027,wash,washed,regular,add -ed,beginner,"This morning, she ___ the dishes.",washed,wash,washing,washs,Regular verb: add -ed.,true
+G3-VT-0028,climb,climbed,regular,add -ed,beginner,"Yesterday, I ___ the tall tree.",climbed,climb,climbing,climbs,Regular verb: add -ed.,true
+G3-VT-0029,climb,climbed,regular,add -ed,beginner,"Last week, we ___ the tall tree.",climbed,climb,climbing,climbs,Regular verb: add -ed.,true
+G3-VT-0030,climb,climbed,regular,add -ed,beginner,"This morning, she ___ the tall tree.",climbed,climb,climbing,climbs,Regular verb: add -ed.,true
+G3-VT-0031,talk,talked,regular,add -ed,beginner,"Yesterday, I ___ to my friend.",talked,talk,talking,talks,Regular verb: add -ed.,true
+G3-VT-0032,talk,talked,regular,add -ed,beginner,"Last week, we ___ to my friend.",talked,talk,talking,talks,Regular verb: add -ed.,true
+G3-VT-0033,talk,talked,regular,add -ed,beginner,"This morning, she ___ to my friend.",talked,talk,talking,talks,Regular verb: add -ed.,true
+G3-VT-0034,watch,watched,regular,add -ed,beginner,"Yesterday, I ___ a funny show.",watched,watch,watching,watchs,Regular verb: add -ed.,true
+G3-VT-0035,watch,watched,regular,add -ed,beginner,"Last week, we ___ a funny show.",watched,watch,watching,watchs,Regular verb: add -ed.,true
+G3-VT-0036,watch,watched,regular,add -ed,beginner,"This morning, she ___ a funny show.",watched,watch,watching,watchs,Regular verb: add -ed.,true
+G3-VT-0037,listen,listened,regular,add -ed,beginner,"Yesterday, I ___ to the teacher.",listened,listen,listening,listens,Regular verb: add -ed.,true
+G3-VT-0038,listen,listened,regular,add -ed,beginner,"Last week, we ___ to the teacher.",listened,listen,listening,listens,Regular verb: add -ed.,true
+G3-VT-0039,listen,listened,regular,add -ed,beginner,"This morning, she ___ to the teacher.",listened,listen,listening,listens,Regular verb: add -ed.,true
+G3-VT-0040,kick,kicked,regular,add -ed,beginner,"Yesterday, I ___ the ball.",kicked,kick,kicking,kicks,Regular verb: add -ed.,true
+G3-VT-0041,kick,kicked,regular,add -ed,beginner,"Last week, we ___ the ball.",kicked,kick,kicking,kicks,Regular verb: add -ed.,true
+G3-VT-0042,kick,kicked,regular,add -ed,beginner,"This morning, she ___ the ball.",kicked,kick,kicking,kicks,Regular verb: add -ed.,true
+G3-VT-0043,push,pushed,regular,add -ed,beginner,"Yesterday, I ___ the cart.",pushed,push,pushing,pushs,Regular verb: add -ed.,true
+G3-VT-0044,push,pushed,regular,add -ed,beginner,"Last week, we ___ the cart.",pushed,push,pushing,pushs,Regular verb: add -ed.,true
+G3-VT-0045,push,pushed,regular,add -ed,beginner,"This morning, she ___ the cart.",pushed,push,pushing,pushs,Regular verb: add -ed.,true
+G3-VT-0046,pull,pulled,regular,add -ed,beginner,"Yesterday, I ___ the rope.",pulled,pull,pulling,pulls,Regular verb: add -ed.,true
+G3-VT-0047,pull,pulled,regular,add -ed,beginner,"Last week, we ___ the rope.",pulled,pull,pulling,pulls,Regular verb: add -ed.,true
+G3-VT-0048,pull,pulled,regular,add -ed,beginner,"This morning, she ___ the rope.",pulled,pull,pulling,pulls,Regular verb: add -ed.,true
+G3-VT-0049,call,called,regular,add -ed,beginner,"Yesterday, I ___ my grandmother.",called,call,calling,calls,Regular verb: add -ed.,true
+G3-VT-0050,call,called,regular,add -ed,beginner,"Last week, we ___ my grandmother.",called,call,calling,calls,Regular verb: add -ed.,true
+G3-VT-0051,call,called,regular,add -ed,beginner,"This morning, she ___ my grandmother.",called,call,calling,calls,Regular verb: add -ed.,true
+G3-VT-0052,visit,visited,regular,add -ed,beginner,"Yesterday, I ___ the zoo.",visited,visit,visiting,visits,Regular verb: add -ed.,true
+G3-VT-0053,visit,visited,regular,add -ed,beginner,"Last week, we ___ the zoo.",visited,visit,visiting,visits,Regular verb: add -ed.,true
+G3-VT-0054,visit,visited,regular,add -ed,beginner,"This morning, she ___ the zoo.",visited,visit,visiting,visits,Regular verb: add -ed.,true
+G3-VT-0055,ask,asked,regular,add -ed,beginner,"Yesterday, I ___ a good question.",asked,ask,asking,asks,Regular verb: add -ed.,true
+G3-VT-0056,ask,asked,regular,add -ed,beginner,"Last week, we ___ a good question.",asked,ask,asking,asks,Regular verb: add -ed.,true
+G3-VT-0057,ask,asked,regular,add -ed,beginner,"This morning, she ___ a good question.",asked,ask,asking,asks,Regular verb: add -ed.,true
+G3-VT-0058,answer,answered,regular,add -ed,beginner,"Yesterday, I ___ the question.",answered,answer,answering,answers,Regular verb: add -ed.,true
+G3-VT-0059,answer,answered,regular,add -ed,beginner,"Last week, we ___ the question.",answered,answer,answering,answers,Regular verb: add -ed.,true
+G3-VT-0060,answer,answered,regular,add -ed,beginner,"This morning, she ___ the question.",answered,answer,answering,answers,Regular verb: add -ed.,true
+G3-VT-0061,count,counted,regular,add -ed,beginner,"Yesterday, I ___ the stars.",counted,count,counting,counts,Regular verb: add -ed.,true
+G3-VT-0062,count,counted,regular,add -ed,beginner,"Last week, we ___ the stars.",counted,count,counting,counts,Regular verb: add -ed.,true
+G3-VT-0063,count,counted,regular,add -ed,beginner,"This morning, she ___ the stars.",counted,count,counting,counts,Regular verb: add -ed.,true
+G3-VT-0064,laugh,laughed,regular,add -ed,beginner,"Yesterday, I ___ at the joke.",laughed,laugh,laughing,laughs,Regular verb: add -ed.,true
+G3-VT-0065,laugh,laughed,regular,add -ed,beginner,"Last week, we ___ at the joke.",laughed,laugh,laughing,laughs,Regular verb: add -ed.,true
+G3-VT-0066,laugh,laughed,regular,add -ed,beginner,"This morning, she ___ at the joke.",laughed,laugh,laughing,laughs,Regular verb: add -ed.,true
+G3-VT-0067,learn,learned,regular,add -ed,beginner,"Yesterday, I ___ a new song.",learned,learn,learning,learns,Regular verb: add -ed.,true
+G3-VT-0068,learn,learned,regular,add -ed,beginner,"Last week, we ___ a new song.",learned,learn,learning,learns,Regular verb: add -ed.,true
+G3-VT-0069,learn,learned,regular,add -ed,beginner,"This morning, she ___ a new song.",learned,learn,learning,learns,Regular verb: add -ed.,true
+G3-VT-0070,work,worked,regular,add -ed,beginner,"Yesterday, I ___ in the garden.",worked,work,working,works,Regular verb: add -ed.,true
+G3-VT-0071,work,worked,regular,add -ed,beginner,"Last week, we ___ in the garden.",worked,work,working,works,Regular verb: add -ed.,true
+G3-VT-0072,work,worked,regular,add -ed,beginner,"This morning, she ___ in the garden.",worked,work,working,works,Regular verb: add -ed.,true
+G3-VT-0073,start,started,regular,add -ed,beginner,"Yesterday, I ___ the lesson.",started,start,starting,starts,Regular verb: add -ed.,true
+G3-VT-0074,start,started,regular,add -ed,beginner,"Last week, we ___ the lesson.",started,start,starting,starts,Regular verb: add -ed.,true
+G3-VT-0075,start,started,regular,add -ed,beginner,"This morning, she ___ the lesson.",started,start,starting,starts,Regular verb: add -ed.,true
+G3-VT-0076,fix,fixed,regular,add -ed,beginner,"Yesterday, I ___ the broken chair.",fixed,fix,fixing,fixs,Regular verb: add -ed.,true
+G3-VT-0077,fix,fixed,regular,add -ed,beginner,"Last week, we ___ the broken chair.",fixed,fix,fixing,fixs,Regular verb: add -ed.,true
+G3-VT-0078,fix,fixed,regular,add -ed,beginner,"This morning, she ___ the broken chair.",fixed,fix,fixing,fixs,Regular verb: add -ed.,true
+G3-VT-0079,mix,mixed,regular,add -ed,beginner,"Yesterday, I ___ the paint.",mixed,mix,mixing,mixs,Regular verb: add -ed.,true
+G3-VT-0080,mix,mixed,regular,add -ed,beginner,"Last week, we ___ the paint.",mixed,mix,mixing,mixs,Regular verb: add -ed.,true
+G3-VT-0081,mix,mixed,regular,add -ed,beginner,"This morning, she ___ the paint.",mixed,mix,mixing,mixs,Regular verb: add -ed.,true
+G3-VT-0082,look,looked,regular,add -ed,beginner,"Yesterday, I ___ at the sky.",looked,look,looking,looks,Regular verb: add -ed.,true
+G3-VT-0083,look,looked,regular,add -ed,beginner,"Last week, we ___ at the sky.",looked,look,looking,looks,Regular verb: add -ed.,true
+G3-VT-0084,look,looked,regular,add -ed,beginner,"This morning, she ___ at the sky.",looked,look,looking,looks,Regular verb: add -ed.,true
+G3-VT-0085,pick,picked,regular,add -ed,beginner,"Yesterday, I ___ ripe mangoes.",picked,pick,picking,picks,Regular verb: add -ed.,true
+G3-VT-0086,pick,picked,regular,add -ed,beginner,"Last week, we ___ ripe mangoes.",picked,pick,picking,picks,Regular verb: add -ed.,true
+G3-VT-0087,pick,picked,regular,add -ed,beginner,"This morning, she ___ ripe mangoes.",picked,pick,picking,picks,Regular verb: add -ed.,true
+G3-VT-0088,plant,planted,regular,add -ed,beginner,"Yesterday, I ___ small flowers.",planted,plant,planting,plants,Regular verb: add -ed.,true
+G3-VT-0089,plant,planted,regular,add -ed,beginner,"Last week, we ___ small flowers.",planted,plant,planting,plants,Regular verb: add -ed.,true
+G3-VT-0090,plant,planted,regular,add -ed,beginner,"This morning, she ___ small flowers.",planted,plant,planting,plants,Regular verb: add -ed.,true
+G3-VT-0091,turn,turned,regular,add -ed,beginner,"Yesterday, I ___ left at the corner.",turned,turn,turning,turns,Regular verb: add -ed.,true
+G3-VT-0092,turn,turned,regular,add -ed,beginner,"Last week, we ___ left at the corner.",turned,turn,turning,turns,Regular verb: add -ed.,true
+G3-VT-0093,turn,turned,regular,add -ed,beginner,"This morning, she ___ left at the corner.",turned,turn,turning,turns,Regular verb: add -ed.,true
+G3-VT-0094,enjoy,enjoyed,regular,add -ed,beginner,"Yesterday, I ___ the long holiday.",enjoyed,enjoy,enjoying,enjoys,Regular verb: add -ed.,true
+G3-VT-0095,enjoy,enjoyed,regular,add -ed,beginner,"Last week, we ___ the long holiday.",enjoyed,enjoy,enjoying,enjoys,Regular verb: add -ed.,true
+G3-VT-0096,enjoy,enjoyed,regular,add -ed,beginner,"This morning, she ___ the long holiday.",enjoyed,enjoy,enjoying,enjoys,Regular verb: add -ed.,true
+G3-VT-0097,live,lived,regular,ends in e,beginner,"Yesterday, I ___ near the river.",lived,live,living,liveed,Verb ends in e: add -d.,true
+G3-VT-0098,live,lived,regular,ends in e,beginner,"Last week, we ___ near the river.",lived,live,living,liveed,Verb ends in e: add -d.,true
+G3-VT-0099,live,lived,regular,ends in e,beginner,"This morning, she ___ near the river.",lived,live,living,liveed,Verb ends in e: add -d.,true
+G3-VT-0100,love,loved,regular,ends in e,beginner,"Yesterday, I ___ my pet dog.",loved,love,loving,loveed,Verb ends in e: add -d.,true
+G3-VT-0101,love,loved,regular,ends in e,beginner,"Last week, we ___ my pet dog.",loved,love,loving,loveed,Verb ends in e: add -d.,true
+G3-VT-0102,love,loved,regular,ends in e,beginner,"This morning, she ___ my pet dog.",loved,love,loving,loveed,Verb ends in e: add -d.,true
+G3-VT-0103,bake,baked,regular,ends in e,beginner,"Yesterday, I ___ a sweet cake.",baked,bake,baking,bakeed,Verb ends in e: add -d.,true
+G3-VT-0104,bake,baked,regular,ends in e,beginner,"Last week, we ___ a sweet cake.",baked,bake,baking,bakeed,Verb ends in e: add -d.,true
+G3-VT-0105,bake,baked,regular,ends in e,beginner,"This morning, she ___ a sweet cake.",baked,bake,baking,bakeed,Verb ends in e: add -d.,true
+G3-VT-0106,close,closed,regular,ends in e,beginner,"Yesterday, I ___ the door.",closed,close,closing,closeed,Verb ends in e: add -d.,true
+G3-VT-0107,close,closed,regular,ends in e,beginner,"Last week, we ___ the door.",closed,close,closing,closeed,Verb ends in e: add -d.,true
+G3-VT-0108,close,closed,regular,ends in e,beginner,"This morning, she ___ the door.",closed,close,closing,closeed,Verb ends in e: add -d.,true
+G3-VT-0109,dance,danced,regular,ends in e,beginner,"Yesterday, I ___ at the party.",danced,dance,dancing,danceed,Verb ends in e: add -d.,true
+G3-VT-0110,dance,danced,regular,ends in e,beginner,"Last week, we ___ at the party.",danced,dance,dancing,danceed,Verb ends in e: add -d.,true
+G3-VT-0111,dance,danced,regular,ends in e,beginner,"This morning, she ___ at the party.",danced,dance,dancing,danceed,Verb ends in e: add -d.,true
+G3-VT-0112,smile,smiled,regular,ends in e,beginner,"Yesterday, I ___ at the baby.",smiled,smile,smiling,smileed,Verb ends in e: add -d.,true
+G3-VT-0113,smile,smiled,regular,ends in e,beginner,"Last week, we ___ at the baby.",smiled,smile,smiling,smileed,Verb ends in e: add -d.,true
+G3-VT-0114,smile,smiled,regular,ends in e,beginner,"This morning, she ___ at the baby.",smiled,smile,smiling,smileed,Verb ends in e: add -d.,true
+G3-VT-0115,use,used,regular,ends in e,beginner,"Yesterday, I ___ a red pencil.",used,use,using,useed,Verb ends in e: add -d.,true
+G3-VT-0116,use,used,regular,ends in e,beginner,"Last week, we ___ a red pencil.",used,use,using,useed,Verb ends in e: add -d.,true
+G3-VT-0117,use,used,regular,ends in e,beginner,"This morning, she ___ a red pencil.",used,use,using,useed,Verb ends in e: add -d.,true
+G3-VT-0118,move,moved,regular,ends in e,beginner,"Yesterday, I ___ the heavy chair.",moved,move,moving,moveed,Verb ends in e: add -d.,true
+G3-VT-0119,move,moved,regular,ends in e,beginner,"Last week, we ___ the heavy chair.",moved,move,moving,moveed,Verb ends in e: add -d.,true
+G3-VT-0120,move,moved,regular,ends in e,beginner,"This morning, she ___ the heavy chair.",moved,move,moving,moveed,Verb ends in e: add -d.,true
+G3-VT-0121,like,liked,regular,ends in e,beginner,"Yesterday, I ___ the mango.",liked,like,liking,likeed,Verb ends in e: add -d.,true
+G3-VT-0122,like,liked,regular,ends in e,beginner,"Last week, we ___ the mango.",liked,like,liking,likeed,Verb ends in e: add -d.,true
+G3-VT-0123,like,liked,regular,ends in e,beginner,"This morning, she ___ the mango.",liked,like,liking,likeed,Verb ends in e: add -d.,true
+G3-VT-0124,arrive,arrived,regular,ends in e,beginner,"Yesterday, I ___ at school early.",arrived,arrive,arriving,arriveed,Verb ends in e: add -d.,true
+G3-VT-0125,arrive,arrived,regular,ends in e,beginner,"Last week, we ___ at school early.",arrived,arrive,arriving,arriveed,Verb ends in e: add -d.,true
+G3-VT-0126,arrive,arrived,regular,ends in e,beginner,"This morning, she ___ at school early.",arrived,arrive,arriving,arriveed,Verb ends in e: add -d.,true
+G3-VT-0127,invite,invited,regular,ends in e,beginner,"Yesterday, I ___ my friends.",invited,invite,inviting,inviteed,Verb ends in e: add -d.,true
+G3-VT-0128,invite,invited,regular,ends in e,beginner,"Last week, we ___ my friends.",invited,invite,inviting,inviteed,Verb ends in e: add -d.,true
+G3-VT-0129,invite,invited,regular,ends in e,beginner,"This morning, she ___ my friends.",invited,invite,inviting,inviteed,Verb ends in e: add -d.,true
+G3-VT-0130,share,shared,regular,ends in e,beginner,"Yesterday, I ___ my lunch.",shared,share,sharing,shareed,Verb ends in e: add -d.,true
+G3-VT-0131,share,shared,regular,ends in e,beginner,"Last week, we ___ my lunch.",shared,share,sharing,shareed,Verb ends in e: add -d.,true
+G3-VT-0132,share,shared,regular,ends in e,beginner,"This morning, she ___ my lunch.",shared,share,sharing,shareed,Verb ends in e: add -d.,true
+G3-VT-0133,save,saved,regular,ends in e,beginner,"Yesterday, I ___ some money.",saved,save,saving,saveed,Verb ends in e: add -d.,true
+G3-VT-0134,save,saved,regular,ends in e,beginner,"Last week, we ___ some money.",saved,save,saving,saveed,Verb ends in e: add -d.,true
+G3-VT-0135,save,saved,regular,ends in e,beginner,"This morning, she ___ some money.",saved,save,saving,saveed,Verb ends in e: add -d.,true
+G3-VT-0136,race,raced,regular,ends in e,beginner,"Yesterday, I ___ to the gate.",raced,race,racing,raceed,Verb ends in e: add -d.,true
+G3-VT-0137,race,raced,regular,ends in e,beginner,"Last week, we ___ to the gate.",raced,race,racing,raceed,Verb ends in e: add -d.,true
+G3-VT-0138,race,raced,regular,ends in e,beginner,"This morning, she ___ to the gate.",raced,race,racing,raceed,Verb ends in e: add -d.,true
+G3-VT-0139,wave,waved,regular,ends in e,beginner,"Yesterday, I ___ to the driver.",waved,wave,waving,waveed,Verb ends in e: add -d.,true
+G3-VT-0140,wave,waved,regular,ends in e,beginner,"Last week, we ___ to the driver.",waved,wave,waving,waveed,Verb ends in e: add -d.,true
+G3-VT-0141,wave,waved,regular,ends in e,beginner,"This morning, she ___ to the driver.",waved,wave,waving,waveed,Verb ends in e: add -d.,true
+G3-VT-0142,chase,chased,regular,ends in e,beginner,"Yesterday, I ___ the cat.",chased,chase,chasing,chaseed,Verb ends in e: add -d.,true
+G3-VT-0143,chase,chased,regular,ends in e,beginner,"Last week, we ___ the cat.",chased,chase,chasing,chaseed,Verb ends in e: add -d.,true
+G3-VT-0144,chase,chased,regular,ends in e,beginner,"This morning, she ___ the cat.",chased,chase,chasing,chaseed,Verb ends in e: add -d.,true
+G3-VT-0145,carry,carried,regular,consonant+y,intermediate,"Yesterday, I ___ the heavy bag.",carried,carry,carrying,carryed,"Consonant + y: change y to i, then add -ed.",true
+G3-VT-0146,carry,carried,regular,consonant+y,intermediate,"Last week, we ___ the heavy bag.",carried,carry,carrying,carryed,"Consonant + y: change y to i, then add -ed.",true
+G3-VT-0147,carry,carried,regular,consonant+y,intermediate,"This morning, she ___ the heavy bag.",carried,carry,carrying,carryed,"Consonant + y: change y to i, then add -ed.",true
+G3-VT-0148,cry,cried,regular,consonant+y,intermediate,"Yesterday, I ___ after the movie.",cried,cry,crying,cryed,"Consonant + y: change y to i, then add -ed.",true
+G3-VT-0149,cry,cried,regular,consonant+y,intermediate,"Last week, we ___ after the movie.",cried,cry,crying,cryed,"Consonant + y: change y to i, then add -ed.",true
+G3-VT-0150,cry,cried,regular,consonant+y,intermediate,"This morning, she ___ after the movie.",cried,cry,crying,cryed,"Consonant + y: change y to i, then add -ed.",true
+G3-VT-0151,study,studied,regular,consonant+y,intermediate,"Yesterday, I ___ for the test.",studied,study,studying,studyed,"Consonant + y: change y to i, then add -ed.",true
+G3-VT-0152,study,studied,regular,consonant+y,intermediate,"Last week, we ___ for the test.",studied,study,studying,studyed,"Consonant + y: change y to i, then add -ed.",true
+G3-VT-0153,study,studied,regular,consonant+y,intermediate,"This morning, she ___ for the test.",studied,study,studying,studyed,"Consonant + y: change y to i, then add -ed.",true
+G3-VT-0154,try,tried,regular,consonant+y,intermediate,"Yesterday, I ___ the new game.",tried,try,trying,tryed,"Consonant + y: change y to i, then add -ed.",true
+G3-VT-0155,try,tried,regular,consonant+y,intermediate,"Last week, we ___ the new game.",tried,try,trying,tryed,"Consonant + y: change y to i, then add -ed.",true
+G3-VT-0156,try,tried,regular,consonant+y,intermediate,"This morning, she ___ the new game.",tried,try,trying,tryed,"Consonant + y: change y to i, then add -ed.",true
+G3-VT-0157,copy,copied,regular,consonant+y,intermediate,"Yesterday, I ___ the sentence.",copied,copy,copying,copyed,"Consonant + y: change y to i, then add -ed.",true
+G3-VT-0158,copy,copied,regular,consonant+y,intermediate,"Last week, we ___ the sentence.",copied,copy,copying,copyed,"Consonant + y: change y to i, then add -ed.",true
+G3-VT-0159,copy,copied,regular,consonant+y,intermediate,"This morning, she ___ the sentence.",copied,copy,copying,copyed,"Consonant + y: change y to i, then add -ed.",true
+G3-VT-0160,hurry,hurried,regular,consonant+y,intermediate,"Yesterday, I ___ to the bus.",hurried,hurry,hurrying,hurryed,"Consonant + y: change y to i, then add -ed.",true
+G3-VT-0161,hurry,hurried,regular,consonant+y,intermediate,"Last week, we ___ to the bus.",hurried,hurry,hurrying,hurryed,"Consonant + y: change y to i, then add -ed.",true
+G3-VT-0162,hurry,hurried,regular,consonant+y,intermediate,"This morning, she ___ to the bus.",hurried,hurry,hurrying,hurryed,"Consonant + y: change y to i, then add -ed.",true
+G3-VT-0163,worry,worried,regular,consonant+y,intermediate,"Yesterday, I ___ about the storm.",worried,worry,worrying,worryed,"Consonant + y: change y to i, then add -ed.",true
+G3-VT-0164,worry,worried,regular,consonant+y,intermediate,"Last week, we ___ about the storm.",worried,worry,worrying,worryed,"Consonant + y: change y to i, then add -ed.",true
+G3-VT-0165,worry,worried,regular,consonant+y,intermediate,"This morning, she ___ about the storm.",worried,worry,worrying,worryed,"Consonant + y: change y to i, then add -ed.",true
+G3-VT-0166,dry,dried,regular,consonant+y,intermediate,"Yesterday, I ___ the wet towels.",dried,dry,drying,dryed,"Consonant + y: change y to i, then add -ed.",true
+G3-VT-0167,dry,dried,regular,consonant+y,intermediate,"Last week, we ___ the wet towels.",dried,dry,drying,dryed,"Consonant + y: change y to i, then add -ed.",true
+G3-VT-0168,dry,dried,regular,consonant+y,intermediate,"This morning, she ___ the wet towels.",dried,dry,drying,dryed,"Consonant + y: change y to i, then add -ed.",true
+G3-VT-0169,stop,stopped,regular,double last letter,intermediate,"Yesterday, I ___ at the red light.",stopped,stop,stopping,stoped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0170,stop,stopped,regular,double last letter,intermediate,"Last week, we ___ at the red light.",stopped,stop,stopping,stoped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0171,stop,stopped,regular,double last letter,intermediate,"This morning, she ___ at the red light.",stopped,stop,stopping,stoped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0172,clap,clapped,regular,double last letter,intermediate,"Yesterday, I ___ for the singer.",clapped,clap,clapping,claped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0173,clap,clapped,regular,double last letter,intermediate,"Last week, we ___ for the singer.",clapped,clap,clapping,claped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0174,clap,clapped,regular,double last letter,intermediate,"This morning, she ___ for the singer.",clapped,clap,clapping,claped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0175,hug,hugged,regular,double last letter,intermediate,"Yesterday, I ___ my brother.",hugged,hug,hugging,huged,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0176,hug,hugged,regular,double last letter,intermediate,"Last week, we ___ my brother.",hugged,hug,hugging,huged,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0177,hug,hugged,regular,double last letter,intermediate,"This morning, she ___ my brother.",hugged,hug,hugging,huged,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0178,rip,ripped,regular,double last letter,intermediate,"Yesterday, I ___ the old paper.",ripped,rip,ripping,riped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0179,rip,ripped,regular,double last letter,intermediate,"Last week, we ___ the old paper.",ripped,rip,ripping,riped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0180,rip,ripped,regular,double last letter,intermediate,"This morning, she ___ the old paper.",ripped,rip,ripping,riped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0181,plan,planned,regular,double last letter,intermediate,"Yesterday, I ___ a picnic.",planned,plan,planning,planed,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0182,plan,planned,regular,double last letter,intermediate,"Last week, we ___ a picnic.",planned,plan,planning,planed,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0183,plan,planned,regular,double last letter,intermediate,"This morning, she ___ a picnic.",planned,plan,planning,planed,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0184,skip,skipped,regular,double last letter,intermediate,"Yesterday, I ___ down the road.",skipped,skip,skipping,skiped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0185,skip,skipped,regular,double last letter,intermediate,"Last week, we ___ down the road.",skipped,skip,skipping,skiped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0186,skip,skipped,regular,double last letter,intermediate,"This morning, she ___ down the road.",skipped,skip,skipping,skiped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0187,jog,jogged,regular,double last letter,intermediate,"Yesterday, I ___ around the park.",jogged,jog,jogging,joged,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0188,jog,jogged,regular,double last letter,intermediate,"Last week, we ___ around the park.",jogged,jog,jogging,joged,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0189,jog,jogged,regular,double last letter,intermediate,"This morning, she ___ around the park.",jogged,jog,jogging,joged,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0190,drop,dropped,regular,double last letter,intermediate,"Yesterday, I ___ the glass.",dropped,drop,dropping,droped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0191,drop,dropped,regular,double last letter,intermediate,"Last week, we ___ the glass.",dropped,drop,dropping,droped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0192,drop,dropped,regular,double last letter,intermediate,"This morning, she ___ the glass.",dropped,drop,dropping,droped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0193,tap,tapped,regular,double last letter,intermediate,"Yesterday, I ___ on the door.",tapped,tap,tapping,taped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0194,tap,tapped,regular,double last letter,intermediate,"Last week, we ___ on the door.",tapped,tap,tapping,taped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0195,tap,tapped,regular,double last letter,intermediate,"This morning, she ___ on the door.",tapped,tap,tapping,taped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0196,shop,shopped,regular,double last letter,intermediate,"Yesterday, I ___ at the market.",shopped,shop,shopping,shoped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0197,shop,shopped,regular,double last letter,intermediate,"Last week, we ___ at the market.",shopped,shop,shopping,shoped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0198,shop,shopped,regular,double last letter,intermediate,"This morning, she ___ at the market.",shopped,shop,shopping,shoped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0199,hop,hopped,regular,double last letter,intermediate,"Yesterday, I ___ on one foot.",hopped,hop,hopping,hoped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0200,hop,hopped,regular,double last letter,intermediate,"Last week, we ___ on one foot.",hopped,hop,hopping,hoped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0201,hop,hopped,regular,double last letter,intermediate,"This morning, she ___ on one foot.",hopped,hop,hopping,hoped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0202,grab,grabbed,regular,double last letter,intermediate,"Yesterday, I ___ my bag.",grabbed,grab,grabbing,grabed,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0203,grab,grabbed,regular,double last letter,intermediate,"Last week, we ___ my bag.",grabbed,grab,grabbing,grabed,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0204,grab,grabbed,regular,double last letter,intermediate,"This morning, she ___ my bag.",grabbed,grab,grabbing,grabed,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0205,slip,slipped,regular,double last letter,intermediate,"Yesterday, I ___ on the wet floor.",slipped,slip,slipping,sliped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0206,slip,slipped,regular,double last letter,intermediate,"Last week, we ___ on the wet floor.",slipped,slip,slipping,sliped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0207,slip,slipped,regular,double last letter,intermediate,"This morning, she ___ on the wet floor.",slipped,slip,slipping,sliped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0208,trip,tripped,regular,double last letter,intermediate,"Yesterday, I ___ over a small stone.",tripped,trip,tripping,triped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0209,trip,tripped,regular,double last letter,intermediate,"Last week, we ___ over a small stone.",tripped,trip,tripping,triped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0210,trip,tripped,regular,double last letter,intermediate,"This morning, she ___ over a small stone.",tripped,trip,tripping,triped,"Short verb: double the last letter, then add -ed.",true
+G3-VT-0211,bring,brought,irregular,irregular,advanced,"Yesterday, I ___ a gift to school.",brought,bring,bringing,bringed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0212,bring,brought,irregular,irregular,advanced,"Last week, we ___ a gift to school.",brought,bring,bringing,bringed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0213,bring,brought,irregular,irregular,advanced,"This morning, she ___ a gift to school.",brought,bring,bringing,bringed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0214,buy,bought,irregular,irregular,advanced,"Yesterday, I ___ a new toy.",bought,buy,buying,buyed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0215,buy,bought,irregular,irregular,advanced,"Last week, we ___ a new toy.",bought,buy,buying,buyed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0216,buy,bought,irregular,irregular,advanced,"This morning, she ___ a new toy.",bought,buy,buying,buyed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0217,catch,caught,irregular,irregular,advanced,"Yesterday, I ___ a big fish.",caught,catch,catching,catched,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0218,catch,caught,irregular,irregular,advanced,"Last week, we ___ a big fish.",caught,catch,catching,catched,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0219,catch,caught,irregular,irregular,advanced,"This morning, she ___ a big fish.",caught,catch,catching,catched,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0220,come,came,irregular,irregular,intermediate,"Yesterday, I ___ home late.",came,come,coming,comed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0221,come,came,irregular,irregular,intermediate,"Last week, we ___ home late.",came,come,coming,comed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0222,come,came,irregular,irregular,intermediate,"This morning, she ___ home late.",came,come,coming,comed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0223,cut,cut,irregular,irregular,advanced,"Yesterday, I ___ the bread.",cut,cutting,cuted,cuts,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0224,cut,cut,irregular,irregular,advanced,"Last week, we ___ the bread.",cut,cutting,cuted,cuts,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0225,cut,cut,irregular,irregular,advanced,"This morning, she ___ the bread.",cut,cutting,cuted,cuts,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0226,do,did,irregular,irregular,intermediate,"Yesterday, I ___ my homework.",did,do,doing,doed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0227,do,did,irregular,irregular,intermediate,"Last week, we ___ my homework.",did,do,doing,doed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0228,do,did,irregular,irregular,intermediate,"This morning, she ___ my homework.",did,do,doing,doed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0229,draw,drew,irregular,irregular,advanced,"Yesterday, I ___ a funny picture.",drew,draw,drawing,drawed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0230,draw,drew,irregular,irregular,advanced,"Last week, we ___ a funny picture.",drew,draw,drawing,drawed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0231,draw,drew,irregular,irregular,advanced,"This morning, she ___ a funny picture.",drew,draw,drawing,drawed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0232,drink,drank,irregular,irregular,advanced,"Yesterday, I ___ cold water.",drank,drink,drinking,drinked,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0233,drink,drank,irregular,irregular,advanced,"Last week, we ___ cold water.",drank,drink,drinking,drinked,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0234,drink,drank,irregular,irregular,advanced,"This morning, she ___ cold water.",drank,drink,drinking,drinked,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0235,drive,drove,irregular,irregular,advanced,"Yesterday, I ___ to the market.",drove,drive,driving,drived,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0236,drive,drove,irregular,irregular,advanced,"Last week, we ___ to the market.",drove,drive,driving,drived,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0237,drive,drove,irregular,irregular,advanced,"This morning, she ___ to the market.",drove,drive,driving,drived,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0238,eat,ate,irregular,irregular,intermediate,"Yesterday, I ___ rice for lunch.",ate,eat,eating,eated,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0239,eat,ate,irregular,irregular,intermediate,"Last week, we ___ rice for lunch.",ate,eat,eating,eated,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0240,eat,ate,irregular,irregular,intermediate,"This morning, she ___ rice for lunch.",ate,eat,eating,eated,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0241,fall,fell,irregular,irregular,advanced,"Yesterday, I ___ off the bike.",fell,fall,falling,falled,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0242,fall,fell,irregular,irregular,advanced,"Last week, we ___ off the bike.",fell,fall,falling,falled,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0243,fall,fell,irregular,irregular,advanced,"This morning, she ___ off the bike.",fell,fall,falling,falled,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0244,feed,fed,irregular,irregular,advanced,"Yesterday, I ___ the chickens.",fed,feed,feeding,feeded,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0245,feed,fed,irregular,irregular,advanced,"Last week, we ___ the chickens.",fed,feed,feeding,feeded,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0246,feed,fed,irregular,irregular,advanced,"This morning, she ___ the chickens.",fed,feed,feeding,feeded,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0247,feel,felt,irregular,irregular,advanced,"Yesterday, I ___ very happy.",felt,feel,feeling,feeled,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0248,feel,felt,irregular,irregular,advanced,"Last week, we ___ very happy.",felt,feel,feeling,feeled,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0249,feel,felt,irregular,irregular,advanced,"This morning, she ___ very happy.",felt,feel,feeling,feeled,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0250,find,found,irregular,irregular,advanced,"Yesterday, I ___ a shiny coin.",found,find,finding,finded,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0251,find,found,irregular,irregular,advanced,"Last week, we ___ a shiny coin.",found,find,finding,finded,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0252,find,found,irregular,irregular,advanced,"This morning, she ___ a shiny coin.",found,find,finding,finded,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0253,fly,flew,irregular,irregular,advanced,"Yesterday, I ___ a big kite.",flew,fly,flying,flyed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0254,fly,flew,irregular,irregular,advanced,"Last week, we ___ a big kite.",flew,fly,flying,flyed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0255,fly,flew,irregular,irregular,advanced,"This morning, she ___ a big kite.",flew,fly,flying,flyed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0256,forget,forgot,irregular,irregular,advanced,"Yesterday, I ___ my umbrella.",forgot,forget,forgeting,forgeted,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0257,forget,forgot,irregular,irregular,advanced,"Last week, we ___ my umbrella.",forgot,forget,forgeting,forgeted,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0258,forget,forgot,irregular,irregular,advanced,"This morning, she ___ my umbrella.",forgot,forget,forgeting,forgeted,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0259,get,got,irregular,irregular,intermediate,"Yesterday, I ___ a letter.",got,get,getting,geted,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0260,get,got,irregular,irregular,intermediate,"Last week, we ___ a letter.",got,get,getting,geted,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0261,get,got,irregular,irregular,intermediate,"This morning, she ___ a letter.",got,get,getting,geted,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0262,give,gave,irregular,irregular,intermediate,"Yesterday, I ___ a present to my friend.",gave,give,giving,gived,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0263,give,gave,irregular,irregular,intermediate,"Last week, we ___ a present to my friend.",gave,give,giving,gived,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0264,give,gave,irregular,irregular,intermediate,"This morning, she ___ a present to my friend.",gave,give,giving,gived,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0265,go,went,irregular,irregular,intermediate,"Yesterday, I ___ to the beach.",went,go,going,goed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0266,go,went,irregular,irregular,intermediate,"Last week, we ___ to the beach.",went,go,going,goed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0267,go,went,irregular,irregular,intermediate,"This morning, she ___ to the beach.",went,go,going,goed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0268,grow,grew,irregular,irregular,advanced,"Yesterday, I ___ tall flowers.",grew,grow,growing,growed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0269,grow,grew,irregular,irregular,advanced,"Last week, we ___ tall flowers.",grew,grow,growing,growed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0270,grow,grew,irregular,irregular,advanced,"This morning, she ___ tall flowers.",grew,grow,growing,growed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0271,have,had,irregular,irregular,intermediate,"Yesterday, I ___ a good time.",had,have,having,haved,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0272,have,had,irregular,irregular,intermediate,"Last week, we ___ a good time.",had,have,having,haved,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0273,have,had,irregular,irregular,intermediate,"This morning, she ___ a good time.",had,have,having,haved,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0274,hear,heard,irregular,irregular,advanced,"Yesterday, I ___ a loud noise.",heard,hear,hearing,heared,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0275,hear,heard,irregular,irregular,advanced,"Last week, we ___ a loud noise.",heard,hear,hearing,heared,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0276,hear,heard,irregular,irregular,advanced,"This morning, she ___ a loud noise.",heard,hear,hearing,heared,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0277,hide,hid,irregular,irregular,advanced,"Yesterday, I ___ behind the door.",hid,hide,hiding,hided,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0278,hide,hid,irregular,irregular,advanced,"Last week, we ___ behind the door.",hid,hide,hiding,hided,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0279,hide,hid,irregular,irregular,advanced,"This morning, she ___ behind the door.",hid,hide,hiding,hided,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0280,hit,hit,irregular,irregular,advanced,"Yesterday, I ___ the ball hard.",hit,hitting,hited,hits,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0281,hit,hit,irregular,irregular,advanced,"Last week, we ___ the ball hard.",hit,hitting,hited,hits,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0282,hit,hit,irregular,irregular,advanced,"This morning, she ___ the ball hard.",hit,hitting,hited,hits,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0283,hold,held,irregular,irregular,advanced,"Yesterday, I ___ my hand.",held,hold,holding,holded,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0284,hold,held,irregular,irregular,advanced,"Last week, we ___ my hand.",held,hold,holding,holded,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0285,hold,held,irregular,irregular,advanced,"This morning, she ___ my hand.",held,hold,holding,holded,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0286,keep,kept,irregular,irregular,advanced,"Yesterday, I ___ the secret.",kept,keep,keeping,keeped,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0287,keep,kept,irregular,irregular,advanced,"Last week, we ___ the secret.",kept,keep,keeping,keeped,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0288,keep,kept,irregular,irregular,advanced,"This morning, she ___ the secret.",kept,keep,keeping,keeped,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0289,know,knew,irregular,irregular,advanced,"Yesterday, I ___ the answer.",knew,know,knowing,knowed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0290,know,knew,irregular,irregular,advanced,"Last week, we ___ the answer.",knew,know,knowing,knowed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0291,know,knew,irregular,irregular,advanced,"This morning, she ___ the answer.",knew,know,knowing,knowed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0292,leave,left,irregular,irregular,advanced,"Yesterday, I ___ early.",left,leave,leaving,leaved,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0293,leave,left,irregular,irregular,advanced,"Last week, we ___ early.",left,leave,leaving,leaved,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0294,leave,left,irregular,irregular,advanced,"This morning, she ___ early.",left,leave,leaving,leaved,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0295,lose,lost,irregular,irregular,advanced,"Yesterday, I ___ my pencil.",lost,lose,losing,losed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0296,lose,lost,irregular,irregular,advanced,"Last week, we ___ my pencil.",lost,lose,losing,losed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0297,lose,lost,irregular,irregular,advanced,"This morning, she ___ my pencil.",lost,lose,losing,losed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0298,make,made,irregular,irregular,intermediate,"Yesterday, I ___ a paper boat.",made,make,making,maked,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0299,make,made,irregular,irregular,intermediate,"Last week, we ___ a paper boat.",made,make,making,maked,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0300,make,made,irregular,irregular,intermediate,"This morning, she ___ a paper boat.",made,make,making,maked,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0301,meet,met,irregular,irregular,advanced,"Yesterday, I ___ my cousin.",met,meet,meeting,meeted,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0302,meet,met,irregular,irregular,advanced,"Last week, we ___ my cousin.",met,meet,meeting,meeted,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0303,meet,met,irregular,irregular,advanced,"This morning, she ___ my cousin.",met,meet,meeting,meeted,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0304,pay,paid,irregular,irregular,advanced,"Yesterday, I ___ for the bread.",paid,pay,paying,payed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0305,pay,paid,irregular,irregular,advanced,"Last week, we ___ for the bread.",paid,pay,paying,payed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0306,pay,paid,irregular,irregular,advanced,"This morning, she ___ for the bread.",paid,pay,paying,payed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0307,put,put,irregular,irregular,advanced,"Yesterday, I ___ the book on the table.",put,putting,puted,puts,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0308,put,put,irregular,irregular,advanced,"Last week, we ___ the book on the table.",put,putting,puted,puts,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0309,put,put,irregular,irregular,advanced,"This morning, she ___ the book on the table.",put,putting,puted,puts,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0310,ride,rode,irregular,irregular,advanced,"Yesterday, I ___ a bicycle.",rode,ride,riding,rided,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0311,ride,rode,irregular,irregular,advanced,"Last week, we ___ a bicycle.",rode,ride,riding,rided,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0312,ride,rode,irregular,irregular,advanced,"This morning, she ___ a bicycle.",rode,ride,riding,rided,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0313,ring,rang,irregular,irregular,advanced,"Yesterday, I ___ the bell.",rang,ring,ringing,ringed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0314,ring,rang,irregular,irregular,advanced,"Last week, we ___ the bell.",rang,ring,ringing,ringed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0315,ring,rang,irregular,irregular,advanced,"This morning, she ___ the bell.",rang,ring,ringing,ringed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0316,run,ran,irregular,irregular,intermediate,"Yesterday, I ___ to the bus.",ran,run,running,runed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0317,run,ran,irregular,irregular,intermediate,"Last week, we ___ to the bus.",ran,run,running,runed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0318,run,ran,irregular,irregular,intermediate,"This morning, she ___ to the bus.",ran,run,running,runed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0319,say,said,irregular,irregular,intermediate,"Yesterday, I ___ hello.",said,say,saying,sayed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0320,say,said,irregular,irregular,intermediate,"Last week, we ___ hello.",said,say,saying,sayed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0321,say,said,irregular,irregular,intermediate,"This morning, she ___ hello.",said,say,saying,sayed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0322,see,saw,irregular,irregular,intermediate,"Yesterday, I ___ a rainbow.",saw,see,seeing,seed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0323,see,saw,irregular,irregular,intermediate,"Last week, we ___ a rainbow.",saw,see,seeing,seed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0324,see,saw,irregular,irregular,intermediate,"This morning, she ___ a rainbow.",saw,see,seeing,seed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0325,sell,sold,irregular,irregular,advanced,"Yesterday, I ___ ripe mangoes.",sold,sell,selling,selled,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0326,sell,sold,irregular,irregular,advanced,"Last week, we ___ ripe mangoes.",sold,sell,selling,selled,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0327,sell,sold,irregular,irregular,advanced,"This morning, she ___ ripe mangoes.",sold,sell,selling,selled,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0328,send,sent,irregular,irregular,advanced,"Yesterday, I ___ a message.",sent,send,sending,sended,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0329,send,sent,irregular,irregular,advanced,"Last week, we ___ a message.",sent,send,sending,sended,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0330,send,sent,irregular,irregular,advanced,"This morning, she ___ a message.",sent,send,sending,sended,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0331,sing,sang,irregular,irregular,advanced,"Yesterday, I ___ a happy song.",sang,sing,singing,singed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0332,sing,sang,irregular,irregular,advanced,"Last week, we ___ a happy song.",sang,sing,singing,singed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0333,sing,sang,irregular,irregular,advanced,"This morning, she ___ a happy song.",sang,sing,singing,singed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0334,sit,sat,irregular,irregular,intermediate,"Yesterday, I ___ under the tree.",sat,sit,sitting,sited,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0335,sit,sat,irregular,irregular,intermediate,"Last week, we ___ under the tree.",sat,sit,sitting,sited,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0336,sit,sat,irregular,irregular,intermediate,"This morning, she ___ under the tree.",sat,sit,sitting,sited,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0337,sleep,slept,irregular,irregular,advanced,"Yesterday, I ___ all night.",slept,sleep,sleeping,sleeped,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0338,sleep,slept,irregular,irregular,advanced,"Last week, we ___ all night.",slept,sleep,sleeping,sleeped,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0339,sleep,slept,irregular,irregular,advanced,"This morning, she ___ all night.",slept,sleep,sleeping,sleeped,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0340,speak,spoke,irregular,irregular,advanced,"Yesterday, I ___ very softly.",spoke,speak,speaking,speaked,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0341,speak,spoke,irregular,irregular,advanced,"Last week, we ___ very softly.",spoke,speak,speaking,speaked,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0342,speak,spoke,irregular,irregular,advanced,"This morning, she ___ very softly.",spoke,speak,speaking,speaked,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0343,spend,spent,irregular,irregular,advanced,"Yesterday, I ___ an hour reading.",spent,spend,spending,spended,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0344,spend,spent,irregular,irregular,advanced,"Last week, we ___ an hour reading.",spent,spend,spending,spended,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0345,spend,spent,irregular,irregular,advanced,"This morning, she ___ an hour reading.",spent,spend,spending,spended,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0346,stand,stood,irregular,irregular,advanced,"Yesterday, I ___ in line.",stood,stand,standing,standed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0347,stand,stood,irregular,irregular,advanced,"Last week, we ___ in line.",stood,stand,standing,standed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0348,stand,stood,irregular,irregular,advanced,"This morning, she ___ in line.",stood,stand,standing,standed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0349,swim,swam,irregular,irregular,advanced,"Yesterday, I ___ in the river.",swam,swim,swimming,swimed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0350,swim,swam,irregular,irregular,advanced,"Last week, we ___ in the river.",swam,swim,swimming,swimed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0351,swim,swam,irregular,irregular,advanced,"This morning, she ___ in the river.",swam,swim,swimming,swimed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0352,take,took,irregular,irregular,intermediate,"Yesterday, I ___ a photo.",took,take,taking,taked,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0353,take,took,irregular,irregular,intermediate,"Last week, we ___ a photo.",took,take,taking,taked,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0354,take,took,irregular,irregular,intermediate,"This morning, she ___ a photo.",took,take,taking,taked,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0355,teach,taught,irregular,irregular,advanced,"Yesterday, I ___ us a song.",taught,teach,teaching,teached,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0356,teach,taught,irregular,irregular,advanced,"Last week, we ___ us a song.",taught,teach,teaching,teached,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0357,teach,taught,irregular,irregular,advanced,"This morning, she ___ us a song.",taught,teach,teaching,teached,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0358,tell,told,irregular,irregular,advanced,"Yesterday, I ___ a funny story.",told,tell,telling,telled,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0359,tell,told,irregular,irregular,advanced,"Last week, we ___ a funny story.",told,tell,telling,telled,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0360,tell,told,irregular,irregular,advanced,"This morning, she ___ a funny story.",told,tell,telling,telled,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0361,think,thought,irregular,irregular,advanced,"Yesterday, I ___ about the answer.",thought,think,thinking,thinked,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0362,think,thought,irregular,irregular,advanced,"Last week, we ___ about the answer.",thought,think,thinking,thinked,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0363,think,thought,irregular,irregular,advanced,"This morning, she ___ about the answer.",thought,think,thinking,thinked,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0364,throw,threw,irregular,irregular,advanced,"Yesterday, I ___ the ball.",threw,throw,throwing,throwed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0365,throw,threw,irregular,irregular,advanced,"Last week, we ___ the ball.",threw,throw,throwing,throwed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0366,throw,threw,irregular,irregular,advanced,"This morning, she ___ the ball.",threw,throw,throwing,throwed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0367,wake,woke,irregular,irregular,advanced,"Yesterday, I ___ up early.",woke,wake,waking,waked,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0368,wake,woke,irregular,irregular,advanced,"Last week, we ___ up early.",woke,wake,waking,waked,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0369,wake,woke,irregular,irregular,advanced,"This morning, she ___ up early.",woke,wake,waking,waked,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0370,wear,wore,irregular,irregular,advanced,"Yesterday, I ___ a red shirt.",wore,wear,wearing,weared,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0371,wear,wore,irregular,irregular,advanced,"Last week, we ___ a red shirt.",wore,wear,wearing,weared,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0372,wear,wore,irregular,irregular,advanced,"This morning, she ___ a red shirt.",wore,wear,wearing,weared,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0373,win,won,irregular,irregular,advanced,"Yesterday, I ___ the race.",won,win,winning,wined,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0374,win,won,irregular,irregular,advanced,"Last week, we ___ the race.",won,win,winning,wined,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0375,win,won,irregular,irregular,advanced,"This morning, she ___ the race.",won,win,winning,wined,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0376,write,wrote,irregular,irregular,advanced,"Yesterday, I ___ a long letter.",wrote,write,writing,writed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0377,write,wrote,irregular,irregular,advanced,"Last week, we ___ a long letter.",wrote,write,writing,writed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0378,write,wrote,irregular,irregular,advanced,"This morning, she ___ a long letter.",wrote,write,writing,writed,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0379,build,built,irregular,irregular,advanced,"Yesterday, I ___ a sandcastle.",built,build,building,builded,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0380,build,built,irregular,irregular,advanced,"Last week, we ___ a sandcastle.",built,build,building,builded,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0381,build,built,irregular,irregular,advanced,"This morning, she ___ a sandcastle.",built,build,building,builded,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0382,sweep,swept,irregular,irregular,advanced,"Yesterday, I ___ the floor.",swept,sweep,sweeping,sweeped,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0383,sweep,swept,irregular,irregular,advanced,"Last week, we ___ the floor.",swept,sweep,sweeping,sweeped,Irregular verb: the past form changes (or stays the same). Learn it.,true
+G3-VT-0384,sweep,swept,irregular,irregular,advanced,"This morning, she ___ the floor.",swept,sweep,sweeping,sweeped,Irregular verb: the past form changes (or stays the same). Learn it.,true

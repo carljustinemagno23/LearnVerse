@@ -400,6 +400,161 @@ function buildStarCatcher() {
 
 
 /* ------------------------------------------------------------------ *
+ * Picture Pick (Grade 2 vocabulary).
+ *
+ * 360 rounds = 3 tiers x 10 levels x 12 rounds (4 Easy, 4 Normal, 4 Hard).
+ * Rounds are composed deterministically from the Grade 2 picture words that
+ * already have art under assets/images/g2/. Every round is
+ * teacherReviewed: false until a teacher signs it off.
+ * ------------------------------------------------------------------ */
+
+const PICTURE_STAGES = [
+  { key: 'easy', db: 'Easy', choices: 3 },
+  { key: 'medium', db: 'Normal', choices: 3 },
+  { key: 'hard', db: 'Hard', choices: 4 },
+];
+const PICTURE_TIERS = ['Beginner', 'Intermediate', 'Advanced'];
+const PICTURE_ROUNDS_PER_STAGE = 4;
+
+function buildPicturePick() {
+  const sourcePath = path.join(sourceDir, 'picture_pick_words.json');
+  const assetsPath = path.join(sourceDir, 'game_assets.json');
+  if (!fs.existsSync(sourcePath)) fail('missing picture pick words');
+  if (!fs.existsSync(assetsPath)) fail('missing game assets manifest');
+
+  const source = JSON.parse(fs.readFileSync(sourcePath, 'utf8'));
+  const assets = JSON.parse(fs.readFileSync(assetsPath, 'utf8'));
+  const artWords = new Set(
+    (assets.images ?? [])
+      .filter((entry) => typeof entry === 'string' && entry.startsWith('images/g2/'))
+      .map((entry) => entry.replace('images/g2/', '').replace(/\.png$/, ''))
+  );
+
+  const words = source.words ?? [];
+  if (words.length < 4) fail('picture pick needs at least 4 words');
+  const seenWords = new Set();
+  for (const entry of words) {
+    if (!entry || typeof entry.word !== 'string' || !/^[a-z]{2,5}$/.test(entry.word)) {
+      fail(`bad picture word ${entry?.word}`);
+    }
+    if (typeof entry.group !== 'string' || entry.group.length === 0) {
+      fail(`picture word ${entry.word} has no group`);
+    }
+    if (seenWords.has(entry.word)) fail(`duplicate picture word ${entry.word}`);
+    if (!artWords.has(entry.word)) fail(`picture word ${entry.word} has no art at images/g2/${entry.word}.png`);
+    seenWords.add(entry.word);
+  }
+
+  const allWords = words.map((entry) => entry.word);
+  const byGroup = new Map();
+  for (const entry of words) {
+    const list = byGroup.get(entry.group) ?? [];
+    list.push(entry.word);
+    byGroup.set(entry.group, list);
+  }
+
+  const rounds = [];
+  const seenIds = new Set();
+
+  for (const [tierIndex, tier] of PICTURE_TIERS.entries()) {
+    for (let level = 1; level <= 10; level += 1) {
+      for (const [stageIndex, stage] of PICTURE_STAGES.entries()) {
+        for (let roundNo = 1; roundNo <= PICTURE_ROUNDS_PER_STAGE; roundNo += 1) {
+          const id = `G2-PP-${tier}-L${String(level).padStart(2, '0')}-${stage.db}-${roundNo}`;
+          if (seenIds.has(id)) fail(`duplicate picture pick id ${id}`);
+          seenIds.add(id);
+
+          const random = mulberry32((tierIndex * 1000 + level * 100 + stageIndex * 10 + roundNo) * 7919 + 31);
+          const target = words[Math.floor(random() * words.length)];
+          const sameGroup = (byGroup.get(target.group) ?? []).filter((word) => word !== target.word);
+          const otherGroup = allWords.filter((word) => word !== target.word && !sameGroup.includes(word));
+          const needed = stage.choices - 1;
+          const picks = [];
+          const take = (pool) => {
+            const candidates = pool.filter((word) => word !== target.word && !picks.includes(word));
+            if (candidates.length === 0) return false;
+            picks.push(candidates[Math.floor(random() * candidates.length)]);
+            return true;
+          };
+
+          if (stage.key === 'easy') {
+            while (picks.length < needed && take(otherGroup)) {
+              // distractors from other groups only
+            }
+          } else if (stage.key === 'medium') {
+            if (needed > 0 && sameGroup.length > 0) take(sameGroup);
+            while (picks.length < needed && (take(otherGroup) || take(allWords))) {
+              // remaining distractors from other groups, then any word
+            }
+          } else {
+            while (picks.length < needed) {
+              if (!take(sameGroup) && !take(allWords)) break;
+            }
+          }
+          if (picks.length !== needed) fail(`${id}: could not build ${needed} distractors`);
+
+          const choices = shuffle([target.word, ...picks], random);
+          rounds.push({
+            id,
+            grade: 2,
+            gameId: 'picture_pick',
+            competencyId: source.skill,
+            tier,
+            level,
+            difficulty: stage.db,
+            lesson: source.skill,
+            payload: {
+              type: 'mcq',
+              stem: 'What is this?',
+              pictureWord: target.word,
+              choices,
+              answer: target.word,
+              tts_prompt: 'What is this? Tap the word.',
+              textbook_ref: source.source,
+            },
+            source: source.source,
+            teacherReviewed: false,
+          });
+        }
+      }
+    }
+  }
+
+  if (rounds.length !== 360) fail(`picture pick produced ${rounds.length} rounds; expected 360`);
+
+  const cells = new Map();
+  for (const round of rounds) {
+    const { pictureWord, choices, answer } = round.payload;
+    if (round.grade !== 2) fail(`${round.id}: wrong grade`);
+    if (round.teacherReviewed !== false) fail(`${round.id}: must need teacher review`);
+    if (!seenWords.has(pictureWord)) fail(`${round.id}: picture word ${pictureWord} is not in the source list`);
+    if (answer !== pictureWord) fail(`${round.id}: answer does not match the picture word`);
+    if (!Array.isArray(choices) || choices.length !== new Set(choices).size) {
+      fail(`${round.id}: choices repeat`);
+    }
+    if (!choices.includes(answer)) fail(`${round.id}: answer is not in choices`);
+    for (const choice of choices) {
+      if (!seenWords.has(choice)) fail(`${round.id}: choice ${choice} is not in the source list`);
+    }
+    if (choices.length !== PICTURE_STAGES.find((stage) => stage.db === round.difficulty)?.choices) {
+      fail(`${round.id}: wrong number of choices for ${round.difficulty}`);
+    }
+    const key = `${round.tier}/${round.level}/${round.difficulty}`;
+    cells.set(key, (cells.get(key) ?? 0) + 1);
+  }
+  if (cells.size !== 90) fail(`picture pick has ${cells.size} cells; expected 90`);
+  for (const [key, count] of cells) {
+    if (count !== PICTURE_ROUNDS_PER_STAGE) fail(`picture pick cell ${key} has ${count} rounds; expected ${PICTURE_ROUNDS_PER_STAGE}`);
+  }
+
+  const outputPath = path.join(outputDir, 'picture_pick.json');
+  fs.mkdirSync(outputDir, { recursive: true });
+  fs.writeFileSync(outputPath, `${JSON.stringify(rounds, null, 2)}\n`, 'utf8');
+  console.log(`Wrote ${rounds.length} Picture Pick rounds to ${path.relative(root, outputPath)}`);
+}
+
+
+/* ------------------------------------------------------------------ *
  * Fix the Robot (Grade 3 proofreading).
  *
  * 360 rounds = 3 tiers x 10 levels x 12 rounds. The teacher-supplied
@@ -773,4 +928,5 @@ function buildFixTheRobot() {
 buildGrade(2);
 buildGrade(3);
 buildStarCatcher();
+buildPicturePick();
 buildFixTheRobot();

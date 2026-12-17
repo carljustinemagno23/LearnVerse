@@ -1,0 +1,1245 @@
+{
+ "game": "star_catcher",
+ "grade": 2,
+ "source": "ai_draft",
+ "note": "Extra rime families. Existing 15 families stay in star_catcher_families.json. Needs teacher validation. Lookalikes look similar but do not rhyme.",
+ "families": [
+  {
+   "rime": "-ug",
+   "tier": "beginner",
+   "words": [
+    "bug",
+    "hug",
+    "jug",
+    "mug",
+    "rug",
+    "dug"
+   ],
+   "lookalikes": [
+    "bag",
+    "big",
+    "mud"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ed",
+   "tier": "beginner",
+   "words": [
+    "bed",
+    "red",
+    "fed",
+    "led",
+    "wed",
+    "shed"
+   ],
+   "lookalikes": [
+    "bad",
+    "bud",
+    "bid"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-in",
+   "tier": "beginner",
+   "words": [
+    "bin",
+    "fin",
+    "pin",
+    "win",
+    "tin",
+    "chin"
+   ],
+   "lookalikes": [
+    "pen",
+    "pan",
+    "bun"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ot",
+   "tier": "beginner",
+   "words": [
+    "cot",
+    "dot",
+    "hot",
+    "lot",
+    "pot",
+    "not"
+   ],
+   "lookalikes": [
+    "hat",
+    "hut",
+    "cut"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ut",
+   "tier": "beginner",
+   "words": [
+    "but",
+    "cut",
+    "hut",
+    "nut",
+    "gut",
+    "shut"
+   ],
+   "lookalikes": [
+    "bat",
+    "bit",
+    "cot"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ag",
+   "tier": "beginner",
+   "words": [
+    "bag",
+    "flag",
+    "rag",
+    "tag",
+    "wag",
+    "brag"
+   ],
+   "lookalikes": [
+    "big",
+    "bug",
+    "beg"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ip",
+   "tier": "beginner",
+   "words": [
+    "hip",
+    "lip",
+    "sip",
+    "tip",
+    "zip",
+    "ship"
+   ],
+   "lookalikes": [
+    "hop",
+    "lap",
+    "tap"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-it",
+   "tier": "beginner",
+   "words": [
+    "bit",
+    "fit",
+    "hit",
+    "kit",
+    "sit",
+    "spit"
+   ],
+   "lookalikes": [
+    "bat",
+    "bet",
+    "hot"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ell",
+   "tier": "beginner",
+   "words": [
+    "bell",
+    "fell",
+    "sell",
+    "tell",
+    "well",
+    "shell"
+   ],
+   "lookalikes": [
+    "ball",
+    "bill",
+    "bull"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ill",
+   "tier": "beginner",
+   "words": [
+    "bill",
+    "hill",
+    "mill",
+    "pill",
+    "will",
+    "fill"
+   ],
+   "lookalikes": [
+    "ball",
+    "bell",
+    "bull"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ack",
+   "tier": "beginner",
+   "words": [
+    "back",
+    "pack",
+    "sack",
+    "black",
+    "track",
+    "snack"
+   ],
+   "lookalikes": [
+    "beck",
+    "bake",
+    "pick"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ick",
+   "tier": "beginner",
+   "words": [
+    "kick",
+    "lick",
+    "pick",
+    "sick",
+    "stick",
+    "trick"
+   ],
+   "lookalikes": [
+    "kack",
+    "kite",
+    "pack"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-et",
+   "tier": "beginner",
+   "words": [
+    "bet",
+    "get",
+    "jet",
+    "net",
+    "pet",
+    "wet"
+   ],
+   "lookalikes": [
+    "bat",
+    "bit",
+    "bee"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ub",
+   "tier": "beginner",
+   "words": [
+    "cub",
+    "rub",
+    "tub",
+    "club",
+    "scrub",
+    "grub"
+   ],
+   "lookalikes": [
+    "cup",
+    "cab",
+    "cob"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ab",
+   "tier": "beginner",
+   "words": [
+    "cab",
+    "dab",
+    "jab",
+    "lab",
+    "crab",
+    "grab"
+   ],
+   "lookalikes": [
+    "cob",
+    "cub",
+    "cap"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ob",
+   "tier": "beginner",
+   "words": [
+    "cob",
+    "job",
+    "mob",
+    "rob",
+    "sob",
+    "knob"
+   ],
+   "lookalikes": [
+    "cab",
+    "cub",
+    "cop"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ing",
+   "tier": "intermediate",
+   "words": [
+    "king",
+    "ring",
+    "sing",
+    "wing",
+    "swing",
+    "bring"
+   ],
+   "lookalikes": [
+    "sang",
+    "song",
+    "sink"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ink",
+   "tier": "intermediate",
+   "words": [
+    "pink",
+    "sink",
+    "wink",
+    "drink",
+    "think",
+    "blink"
+   ],
+   "lookalikes": [
+    "pick",
+    "sing",
+    "sunk"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ank",
+   "tier": "intermediate",
+   "words": [
+    "bank",
+    "tank",
+    "thank",
+    "blank",
+    "sank",
+    "crank"
+   ],
+   "lookalikes": [
+    "bunk",
+    "bark",
+    "bang"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ash",
+   "tier": "intermediate",
+   "words": [
+    "cash",
+    "dash",
+    "mash",
+    "rash",
+    "crash",
+    "flash"
+   ],
+   "lookalikes": [
+    "cast",
+    "dish",
+    "wish"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ish",
+   "tier": "intermediate",
+   "words": [
+    "dish",
+    "fish",
+    "wish",
+    "swish",
+    "squish"
+   ],
+   "lookalikes": [
+    "dash",
+    "fist",
+    "fresh"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ust",
+   "tier": "intermediate",
+   "words": [
+    "dust",
+    "must",
+    "rust",
+    "trust",
+    "crust",
+    "bust"
+   ],
+   "lookalikes": [
+    "mast",
+    "lost",
+    "west"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-est",
+   "tier": "intermediate",
+   "words": [
+    "best",
+    "nest",
+    "rest",
+    "test",
+    "vest",
+    "chest"
+   ],
+   "lookalikes": [
+    "beat",
+    "bust",
+    "wet"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ock",
+   "tier": "intermediate",
+   "words": [
+    "clock",
+    "lock",
+    "rock",
+    "sock",
+    "block",
+    "knock"
+   ],
+   "lookalikes": [
+    "lack",
+    "lick",
+    "luck"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-uck",
+   "tier": "intermediate",
+   "words": [
+    "duck",
+    "luck",
+    "truck",
+    "stuck",
+    "cluck"
+   ],
+   "lookalikes": [
+    "dock",
+    "deck",
+    "dark"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ent",
+   "tier": "intermediate",
+   "words": [
+    "bent",
+    "dent",
+    "rent",
+    "sent",
+    "tent",
+    "went"
+   ],
+   "lookalikes": [
+    "bend",
+    "sand",
+    "tint"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-and",
+   "tier": "intermediate",
+   "words": [
+    "band",
+    "hand",
+    "land",
+    "sand",
+    "stand",
+    "brand"
+   ],
+   "lookalikes": [
+    "bend",
+    "bond",
+    "bad"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ump",
+   "tier": "intermediate",
+   "words": [
+    "bump",
+    "jump",
+    "lump",
+    "pump",
+    "dump",
+    "stump"
+   ],
+   "lookalikes": [
+    "jam",
+    "lamp",
+    "gum"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-eep",
+   "tier": "intermediate",
+   "words": [
+    "deep",
+    "jeep",
+    "keep",
+    "sleep",
+    "sheep",
+    "peep"
+   ],
+   "lookalikes": [
+    "dip",
+    "deck",
+    "step"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ook",
+   "tier": "intermediate",
+   "words": [
+    "book",
+    "cook",
+    "hook",
+    "look",
+    "took",
+    "brook"
+   ],
+   "lookalikes": [
+    "back",
+    "bike",
+    "boot"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ame",
+   "tier": "advanced",
+   "words": [
+    "game",
+    "name",
+    "same",
+    "came",
+    "frame",
+    "flame"
+   ],
+   "lookalikes": [
+    "gum",
+    "gem",
+    "home"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ine",
+   "tier": "advanced",
+   "words": [
+    "line",
+    "mine",
+    "nine",
+    "pine",
+    "fine",
+    "shine"
+   ],
+   "lookalikes": [
+    "lion",
+    "men",
+    "nice"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ike",
+   "tier": "advanced",
+   "words": [
+    "bike",
+    "like",
+    "hike",
+    "spike",
+    "strike",
+    "pike"
+   ],
+   "lookalikes": [
+    "back",
+    "kick",
+    "kite"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ose",
+   "tier": "advanced",
+   "words": [
+    "nose",
+    "rose",
+    "hose",
+    "close",
+    "those",
+    "chose"
+   ],
+   "lookalikes": [
+    "noise",
+    "rise",
+    "loss"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-oat",
+   "tier": "advanced",
+   "words": [
+    "boat",
+    "coat",
+    "goat",
+    "float",
+    "throat",
+    "moat"
+   ],
+   "lookalikes": [
+    "boot",
+    "bat",
+    "beat"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ail",
+   "tier": "advanced",
+   "words": [
+    "mail",
+    "nail",
+    "tail",
+    "sail",
+    "snail",
+    "trail"
+   ],
+   "lookalikes": [
+    "mill",
+    "tall",
+    "tile"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ain",
+   "tier": "advanced",
+   "words": [
+    "rain",
+    "train",
+    "brain",
+    "chain",
+    "plain",
+    "drain"
+   ],
+   "lookalikes": [
+    "ran",
+    "run",
+    "rang"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-eet",
+   "tier": "advanced",
+   "words": [
+    "feet",
+    "meet",
+    "sheet",
+    "street",
+    "sweet",
+    "greet"
+   ],
+   "lookalikes": [
+    "fit",
+    "set",
+    "wet"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-oon",
+   "tier": "advanced",
+   "words": [
+    "moon",
+    "spoon",
+    "noon",
+    "soon",
+    "balloon",
+    "cartoon"
+   ],
+   "lookalikes": [
+    "man",
+    "mean",
+    "moan"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ight",
+   "tier": "advanced",
+   "words": [
+    "light",
+    "night",
+    "right",
+    "bright",
+    "flight",
+    "tight"
+   ],
+   "lookalikes": [
+    "eight",
+    "fit",
+    "gift"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ool",
+   "tier": "advanced",
+   "words": [
+    "cool",
+    "pool",
+    "tool",
+    "school",
+    "fool",
+    "stool"
+   ],
+   "lookalikes": [
+    "coal",
+    "coil",
+    "cook"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ay",
+   "tier": "advanced",
+   "words": [
+    "day",
+    "play",
+    "say",
+    "stay",
+    "way",
+    "tray"
+   ],
+   "lookalikes": [
+    "dad",
+    "did",
+    "dye"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-old",
+   "tier": "advanced",
+   "words": [
+    "cold",
+    "gold",
+    "hold",
+    "told",
+    "fold",
+    "bold"
+   ],
+   "lookalikes": [
+    "cord",
+    "cod",
+    "could"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ew",
+   "tier": "advanced",
+   "words": [
+    "new",
+    "few",
+    "blew",
+    "grew",
+    "knew",
+    "chew"
+   ],
+   "lookalikes": [
+    "now",
+    "not",
+    "neck"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ice",
+   "tier": "advanced",
+   "words": [
+    "rice",
+    "mice",
+    "nice",
+    "twice",
+    "slice",
+    "dice"
+   ],
+   "lookalikes": [
+    "rise",
+    "race",
+    "ride"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ide",
+   "tier": "advanced",
+   "words": [
+    "ride",
+    "hide",
+    "side",
+    "wide",
+    "slide",
+    "guide"
+   ],
+   "lookalikes": [
+    "rid",
+    "hid",
+    "said"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ue",
+   "tier": "advanced",
+   "words": [
+    "blue",
+    "glue",
+    "true",
+    "clue",
+    "due",
+    "sue"
+   ],
+   "lookalikes": [
+    "bee",
+    "boo",
+    "blow"
+   ],
+   "needsValidation": true
+  },
+  {
+   "rime": "-ave",
+   "tier": "advanced",
+   "words": [
+    "cave",
+    "gave",
+    "save",
+    "wave",
+    "brave",
+    "grave"
+   ],
+   "lookalikes": [
+    "have",
+    "hive",
+    "cove"
+   ],
+   "needsValidation": true
+  }
+ ],
+ "images_needed": [
+  "images/g2/back.png",
+  "images/g2/bad.png",
+  "images/g2/bag.png",
+  "images/g2/bake.png",
+  "images/g2/ball.png",
+  "images/g2/balloon.png",
+  "images/g2/band.png",
+  "images/g2/bang.png",
+  "images/g2/bank.png",
+  "images/g2/bark.png",
+  "images/g2/bat.png",
+  "images/g2/beat.png",
+  "images/g2/beck.png",
+  "images/g2/bed.png",
+  "images/g2/bee.png",
+  "images/g2/beg.png",
+  "images/g2/bell.png",
+  "images/g2/bend.png",
+  "images/g2/bent.png",
+  "images/g2/best.png",
+  "images/g2/bet.png",
+  "images/g2/bid.png",
+  "images/g2/big.png",
+  "images/g2/bike.png",
+  "images/g2/bill.png",
+  "images/g2/bin.png",
+  "images/g2/bit.png",
+  "images/g2/black.png",
+  "images/g2/blank.png",
+  "images/g2/blew.png",
+  "images/g2/blink.png",
+  "images/g2/block.png",
+  "images/g2/blow.png",
+  "images/g2/blue.png",
+  "images/g2/boat.png",
+  "images/g2/bold.png",
+  "images/g2/bond.png",
+  "images/g2/boo.png",
+  "images/g2/book.png",
+  "images/g2/boot.png",
+  "images/g2/brag.png",
+  "images/g2/brain.png",
+  "images/g2/brand.png",
+  "images/g2/brave.png",
+  "images/g2/bright.png",
+  "images/g2/bring.png",
+  "images/g2/brook.png",
+  "images/g2/bud.png",
+  "images/g2/bug.png",
+  "images/g2/bull.png",
+  "images/g2/bump.png",
+  "images/g2/bun.png",
+  "images/g2/bunk.png",
+  "images/g2/bust.png",
+  "images/g2/but.png",
+  "images/g2/cab.png",
+  "images/g2/came.png",
+  "images/g2/cap.png",
+  "images/g2/cartoon.png",
+  "images/g2/cash.png",
+  "images/g2/cast.png",
+  "images/g2/cave.png",
+  "images/g2/chain.png",
+  "images/g2/chest.png",
+  "images/g2/chew.png",
+  "images/g2/chin.png",
+  "images/g2/chose.png",
+  "images/g2/clock.png",
+  "images/g2/close.png",
+  "images/g2/club.png",
+  "images/g2/cluck.png",
+  "images/g2/clue.png",
+  "images/g2/coal.png",
+  "images/g2/coat.png",
+  "images/g2/cob.png",
+  "images/g2/cod.png",
+  "images/g2/coil.png",
+  "images/g2/cold.png",
+  "images/g2/cook.png",
+  "images/g2/cool.png",
+  "images/g2/cop.png",
+  "images/g2/cord.png",
+  "images/g2/cot.png",
+  "images/g2/could.png",
+  "images/g2/cove.png",
+  "images/g2/crab.png",
+  "images/g2/crank.png",
+  "images/g2/crash.png",
+  "images/g2/crust.png",
+  "images/g2/cub.png",
+  "images/g2/cup.png",
+  "images/g2/cut.png",
+  "images/g2/dab.png",
+  "images/g2/dad.png",
+  "images/g2/dark.png",
+  "images/g2/dash.png",
+  "images/g2/day.png",
+  "images/g2/deck.png",
+  "images/g2/deep.png",
+  "images/g2/dent.png",
+  "images/g2/dice.png",
+  "images/g2/did.png",
+  "images/g2/dip.png",
+  "images/g2/dish.png",
+  "images/g2/dock.png",
+  "images/g2/dot.png",
+  "images/g2/drain.png",
+  "images/g2/drink.png",
+  "images/g2/duck.png",
+  "images/g2/due.png",
+  "images/g2/dug.png",
+  "images/g2/dump.png",
+  "images/g2/dust.png",
+  "images/g2/dye.png",
+  "images/g2/eight.png",
+  "images/g2/fed.png",
+  "images/g2/feet.png",
+  "images/g2/fell.png",
+  "images/g2/few.png",
+  "images/g2/fill.png",
+  "images/g2/fin.png",
+  "images/g2/fine.png",
+  "images/g2/fish.png",
+  "images/g2/fist.png",
+  "images/g2/fit.png",
+  "images/g2/flag.png",
+  "images/g2/flame.png",
+  "images/g2/flash.png",
+  "images/g2/flight.png",
+  "images/g2/float.png",
+  "images/g2/fold.png",
+  "images/g2/fool.png",
+  "images/g2/frame.png",
+  "images/g2/fresh.png",
+  "images/g2/game.png",
+  "images/g2/gave.png",
+  "images/g2/gem.png",
+  "images/g2/get.png",
+  "images/g2/gift.png",
+  "images/g2/glue.png",
+  "images/g2/goat.png",
+  "images/g2/gold.png",
+  "images/g2/grab.png",
+  "images/g2/grave.png",
+  "images/g2/greet.png",
+  "images/g2/grew.png",
+  "images/g2/grub.png",
+  "images/g2/guide.png",
+  "images/g2/gum.png",
+  "images/g2/gut.png",
+  "images/g2/hand.png",
+  "images/g2/hat.png",
+  "images/g2/have.png",
+  "images/g2/hid.png",
+  "images/g2/hide.png",
+  "images/g2/hike.png",
+  "images/g2/hill.png",
+  "images/g2/hip.png",
+  "images/g2/hit.png",
+  "images/g2/hive.png",
+  "images/g2/hold.png",
+  "images/g2/home.png",
+  "images/g2/hook.png",
+  "images/g2/hop.png",
+  "images/g2/hose.png",
+  "images/g2/hot.png",
+  "images/g2/hug.png",
+  "images/g2/hut.png",
+  "images/g2/jab.png",
+  "images/g2/jam.png",
+  "images/g2/jeep.png",
+  "images/g2/jet.png",
+  "images/g2/job.png",
+  "images/g2/jug.png",
+  "images/g2/jump.png",
+  "images/g2/kack.png",
+  "images/g2/keep.png",
+  "images/g2/kick.png",
+  "images/g2/king.png",
+  "images/g2/kit.png",
+  "images/g2/kite.png",
+  "images/g2/knew.png",
+  "images/g2/knob.png",
+  "images/g2/knock.png",
+  "images/g2/lab.png",
+  "images/g2/lack.png",
+  "images/g2/lamp.png",
+  "images/g2/land.png",
+  "images/g2/lap.png",
+  "images/g2/led.png",
+  "images/g2/lick.png",
+  "images/g2/light.png",
+  "images/g2/like.png",
+  "images/g2/line.png",
+  "images/g2/lion.png",
+  "images/g2/lip.png",
+  "images/g2/lock.png",
+  "images/g2/look.png",
+  "images/g2/loss.png",
+  "images/g2/lost.png",
+  "images/g2/lot.png",
+  "images/g2/luck.png",
+  "images/g2/lump.png",
+  "images/g2/mail.png",
+  "images/g2/man.png",
+  "images/g2/mash.png",
+  "images/g2/mast.png",
+  "images/g2/mean.png",
+  "images/g2/meet.png",
+  "images/g2/men.png",
+  "images/g2/mice.png",
+  "images/g2/mill.png",
+  "images/g2/mine.png",
+  "images/g2/moan.png",
+  "images/g2/moat.png",
+  "images/g2/mob.png",
+  "images/g2/moon.png",
+  "images/g2/mud.png",
+  "images/g2/mug.png",
+  "images/g2/must.png",
+  "images/g2/nail.png",
+  "images/g2/name.png",
+  "images/g2/neck.png",
+  "images/g2/nest.png",
+  "images/g2/net.png",
+  "images/g2/new.png",
+  "images/g2/nice.png",
+  "images/g2/night.png",
+  "images/g2/nine.png",
+  "images/g2/noise.png",
+  "images/g2/noon.png",
+  "images/g2/nose.png",
+  "images/g2/not.png",
+  "images/g2/now.png",
+  "images/g2/nut.png",
+  "images/g2/pack.png",
+  "images/g2/pan.png",
+  "images/g2/peep.png",
+  "images/g2/pen.png",
+  "images/g2/pet.png",
+  "images/g2/pick.png",
+  "images/g2/pike.png",
+  "images/g2/pill.png",
+  "images/g2/pin.png",
+  "images/g2/pine.png",
+  "images/g2/pink.png",
+  "images/g2/plain.png",
+  "images/g2/play.png",
+  "images/g2/pool.png",
+  "images/g2/pot.png",
+  "images/g2/pump.png",
+  "images/g2/race.png",
+  "images/g2/rag.png",
+  "images/g2/rain.png",
+  "images/g2/ran.png",
+  "images/g2/rang.png",
+  "images/g2/rash.png",
+  "images/g2/red.png",
+  "images/g2/rent.png",
+  "images/g2/rest.png",
+  "images/g2/rice.png",
+  "images/g2/rid.png",
+  "images/g2/ride.png",
+  "images/g2/right.png",
+  "images/g2/ring.png",
+  "images/g2/rise.png",
+  "images/g2/rob.png",
+  "images/g2/rock.png",
+  "images/g2/rose.png",
+  "images/g2/rub.png",
+  "images/g2/rug.png",
+  "images/g2/run.png",
+  "images/g2/rust.png",
+  "images/g2/sack.png",
+  "images/g2/said.png",
+  "images/g2/sail.png",
+  "images/g2/same.png",
+  "images/g2/sand.png",
+  "images/g2/sang.png",
+  "images/g2/sank.png",
+  "images/g2/save.png",
+  "images/g2/say.png",
+  "images/g2/school.png",
+  "images/g2/scrub.png",
+  "images/g2/sell.png",
+  "images/g2/sent.png",
+  "images/g2/set.png",
+  "images/g2/shed.png",
+  "images/g2/sheep.png",
+  "images/g2/sheet.png",
+  "images/g2/shell.png",
+  "images/g2/shine.png",
+  "images/g2/ship.png",
+  "images/g2/shut.png",
+  "images/g2/sick.png",
+  "images/g2/side.png",
+  "images/g2/sing.png",
+  "images/g2/sink.png",
+  "images/g2/sip.png",
+  "images/g2/sit.png",
+  "images/g2/sleep.png",
+  "images/g2/slice.png",
+  "images/g2/slide.png",
+  "images/g2/snack.png",
+  "images/g2/snail.png",
+  "images/g2/sob.png",
+  "images/g2/sock.png",
+  "images/g2/song.png",
+  "images/g2/soon.png",
+  "images/g2/spike.png",
+  "images/g2/spit.png",
+  "images/g2/spoon.png",
+  "images/g2/squish.png",
+  "images/g2/stand.png",
+  "images/g2/stay.png",
+  "images/g2/step.png",
+  "images/g2/stick.png",
+  "images/g2/stool.png",
+  "images/g2/street.png",
+  "images/g2/strike.png",
+  "images/g2/stuck.png",
+  "images/g2/stump.png",
+  "images/g2/sue.png",
+  "images/g2/sunk.png",
+  "images/g2/sweet.png",
+  "images/g2/swing.png",
+  "images/g2/swish.png",
+  "images/g2/tag.png",
+  "images/g2/tail.png",
+  "images/g2/tall.png",
+  "images/g2/tank.png",
+  "images/g2/tap.png",
+  "images/g2/tell.png",
+  "images/g2/tent.png",
+  "images/g2/test.png",
+  "images/g2/thank.png",
+  "images/g2/think.png",
+  "images/g2/those.png",
+  "images/g2/throat.png",
+  "images/g2/tight.png",
+  "images/g2/tile.png",
+  "images/g2/tin.png",
+  "images/g2/tint.png",
+  "images/g2/tip.png",
+  "images/g2/told.png",
+  "images/g2/took.png",
+  "images/g2/tool.png",
+  "images/g2/track.png",
+  "images/g2/trail.png",
+  "images/g2/train.png",
+  "images/g2/tray.png",
+  "images/g2/trick.png",
+  "images/g2/truck.png",
+  "images/g2/true.png",
+  "images/g2/trust.png",
+  "images/g2/tub.png",
+  "images/g2/twice.png",
+  "images/g2/vest.png",
+  "images/g2/wag.png",
+  "images/g2/wave.png",
+  "images/g2/way.png",
+  "images/g2/wed.png",
+  "images/g2/well.png",
+  "images/g2/went.png",
+  "images/g2/west.png",
+  "images/g2/wet.png",
+  "images/g2/wide.png",
+  "images/g2/will.png",
+  "images/g2/win.png",
+  "images/g2/wing.png",
+  "images/g2/wink.png",
+  "images/g2/wish.png",
+  "images/g2/zip.png"
+ ]
+}

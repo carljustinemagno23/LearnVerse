@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useFocusEffect } from '@react-navigation/native';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenContainer } from '../components/ScreenContainer';
@@ -35,6 +35,7 @@ import { Stage, Tier } from '../progression/types';
 import { speakTeacher, stopNarrator } from '../services/speech';
 import { getSettings, saveSettings } from '../db/repositories/settingsRepository';
 import { getDailyChestStatus, recordLevelOutcome } from '../db/repositories/trophyRepository';
+import { wordImage } from '../assets/media';
 import type { GameParamList } from './gameParamList';
 
 type GameScreenProps = NativeStackScreenProps<GameParamList, 'Game'>;
@@ -47,6 +48,7 @@ type Payload = {
   tokens?: string[];
   answer: string;
   parts?: PayloadPart[];
+  pictureWord?: string;
   tts_prompt?: string;
   hints?: Record<string, Record<string, unknown>>;
 };
@@ -521,6 +523,14 @@ export const GameScreen: React.FC<GameScreenProps> = ({ navigation, route }) => 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
         <View style={styles.card}>
           <CartoonText size={20} color={theme.colors.ink} mode="simple" style={styles.stem}>{payload.stem}</CartoonText>
+          {payload.pictureWord ? (
+            <Image
+              source={wordImage(payload.pictureWord)}
+              style={styles.picture}
+              resizeMode="contain"
+              accessibilityLabel="Picture clue"
+            />
+          ) : null}
         </View>
 
         {payload.type === 'mcq' && choiceOrder.map((choiceIndex) => !removedChoices.includes(payload.choices?.[choiceIndex] ?? '') ? (
@@ -614,6 +624,7 @@ const styles = StyleSheet.create({
   scrollContent: { gap: 10, paddingBottom: 12 },
   card: { width: '100%', backgroundColor: theme.colors.panelInset, borderWidth: 3, borderColor: theme.colors.panelRim, borderRadius: 18, padding: 14, gap: 10 },
   stem: { textAlign: 'center' },
+  picture: { alignSelf: 'center', width: 180, height: 180 },
   answerRow: { minHeight: 52, width: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: 6, backgroundColor: theme.colors.cream, borderRadius: 14, borderWidth: 2, borderColor: theme.colors.ink, padding: 6 },
   tokenGrid: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
   answerTile: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 12, borderWidth: 3, borderColor: theme.colors.ink, backgroundColor: theme.colors.sky, paddingHorizontal: 10 },

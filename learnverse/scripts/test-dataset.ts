@@ -3,6 +3,7 @@ import path from 'node:path';
 import grade2 from '../src/data/generated/grade2.json';
 import grade3 from '../src/data/generated/grade3.json';
 import starCatcher from '../src/data/generated/star_catcher.json';
+import picturePick from '../src/data/generated/picture_pick.json';
 import fixTheRobot from '../src/data/generated/fix_the_robot.json';
 import { initSchema } from '../src/db/migrations';
 import { buildQuestionRows } from '../src/data/buildQuestionRows';
@@ -59,6 +60,7 @@ async function insertGeneratedRows(db: SqliteDatabase, grade: 2 | 3): Promise<vo
 async function main() {
   assert(grade2.length === 540 && grade3.length === 540, 'Generated grade banks must contain 540 items.');
   assert(starCatcher.length === 360, 'Star Catcher must contain 360 rounds.');
+  assert(picturePick.length === 360, 'Picture Pick must contain 360 rounds.');
   assert(fixTheRobot.length === 360, 'Fix the Robot must contain 360 rounds.');
 
   for (const [grade, items] of [[2, grade2], [3, grade3]] as const) {
@@ -98,6 +100,29 @@ async function main() {
     assert(count === 4, `Star Catcher cell ${key} has ${count} rounds.`);
   }
 
+  // Picture Pick: 3 tiers x 10 levels x 3 stages x 4 rounds, Grade 2 only.
+  const pictureCells = new Map<string, number>();
+  const pictureIds = new Set<string>();
+  for (const round of picturePick) {
+    assert(round.grade === 2, `Picture Pick round ${round.id} must be Grade 2.`);
+    assert(round.gameId === 'picture_pick', `Round ${round.id} has the wrong game id.`);
+    assert(!pictureIds.has(round.id), `Duplicate Picture Pick id ${round.id}.`);
+    pictureIds.add(round.id);
+    assert(round.teacherReviewed === false, `Round ${round.id} must need teacher review.`);
+    const payload = round.payload as { pictureWord: string; choices: string[]; answer: string };
+    assert(payload.answer === payload.pictureWord, `Round ${round.id} answer does not match its picture.`);
+    assert(payload.choices.includes(payload.answer), `Round ${round.id} answer is missing from its choices.`);
+    assert(new Set(payload.choices).size === payload.choices.length, `Round ${round.id} repeats a choice.`);
+    const expectedChoices = round.difficulty === 'Hard' ? 4 : 3;
+    assert(payload.choices.length === expectedChoices, `Round ${round.id} needs ${expectedChoices} choices.`);
+    const key = `${round.tier}/${round.level}/${round.difficulty}`;
+    pictureCells.set(key, (pictureCells.get(key) ?? 0) + 1);
+  }
+  assert(pictureCells.size === 90, 'Picture Pick must cover 90 tier/level/stage cells.');
+  for (const [key, count] of pictureCells) {
+    assert(count === 4, `Picture Pick cell ${key} has ${count} rounds.`);
+  }
+
   // Fix the Robot: 3 tiers x 10 levels x 3 stages x 4 rounds, Grade 3 only.
   type RobotError = { tokenIndex: number; choices: string[]; correctChoice: number };
   const robotCells = new Map<string, number>();
@@ -132,12 +157,47 @@ async function main() {
   }
 
   // Grade isolation is enforced by the registry, not only by the data.
+  // The two boards keep pick_it hidden (it still feeds aliases and Boss Battle),
+  // Sentence Builder is Grade 3 only, and Spell It is Grade 2 only.
   const grade2Games = getGameRegistry(2).map((game) => game.id);
   const grade3Games = getGameRegistry(3).map((game) => game.id);
-  assert(grade2Games.includes('star_catcher'), 'Grade 2 must show Star Catcher.');
+  assert(
+    grade2Games.join(',') === 'star_catcher,letter_sound_match,spell_it,picture_pick,boss_battle',
+    'Grade 2 board must show Star Catcher, Letter Sound Match, Spell It, Picture Pick, and Boss Battle in order.'
+  );
+  assert(
+    grade3Games.join(',') === 'fix_the_robot,sentence_builder,word_twins,punctuation_patrol,boss_battle',
+    'Grade 3 board must show Fix the Robot, Sentence Builder, Word Twins, Punctuation Patrol, and Boss Battle in order.'
+  );
+  assert(!grade2Games.includes('pick_it'), 'Grade 2 must not show Pick It.');
+  assert(!grade2Games.includes('sentence_builder'), 'Grade 2 must not show Sentence Builder.');
   assert(!grade2Games.includes('fix_the_robot'), 'Grade 2 must never show Fix the Robot.');
-  assert(grade3Games.includes('fix_the_robot'), 'Grade 3 must show Fix the Robot.');
+  assert(!grade2Games.includes('word_twins'), 'Grade 2 must never show Word Twins.');
+  assert(!grade2Games.includes('punctuation_patrol'), 'Grade 2 must never show Punctuation Patrol.');
+  assert(!grade3Games.includes('pick_it'), 'Grade 3 must not show Pick It.');
+  assert(!grade3Games.includes('spell_it'), 'Grade 3 must not show Spell It.');
+  assert(!grade3Games.includes('letter_sound_match'), 'Grade 3 must never show Letter Sound Match.');
+  assert(!grade3Games.includes('picture_pick'), 'Grade 3 must never show Picture Pick.');
   assert(!grade3Games.includes('star_catcher'), 'Grade 3 must never show Star Catcher.');
+
+  // Word Twins replays the supplied synonym and antonym questions, so the bank
+  // must keep at least one in Grade 3 or the game would have no content.
+  const wordTwinsItems = grade3.filter(
+    (item) => item.gameId === 'pick_it' && /synonym|antonym/i.test(item.lesson ?? '') && item.payload.type === 'mcq'
+  );
+  assert(wordTwinsItems.length > 0, 'Word Twins needs synonym and antonym mcq items in the Grade 3 bank.');
+
+  // Punctuation Patrol replays the supplied capitalization and punctuation items.
+  const patrolItems = grade3.filter(
+    (item) => item.gameId === 'pick_it' && /capitalization|punctuation/i.test(item.lesson ?? '') && item.payload.type === 'mcq'
+  );
+  assert(patrolItems.length > 0, 'Punctuation Patrol needs capitalization and punctuation mcq items in the Grade 3 bank.');
+
+  // Letter Sound Match replays the supplied Grade 2 phoneme, onset, and rime items.
+  const letterSoundItems = grade2.filter(
+    (item) => item.gameId === 'pick_it' && /phonemes|onset/i.test(item.lesson ?? '') && item.payload.type === 'mcq'
+  );
+  assert(letterSoundItems.length > 0, 'Letter Sound Match needs phoneme and onset mcq items in the Grade 2 bank.');
 
   const SQL = await initSqlJs({ locateFile: (name) => path.resolve(process.cwd(), 'node_modules/sql.js/dist', name) });
   const database = new SQL.Database();
@@ -174,7 +234,7 @@ async function main() {
     `SELECT SUM(amount) AS balance FROM points_ledger WHERE learner_id = 1;`
   );
 
-  assert(questionCount?.count === 900, 'Grade 2 reseeding must remain idempotent at 900 questions (540 bank + 360 Star Catcher).');
+  assert(questionCount?.count === 1260, 'Grade 2 reseeding must remain idempotent at 1260 questions (540 bank + 360 Star Catcher + 360 Picture Pick).');
   assert(grade3Count?.count === 900, 'Grade 3 reseeding must remain idempotent at 900 questions (540 bank + 360 Fix the Robot).');
   assert(progress?.completed === 1, 'Reseeding changed learner progress.');
   assert(points?.balance === 9, 'Reseeding changed learner points.');
